@@ -2,9 +2,10 @@
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    // Cross-compile (Hay Linux build): compile shaders whenever the TARGET is
-    // Windows, even when the host is Linux. The compiler comes from
-    // GPUI_FXC_PATH (an fxc-compatible wrapper around dxc).
+    // Compile HLSL shaders whenever the TARGET is Windows, even when the host
+    // is Linux (cross-builds). On a Windows host the real fxc.exe from the
+    // Windows SDK is used; on other hosts GPUI_FXC_PATH must point at an
+    // fxc-compatible compiler (e.g. a wrapper around dxc or Wine's D3DCompile).
     if std::env::var("TARGET").map(|t| t.contains("windows")).unwrap_or(false) {
         #[cfg(not(debug_assertions))]
         compile_shaders();
@@ -58,13 +59,80 @@ mod shader_compilation {
         }
     }
 
-    /// Path to the shader compiler, from `GPUI_FXC_PATH` (an fxc-compatible
-    /// wrapper, e.g. dxc on Linux cross-builds).
-    fn find_fxc_compiler() -> String {
-        match std::env::var("GPUI_FXC_PATH") {
-            Ok(path) if Path::new(&path).exists() => path,
-            _ => panic!("GPUI_FXC_PATH must point at an fxc-compatible shader compiler"),
+    /// Locate `binary` in the newest installed Windows SDK. Windows hosts only.
+    #[cfg(target_os = "windows")]
+    pub fn find_latest_windows_sdk_binary(
+        binary: &str,
+    ) -> Result<Option<PathBuf>, Box<dyn std::error::Error>> {
+        let key = windows_registry::LOCAL_MACHINE
+            .open("SOFTWARE\\WOW6432Node\\Microsoft\\Microsoft SDKs\\Windows\\v10.0")?;
+
+        let install_folder: String = key.get_string("InstallationFolder")?; // "C:\Program Files (x86)\Windows Kits\10\"
+        let install_folder_bin = Path::new(&install_folder).join("bin");
+
+        let mut versions: Vec<_> = std::fs::read_dir(&install_folder_bin)?
+            .flatten()
+            .filter(|entry| entry.path().is_dir())
+            .filter_map(|entry| entry.file_name().into_string().ok())
+            .collect();
+
+        versions.sort_by_key(|s| {
+            s.split('.')
+                .filter_map(|p| p.parse().ok())
+                .collect::<Vec<u32>>()
+        });
+
+        let arch = match std::env::consts::ARCH {
+            "x86_64" => "x64",
+            "aarch64" => "arm64",
+            _ => Err(format!(
+                "Unsupported architecture: {}",
+                std::env::consts::ARCH
+            ))?,
+        };
+
+        if let Some(highest_version) = versions.last() {
+            return Ok(Some(
+                install_folder_bin
+                    .join(highest_version)
+                    .join(arch)
+                    .join(binary),
+            ));
         }
+
+        Ok(None)
+    }
+
+    /// You can set the `GPUI_FXC_PATH` environment variable to specify the path to the fxc.exe compiler.
+    fn find_fxc_compiler() -> String {
+        // Check environment variable
+        if let Ok(path) = std::env::var("GPUI_FXC_PATH")
+            && Path::new(&path).exists()
+        {
+            return path;
+        }
+
+        // On a Windows host, find the real fxc.exe from the Windows SDK
+        // (first in PATH, then via the SDK registry key).
+        #[cfg(target_os = "windows")]
+        {
+            // Try to find in PATH
+            // NOTE: This has to be `where.exe` on Windows, not `where`, it must be ended with `.exe`
+            if let Ok(output) = std::process::Command::new("where.exe")
+                .arg("fxc.exe")
+                .output()
+                && output.status.success()
+            {
+                let path = String::from_utf8_lossy(&output.stdout);
+                return path.trim().to_string();
+            }
+
+            if let Ok(Some(path)) = find_latest_windows_sdk_binary("fxc.exe") {
+                return path.to_string_lossy().into_owned();
+            }
+        }
+
+        panic!("Failed to find fxc.exe (set GPUI_FXC_PATH to an fxc-compatible compiler)");
     }
 
     fn compile_shader_for_module(

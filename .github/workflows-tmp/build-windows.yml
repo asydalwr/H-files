@@ -1,0 +1,53 @@
+name: build-windows
+
+# Builds a real hay.exe on a Windows runner with the genuine fxc.exe from
+# the Windows SDK, so the DirectX shaders are valid DXBC. Cross-builds that
+# compile the shaders with DXC produce DXIL instead, which D3D11 rejects
+# (E_INVALIDARG) and no window ever opens.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/build-windows.yml
+      - third_party/gpui-pre-windows/**
+      - crates/app/**
+      - Cargo.toml
+      - Cargo.lock
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # Panics only need line numbers. Full debuginfo is most of the link time and the cache size,
+  # and a smaller cache restores faster on Windows runners.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  # rust-lld links the test binaries much faster than link.exe.
+  CARGO_TARGET_X86_64_PC_WINDOWS_MSVC_LINKER: rust-lld
+
+jobs:
+  build:
+    name: hay.exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: hay-exe
+          save-if: ${{ github.ref == 'refs/heads/main' }}
+      # Brand icons (PNG/ICO) are generated from the SVGs; they are not
+      # committed to the repo.
+      - name: generate icons
+        run: cargo run --locked -p genicon
+      - name: build
+        run: cargo build --release --locked
+      - name: upload hay.exe
+        # TODO: pin to a commit SHA like the other actions once v4's is known.
+        uses: actions/upload-artifact@v4
+        with:
+          name: hay-1.0.0-windows
+          path: target/release/hay.exe
+          if-no-files-found: error

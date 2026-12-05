@@ -2227,9 +2227,9 @@ mod tests {
     #[test]
     fn hay_temp_copies_are_not_recorded_as_recent() {
         let temp = Path::new(r"C:\Users\u\AppData\Local\Temp");
-        assert!(in_hay_temp(&temp.join(r"H-files\remote\h\a.txt"), temp));
+        assert!(in_hay_temp(&temp.join(r"Hay\remote\h\a.txt"), temp));
         assert!(in_hay_temp(&temp.join(r"HAY\Remote\a.txt"), temp));
-        assert!(in_hay_temp(&temp.join(r"H-files drops\1\a.txt"), temp));
+        assert!(in_hay_temp(&temp.join(r"Hay drops\1\a.txt"), temp));
         assert!(!in_hay_temp(&temp.join("a.txt"), temp));
         assert!(!in_hay_temp(&temp.join(r"Hayology\a.txt"), temp));
         assert!(!in_hay_temp(Path::new(r"C:\Docs\a.txt"), temp));

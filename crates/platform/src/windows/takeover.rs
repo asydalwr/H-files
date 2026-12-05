@@ -1348,7 +1348,7 @@ impl Early {
         let now_ticks = ticks(unsafe { GetSystemTimePreciseAsFileTime() });
         log::info!(
             "takeover: early: ended File Explorer's launcher {} ms after it started, opening \
-             {target:?} in H-files ({} selected{})",
+             {target:?} in Hay ({} selected{})",
             now_ticks.saturating_sub(created) / 10_000,
             select.len(),
             if unchecked {

@@ -561,7 +561,7 @@ pub(crate) fn reopen_path_after_sign_in(asked: PathBuf, signed_in: &Path) -> Pat
 /// Actual accent color for the setting; `None` is the default H-files orange.
 pub(crate) fn chosen_accent(accent: crate::settings::Accent) -> Option<u32> {
     match accent {
-        crate::settings::Accent::H-files => None,
+        crate::settings::Accent::Hay => None,
         // Fall back to the default if the system color cannot be read.
         crate::settings::Accent::Windows => crate::platform::sys::system_accent(),
         crate::settings::Accent::Color(color) => Some(color),

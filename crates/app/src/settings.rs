@@ -154,7 +154,7 @@ pub(crate) enum ThemeMode {
 #[serde(from = "String", into = "String")]
 pub(crate) enum Accent {
     #[default]
-    H-files,
+    Hay,
     Windows,
     /// 0xRRGGBB
     Color(u32),
@@ -187,7 +187,7 @@ impl From<String> for Accent {
     fn from(text: String) -> Self {
         match text.trim().to_ascii_lowercase().as_str() {
             "windows" => Self::Windows,
-            other => Self::parse_hex(other).map_or(Self::H-files, Self::Color),
+            other => Self::parse_hex(other).map_or(Self::Hay, Self::Color),
         }
     }
 }
@@ -195,7 +195,7 @@ impl From<String> for Accent {
 impl From<Accent> for String {
     fn from(accent: Accent) -> Self {
         match accent {
-            Accent::H-files => "hay".into(),
+            Accent::Hay => "hay".into(),
             Accent::Windows => "windows".into(),
             Accent::Color(color) => Accent::hex(color).to_ascii_lowercase(),
         }
@@ -2463,7 +2463,7 @@ mod tests {
         assert_eq!(blue.density, Density::Compact);
         std::fs::write(&path, br#"{"accent":"sparkly","density":"compact"}"#).unwrap();
         let odd = load(&path).unwrap();
-        assert_eq!(odd.accent, Accent::H-files);
+        assert_eq!(odd.accent, Accent::Hay);
         assert_eq!(odd.density, Density::Compact);
         let windows = Settings {
             accent: Accent::Windows,

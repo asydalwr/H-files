@@ -591,7 +591,7 @@ mod tests {
     #[test]
     fn a_pin_starts_the_exe_alone() {
         let exe = Path::new(r"C:\Program Files\H-files\hay.exe");
-        assert_eq!(relaunch_command(exe), r#""C:\Program Files\H-files\hay.exe""#);
+        assert_eq!(relaunch_command(exe), r#""C:\Program Files\Hay\hay.exe""#);
         assert!(
             !relaunch_command(exe).contains("--"),
             "never the resident process's flags"

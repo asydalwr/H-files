@@ -989,7 +989,7 @@ mod tests {
         let json = r#"{"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request(json, "ignored"), json);
         // Windows PowerShell 5.1: the quotes are gone from the argument, not from the line.
-        let raw = r#""C:\Program Files\H-files\hay.exe" --api {"v":1,"cmd":"state"}"#;
+        let raw = r#""C:\Program Files\Hay\hay.exe" --api {"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request("{v:1,cmd:state}", raw), json);
         // ... and with a space in it, the whole request is wrapped in one more pair.
         let open = r#"{"v":1,"cmd":"open","path":"S:\\Studio\\Client work","new_tab":true}"#;

@@ -35,8 +35,8 @@ use windows::core::{Owned, PCWSTR, PWSTR};
 
 const DISPLAY_NAME: &str = "H-files Index";
 const DESCRIPTION: &str = "Lets H-files see file changes on NTFS drives instantly, including \
-    changes made while H-files was closed (reads the change journal; never reads file contents). \
-    Installed only when you choose it in H-files; remove it there.";
+    changes made while Hay was closed (reads the change journal; never reads file contents). \
+    Installed only when you choose it in Hay; remove it there.";
 
 /// A service or service control manager handle, closed when dropped.
 struct Handle(Owned<SC_HANDLE>);
@@ -577,7 +577,7 @@ mod tests {
         let cmd = command_line(exe, &[ME.into(), YOU.into()]);
         assert_eq!(
             cmd,
-            format!(r#""C:\Program Files\H-files\hay-indexd.exe" run --allow {ME} --allow {YOU}"#)
+            format!(r#""C:\Program Files\Hay\hay-indexd.exe" run --allow {ME} --allow {YOU}"#)
         );
         assert_eq!(parse_allowed(&cmd), [ME, YOU]);
         assert_eq!(

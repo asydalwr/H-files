@@ -366,20 +366,20 @@ pub fn run() -> std::process::ExitCode {
             // Home, This PC and Quick access are where File Explorer starts from Start or the
             // taskbar: File Explorer started on purpose stays File Explorer unless Win+E is meant to
             // open H-files too.
-            hay_core::takeover::Route::H-files(Target::Home) if !settings::home_opens_hay() => {
+            hay_core::takeover::Route::Hay(Target::Home) if !settings::home_opens_hay() => {
                 platform::sys::open_in_explorer(target);
                 return std::process::ExitCode::SUCCESS;
             }
             // Win+E, Start or the taskbar meant "open the file explorer": start like H-files itself
             // does, where Settings › "New windows open to" says (last tabs included) (#73).
-            hay_core::takeover::Route::H-files(Target::Home) => {
+            hay_core::takeover::Route::Hay(Target::Home) => {
                 args.path = None;
             }
-            hay_core::takeover::Route::H-files(Target::RecycleBin) => {
+            hay_core::takeover::Route::Hay(Target::RecycleBin) => {
                 args.path = None;
                 args.page = Some(Page::RecycleBin);
             }
-            hay_core::takeover::Route::H-files(Target::Folder(_)) => {}
+            hay_core::takeover::Route::Hay(Target::Folder(_)) => {}
         }
     }
     // Nothing else starts: no log file, tray, window or resident process.

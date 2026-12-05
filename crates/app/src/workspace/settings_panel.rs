@@ -3504,7 +3504,7 @@ fn theme_label(mode: ThemeMode, shade: DarkShade) -> String {
 /// Name of the current accent: the swatch name, or the hex value for a custom color.
 fn accent_label(accent: Accent) -> String {
     match accent {
-        Accent::H-files => t!("accent.hay").into_owned(),
+        Accent::Hay => t!("accent.hay").into_owned(),
         Accent::Windows => t!("settings.accent_windows").into_owned(),
         Accent::Color(color) => color_label(color),
     }
@@ -3565,7 +3565,7 @@ fn accent_body(
     let mut options = vec![(
         ("accent", 0),
         t!("accent.hay").into_owned(),
-        Accent::H-files,
+        Accent::Hay,
         theme::accent_default(),
     )];
     options.extend(

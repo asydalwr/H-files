@@ -76,7 +76,7 @@ pub fn classify(parsing_name: &str, attrs: ShellAttrs) -> Option<Target> {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Route {
     /// H-files shows it.
-    H-files(Target),
+    Hay(Target),
     /// H-files can't: `explorer.exe` is started with this argument (which bypasses the folder verb,
     /// so nothing loops).
     Explorer(String),
@@ -93,8 +93,8 @@ pub fn route_argument(arg: &str) -> Route {
     let lower = arg.to_ascii_lowercase();
     let parsing = if let Some(rest) = lower.strip_prefix("shell:") {
         match rest {
-            "recyclebinfolder" => return Route::H-files(Target::RecycleBin),
-            "mycomputerfolder" | "homefolder" => return Route::H-files(Target::Home),
+            "recyclebinfolder" => return Route::Hay(Target::RecycleBin),
+            "mycomputerfolder" | "homefolder" => return Route::Hay(Target::Home),
             // `shell:::{CLSID}`
             _ if rest.starts_with("::{") => &arg["shell:".len()..],
             _ => return Route::Explorer(arg.to_owned()),
@@ -104,7 +104,7 @@ pub fn route_argument(arg: &str) -> Route {
     };
     if parsing.starts_with("::") {
         return classify(parsing, ShellAttrs::default())
-            .map_or_else(|| Route::Explorer(format!("shell:{parsing}")), Route::H-files);
+            .map_or_else(|| Route::Explorer(format!("shell:{parsing}")), Route::Hay);
     }
     let bytes = parsing.as_bytes();
     let absolute = (bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':')
@@ -123,7 +123,7 @@ pub fn route_argument(arg: &str) -> Route {
             std::borrow::Cow::Borrowed(parsing)
         };
         return classify(&parsing, attrs)
-            .map_or_else(|| Route::Explorer(parsing.to_string()), Route::H-files);
+            .map_or_else(|| Route::Explorer(parsing.to_string()), Route::Hay);
     }
     // `search-ms:...`, `ftp://...`, `ms-settings:`: a scheme, not a relative path.
     let scheme = parsing.split_once(':').is_some_and(|(s, _)| {
@@ -132,7 +132,7 @@ pub fn route_argument(arg: &str) -> Route {
     if scheme {
         return Route::Explorer(parsing.to_owned());
     }
-    Route::H-files(Target::Folder(PathBuf::from(parsing)))
+    Route::Hay(Target::Folder(PathBuf::from(parsing)))
 }
 
 /// `X:\...` or `\\server\share\...`; not device paths (`\\?\`, `\\.\`) or a bare `\\server`.
@@ -743,7 +743,7 @@ mod tests {
 
     #[test]
     fn routes_what_the_shell_passes_as_the_folder_handler() {
-        let hay = Route::H-files;
+        let hay = Route::Hay;
         assert_eq!(route_argument(r"C:\Users\me"), hay(folder(r"C:\Users\me")));
         assert_eq!(route_argument(r#""D:\a b""#), hay(folder(r"D:\a b")));
         assert_eq!(route_argument(r"C:\"), hay(folder(r"C:\")));
@@ -806,7 +806,7 @@ mod tests {
 
     #[test]
     fn forward_slash_drive_paths_are_routed_as_backslash_paths() {
-        let folder = |p: &str| Route::H-files(Target::Folder(PathBuf::from(p)));
+        let folder = |p: &str| Route::Hay(Target::Folder(PathBuf::from(p)));
         assert_eq!(route_argument("E:/notes"), folder(r"E:\notes"));
         assert_eq!(route_argument("E:/a/b c/"), folder(r"E:\a\b c\"));
         assert_eq!(route_argument(r"E:\a/b"), folder(r"E:\a\b"));

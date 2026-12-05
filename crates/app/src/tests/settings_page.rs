@@ -51,7 +51,7 @@ fn accent_hex_field_applies_complete_codes(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     set(cx, Accent::Color(0x2e_8b3a));
     assert_eq!(input.update(cx, |i, _| i.text().to_string()), "#2E8B3A");
-    set(cx, Accent::H-files);
+    set(cx, Accent::Hay);
     assert_eq!(input.update(cx, |i, _| i.text().to_string()), "#C2410C");
 }
 

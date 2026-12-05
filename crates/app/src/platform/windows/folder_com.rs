@@ -260,13 +260,13 @@ fn open(name: &str) {
             crate::platform::windows::open_in_explorer(&target);
             return;
         }
-        Route::H-files(Target::Home) if !crate::settings::home_opens_hay() => {
+        Route::Hay(Target::Home) if !crate::settings::home_opens_hay() => {
             crate::platform::windows::open_in_explorer(name);
             return;
         }
-        Route::H-files(Target::Home) => (None, None),
-        Route::H-files(Target::RecycleBin) => (None, Some(Page::RecycleBin)),
-        Route::H-files(Target::Folder(path)) => (Some(path), None),
+        Route::Hay(Target::Home) => (None, None),
+        Route::Hay(Target::RecycleBin) => (None, Some(Page::RecycleBin)),
+        Route::Hay(Target::Folder(path)) => (Some(path), None),
     };
     // "Show in folder" looks the folder's window up next: the stand-in collects what it selects.
     if let Some(folder) = path.clone().filter(|p| p.is_absolute()) {

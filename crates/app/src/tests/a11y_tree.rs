@@ -1,5 +1,5 @@
 //! What a screen reader is given (#322): the window's accessibility tree, as AccessKit builds it
-//! once a screen reader connects (`simulate_a11y_activation`, from Hay's patch of gpui-pre's test
+//! once a screen reader connects (`simulate_a11y_activation`, from H-files's patch of gpui-pre's test
 //! platform, see third_party/README.md).
 
 use std::sync::Arc;
@@ -1005,7 +1005,7 @@ fn tab_brings_the_control_into_view(cx: &mut TestAppContext) {
     );
 }
 
-/// Tab and Shift+Tab stay in the "Remove Hay" dialog over Settings (#322).
+/// Tab and Shift+Tab stay in the "Remove H-files" dialog over Settings (#322).
 #[gpui::test]
 fn tab_stays_in_the_remove_dialog(cx: &mut TestAppContext) {
     let (_ws, cx) = window(cx);

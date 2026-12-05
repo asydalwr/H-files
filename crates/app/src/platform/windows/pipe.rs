@@ -1,4 +1,4 @@
-//! The resident Hay's named pipe (`instance.rs` has the protocol): the first Hay holds its first
+//! The resident H-files's named pipe (`instance.rs` has the protocol): the first H-files holds its first
 //! instance and serves it on a thread; later launches connect, send one message and read the reply.
 
 use std::ffi::OsString;
@@ -40,7 +40,7 @@ fn pipe_name() -> Vec<u16> {
     let _ = unsafe { ProcessIdToSessionId(pid, &raw mut session) };
     let user = std::env::var("USERNAME").unwrap_or_default();
     let profile = if cfg!(debug_assertions) { "-dbg" } else { "" };
-    // A portable copy is an Hay of its own (#345): it neither takes nor hands over the folders
+    // A portable copy is an H-files of its own (#345): it neither takes nor hands over the folders
     // another copy is asked to open.
     let portable = crate::platform::paths::portable_dir().map_or_else(String::new, |dir| {
         let key = dir.to_string_lossy().to_lowercase();
@@ -144,7 +144,7 @@ pub(crate) fn serve<R: Into<Reply>>(
                     continue;
                 }
                 // Create the next instance before handling this connection so the pipe name always
-                // exists; otherwise an Hay launched in the gap would see no server and become a
+                // exists; otherwise an H-files launched in the gap would see no server and become a
                 // second resident.
                 let Some(next) = create_instance(&name, false) else {
                     log::error!("cannot create next pipe instance, stopping resident service");
@@ -345,7 +345,7 @@ fn talk_for_reply(pipe: &Pipe, message: &[u8]) -> Asked {
         return Asked::Failed;
     }
     match read_message(pipe) {
-        // A single status byte: an older Hay, which can't read API requests.
+        // A single status byte: an older H-files, which can't read API requests.
         Some(reply) if reply.len() > 1 => Asked::Replied(reply),
         _ => Asked::Failed,
     }
@@ -379,9 +379,9 @@ fn pipe_exists(name: &[u16]) -> bool {
     free || unsafe { GetLastError() } == ERROR_SEM_TIMEOUT
 }
 
-/// Asks the resident Hay to quit and waits up to `timeout` for it to be gone (`--quit`, the
+/// Asks the resident H-files to quit and waits up to `timeout` for it to be gone (`--quit`, the
 /// installer, uninstall), but only when it runs `exe`. The pipe is per user, not per copy: with a
-/// second copy of Hay installed, the resident one may be the other copy, which must keep running.
+/// second copy of H-files installed, the resident one may be the other copy, which must keep running.
 pub(crate) fn quit_resident_of(exe: &Path, timeout: Duration) -> Quit {
     quit_at(&pipe_name(), exe, timeout)
 }
@@ -459,7 +459,7 @@ mod tests {
 
     use crate::instance::OpenRequest;
 
-    /// Each test uses its own pipe name so it never touches a running Hay.
+    /// Each test uses its own pipe name so it never touches a running H-files.
     fn test_pipe(tag: &str) -> Vec<u16> {
         hay_core::wide(format!(r"\\.\pipe\hay-test.{tag}.{}", std::process::id()))
     }
@@ -506,7 +506,7 @@ mod tests {
         assert!(listen_at(name).is_none());
     }
 
-    /// `--quit` from one copy of Hay leaves another copy's resident process running.
+    /// `--quit` from one copy of H-files leaves another copy's resident process running.
     #[test]
     fn quit_only_asks_the_same_exe() {
         let name = test_pipe("quit");
@@ -517,7 +517,7 @@ mod tests {
         });
         // The resident process is this test binary.
         let me = std::env::current_exe().unwrap();
-        let other = Path::new(r"C:\Program Files\Hay\hay.exe");
+        let other = Path::new(r"C:\Program Files\H-files\hay.exe");
         match quit_at(&name, other, Duration::from_millis(100)) {
             Quit::OtherCopy(exe) => assert!(same_file(&exe, &me), "{}", exe.display()),
             outcome => panic!("expected another copy, got {outcome:?}"),
@@ -588,7 +588,7 @@ mod tests {
         );
     }
 
-    /// An Hay from before the API answers with one status byte, which is no reply.
+    /// An H-files from before the API answers with one status byte, which is no reply.
     #[test]
     fn an_older_resident_is_no_reply() {
         let name = test_pipe("api-old");

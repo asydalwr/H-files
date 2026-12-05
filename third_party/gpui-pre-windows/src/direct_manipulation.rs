@@ -26,7 +26,7 @@ pub(crate) struct DirectManipulationHandler {
     window: HWND,
     scale_factor: Rc<Cell<f32>>,
     pending_events: Rc<RefCell<Vec<PlatformInput>>>,
-    /// Hay: a gesture is running or gliding on (inertia), see [`Self::interacting`].
+    /// H-files: a gesture is running or gliding on (inertia), see [`Self::interacting`].
     interacting: Rc<Cell<bool>>,
 }
 
@@ -116,7 +116,7 @@ impl DirectManipulationHandler {
         }
     }
 
-    /// Hay: whether a gesture is running or gliding on. Its updates are only read when the
+    /// H-files: whether a gesture is running or gliding on. Its updates are only read when the
     /// window draws, so the window keeps drawing until the gesture ends; an idle window would
     /// otherwise read one update and stop (#258).
     pub fn interacting(&self) -> bool {

@@ -1,4 +1,4 @@
-//! Settings > Context menu: Hay's own menu entries in the menu's order, each dragged to reorder
+//! Settings > Context menu: H-files's own menu entries in the menu's order, each dragged to reorder
 //! the menu (#263) and turned off with its switch, with a live preview of the folder context menu
 //! on the right.
 //!
@@ -39,7 +39,7 @@ const EXTRA_IDS: [&str; 12] = [
     "ow-extra-11",
 ];
 
-/// One of Hay's menu entries in the list: dragged to reorder the menu, and with a switch to turn
+/// One of H-files's menu entries in the list: dragged to reorder the menu, and with a switch to turn
 /// it off unless it is a basic entry.
 pub(crate) struct MenuPref {
     /// Key stored in settings (`menu_order::DEFAULT`).
@@ -228,7 +228,7 @@ thread_local! {
     static ROW_W: Cell<f32> = const { Cell::new(320.) };
 }
 
-/// A row being dragged to reorder the menu (#263): one of Hay's entries, or a pinned Windows
+/// A row being dragged to reorder the menu (#263): one of H-files's entries, or a pinned Windows
 /// command among the others.
 #[derive(Clone)]
 struct DraggedMenuRow {

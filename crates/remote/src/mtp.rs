@@ -61,7 +61,7 @@ impl Object {
     }
 }
 
-/// What Hay needs from the devices: the WPD backend, or a fake one in tests.
+/// What H-files needs from the devices: the WPD backend, or a fake one in tests.
 pub trait Portable: Send + Sync {
     /// The devices connected now.
     fn devices(&self) -> RemoteResult<Vec<Device>>;

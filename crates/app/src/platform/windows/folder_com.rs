@@ -1,16 +1,16 @@
-//! Hay's folder-open COM class (#340): the folder verbs' `DelegateExecute` once it was checked to
+//! H-files's folder-open COM class (#340): the folder verbs' `DelegateExecute` once it was checked to
 //! work (`hay_core::folder_handler::HAY_CLSID`).
 //!
 //! With an empty `DelegateExecute` the shell starts `"hay.exe" "%1"` from the calling program's
 //! process. Programs that block their own child processes (an "Open file location" command in
-//! some office suites) then fail. With Hay's class id the shell asks COM for the class instead:
-//! the resident Hay has registered it ([`serve`]), so the call reaches it over RPC and no process
-//! is started; with no Hay running, COM starts `hay.exe -Embedding`, which becomes the resident
-//! Hay.
+//! some office suites) then fail. With H-files's class id the shell asks COM for the class instead:
+//! the resident H-files has registered it ([`serve`]), so the call reaches it over RPC and no process
+//! is started; with no H-files running, COM starts `hay.exe -Embedding`, which becomes the resident
+//! H-files.
 //!
 //! `Execute` runs on an MTA thread of COM's and only queues the folders; a worker thread routes
-//! them the way `lib.rs` routes a folder argument and hands them to the resident Hay through
-//! its pipe, so the caller never waits for Hay's UI.
+//! them the way `lib.rs` routes a folder argument and hands them to the resident H-files through
+//! its pipe, so the caller never waits for H-files's UI.
 //!
 //! Whether COM accepts the class is checked before the verbs rely on it ([`works`]). On some
 //! per-machine installs (the exe under Program Files, a per-user `HKCU` class) DCOM was seen to
@@ -46,7 +46,7 @@ use hay_core::takeover::{Route, Target};
 
 use crate::instance::{self, OpenRequest, Page, Request, SendOutcome};
 
-/// `hay.exe --com-check`: asks COM for Hay's class and exits 0 when it got it ([`works`]).
+/// `hay.exe --com-check`: asks COM for H-files's class and exits 0 when it got it ([`works`]).
 pub(crate) const CHECK_ARG: &str = "--com-check";
 
 /// The class id; the same as `hay_core::folder_handler::HAY_CLSID`.
@@ -59,7 +59,7 @@ const CHECK_TIMEOUT: Duration = Duration::from_secs(5);
 /// How long a forwarding server ([`forward_until_idle`]) stays after its last call.
 const IDLE_EXIT: Duration = Duration::from_secs(10);
 
-/// How long a folder waits for the resident Hay's pipe (COM started Hay a moment ago).
+/// How long a folder waits for the resident H-files's pipe (COM started H-files a moment ago).
 const PIPE_WAIT: Duration = Duration::from_secs(15);
 
 /// When COM last created or called an object here, in ms since [`START`].
@@ -234,8 +234,8 @@ pub(crate) fn serve() -> flume::Receiver<bool> {
     done
 }
 
-/// COM started this Hay (`-Embedding`) though another one is resident (it had not registered the
-/// class yet, or an older Hay is running): passes each call on to it, then returns once nothing
+/// COM started this H-files (`-Embedding`) though another one is resident (it had not registered the
+/// class yet, or an older H-files is running): passes each call on to it, then returns once nothing
 /// called for a while.
 pub(crate) fn forward_until_idle() {
     if !serve().recv().unwrap_or(false) {
@@ -246,27 +246,27 @@ pub(crate) fn forward_until_idle() {
         std::thread::sleep(Duration::from_millis(500));
         let last = Duration::from_millis(LAST_CALL_MS.load(Ordering::Relaxed));
         if START.elapsed().saturating_sub(last) >= IDLE_EXIT {
-            log::info!("folder COM: idle, the forwarding Hay exits");
+            log::info!("folder COM: idle, the forwarding H-files exits");
             return;
         }
     }
 }
 
 /// Routes one folder from `Execute` like a folder argument (`lib.rs`) and hands it to the
-/// resident Hay.
+/// resident H-files.
 fn open(name: &str) {
     let (path, page) = match hay_core::takeover::route_argument(name) {
         Route::Explorer(target) => {
             crate::platform::windows::open_in_explorer(&target);
             return;
         }
-        Route::Hay(Target::Home) if !crate::settings::home_opens_hay() => {
+        Route::H-files(Target::Home) if !crate::settings::home_opens_hay() => {
             crate::platform::windows::open_in_explorer(name);
             return;
         }
-        Route::Hay(Target::Home) => (None, None),
-        Route::Hay(Target::RecycleBin) => (None, Some(Page::RecycleBin)),
-        Route::Hay(Target::Folder(path)) => (Some(path), None),
+        Route::H-files(Target::Home) => (None, None),
+        Route::H-files(Target::RecycleBin) => (None, Some(Page::RecycleBin)),
+        Route::H-files(Target::Folder(path)) => (Some(path), None),
     };
     // "Show in folder" looks the folder's window up next: the stand-in collects what it selects.
     if let Some(folder) = path.clone().filter(|p| p.is_absolute()) {
@@ -300,7 +300,7 @@ fn open(name: &str) {
     }
 }
 
-/// Whether the shell would reach Hay through COM: runs `hay.exe --com-check` and waits for it
+/// Whether the shell would reach H-files through COM: runs `hay.exe --com-check` and waits for it
 /// for a few seconds at most. Blocking; call from a background thread.
 pub(crate) fn works() -> bool {
     use std::os::windows::process::CommandExt as _;

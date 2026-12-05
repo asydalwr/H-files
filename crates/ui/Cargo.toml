@@ -1,6 +1,6 @@
 [package]
 name = "hay-ui"
-description = "Hay's design system and GPUI widgets: theme, icons, motion, text input, popups"
+description = "H-files's design system and GPUI widgets: theme, icons, motion, text input, popups"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,7 +17,7 @@ serde.workspace = true
 unicode-segmentation.workspace = true
 
 [target.'cfg(windows)'.dependencies]
-# Lets the mouse through a popup that is fading out (Hay's patch, see third_party/README.md)
+# Lets the mouse through a popup that is fading out (H-files's patch, see third_party/README.md)
 gpui_windows.workspace = true
 
 # Popups find the monitors and their work areas themselves (win_popup.rs)

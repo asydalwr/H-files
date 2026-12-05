@@ -1,4 +1,4 @@
-//! The dialogs the window opens over its tabs: Hay's own network sign-in and connect dialog, and
+//! The dialogs the window opens over its tabs: H-files's own network sign-in and connect dialog, and
 //! the password of an archive being extracted (#346), asked for one archive after another when
 //! several want one (#407).
 
@@ -58,7 +58,7 @@ struct NetDialogSlot {
 }
 
 impl Workspace {
-    /// Opens Hay's network login/connect dialog.
+    /// Opens H-files's network login/connect dialog.
     pub(crate) fn open_net_dialog(
         &mut self,
         kind: NetDialogKind,

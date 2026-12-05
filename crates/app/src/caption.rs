@@ -2,7 +2,7 @@
 //!
 //! A maximized window's top and right edges are the screen's, and Windows gives the pixels above
 //! the caption buttons, and the top-right corner, to those buttons (Fitts's law: a flick into the
-//! corner closes the window). Hay's buttons sit inset in its own title bar, so those pixels used
+//! corner closes the window). H-files's buttons sit inset in its own title bar, so those pixels used
 //! to fall through to the bar. Each button therefore adds an invisible hit area that runs up to
 //! the top edge (and for Close, out to the right edge), registered as the same window control, so
 //! the system hit test (`WM_NCHITTEST`) answers `HTCLOSE` there.

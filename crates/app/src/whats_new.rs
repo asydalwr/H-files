@@ -163,14 +163,14 @@ pub(crate) fn since(all: &[Release], seen: Option<&str>, current: &str) -> Vec<R
         .collect()
 }
 
-/// What to do about What's new when Hay starts.
+/// What to do about What's new when H-files starts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Startup {
     /// Nothing changed (or a dev build): leave the setting alone.
     Nothing,
     /// Remember this version without showing anything.
     Record,
-    /// Show what changed since the version Hay remembers (if any), then remember this one.
+    /// Show what changed since the version H-files remembers (if any), then remember this one.
     Show,
 }
 

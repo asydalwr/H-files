@@ -1,9 +1,9 @@
-//! Hay: what a drag from another program would do if dropped here, and the keys held during it.
+//! H-files: what a drag from another program would do if dropped here, and the keys held during it.
 //!
 //! OLE hands a drop target the keys held (`grfKeyState`) and the effects the source allows
 //! (copy, move, link), and wants back the effect a drop would have, which the cursor shows.
 //! Upstream ignored both and always answered copy, and the window's modifiers stayed as they
-//! were before the drag: another program has the keyboard while it drags, so Hay heard no
+//! were before the drag: another program has the keyboard while it drags, so H-files heard no
 //! keys. Shift held while dragging files from the desktop still copied them (#609).
 //!
 //! Now the keys come into GPUI as a `ModifiersChanged` event before each `FileDropEvent`

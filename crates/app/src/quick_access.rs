@@ -1,8 +1,8 @@
-//! Folders pinned to Quick Access in Windows' File Explorer also become Hay favorites (#45).
+//! Folders pinned to Quick Access in Windows' File Explorer also become H-files favorites (#45).
 //!
-//! One way only: Hay reads Explorer's pins and never changes them. A pin that appears in
-//! Windows is added to the favorites once; unpinning in Windows leaves Hay's favorite alone, and
-//! a favorite removed in Hay stays removed while the folder is still pinned in Windows (that is
+//! One way only: H-files reads Explorer's pins and never changes them. A pin that appears in
+//! Windows is added to the favorites once; unpinning in Windows leaves H-files's favorite alone, and
+//! a favorite removed in H-files stays removed while the folder is still pinned in Windows (that is
 //! what `Settings::quick_access_seen` remembers).
 
 use std::collections::HashSet;

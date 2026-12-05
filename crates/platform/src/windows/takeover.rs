@@ -1,21 +1,21 @@
-//! "Open folders in Hay": shows folders opened from anywhere in Hay instead of File Explorer.
+//! "Open folders in H-files": shows folders opened from anywhere in H-files instead of File Explorer.
 //!
 //! This is the net for what the folder handler registration (`folder_handler.rs`) cannot reach:
 //! `explorer.exe /select,...` and any program that opens a File Explorer window directly. Folder
-//! opens through the shell (double click, Win+E, "Show in folder" of browsers and editors) go to Hay
-//! through the registration and never create an Explorer window. Windows that Hay itself sent to
+//! opens through the shell (double click, Win+E, "Show in folder" of browsers and editors) go to H-files
+//! through the registration and never create an Explorer window. Windows that H-files itself sent to
 //! Explorer (`hay.exe` as the folder handler hands everything it can't show to `explorer.exe`) are
 //! never taken back: both sides decide with the same `core::takeover::classify`.
 //!
 //! No registry and no injection: documented shell automation, plus one out-of-context WinEvent hook
-//! (Windows posts the events to Hay's own thread; no code is loaded into other processes).
+//! (Windows posts the events to H-files's own thread; no code is loaded into other processes).
 //! - `CLSID_ShellWindows` (`IShellWindows`) is the shell's list of open Explorer windows; its
 //!   `DShellWindowsEvents::WindowRegistered` event says when a new one appears.
 //! - A new top-level `CabinetWClass` window (its `HWND` wasn't seen before; Windows 11 tabs share
 //!   their window's handle, so tabs in a window the user is already using are never touched) is
 //!   read through `IShellBrowser` -> `IFolderView2`: the folder's parsing name and its selection.
-//! - `core::takeover::classify` decides whether Hay can show that folder. If so the window is
-//!   hidden, Hay opens the folder (with the selection) and only then the Explorer window is closed
+//! - `core::takeover::classify` decides whether H-files can show that folder. If so the window is
+//!   hidden, H-files opens the folder (with the selection) and only then the Explorer window is closed
 //!   with `IWebBrowser2::Quit`. Anything else is never touched.
 //!
 //! The early path (#285) keeps that window from showing at all. `explorer.exe <folder>` is a short
@@ -27,25 +27,25 @@
 //! was set its command line is read (`core::takeover::parse_explorer_args`, `launch_target`: the
 //! same answers `classify` gives for the window). When the watcher would take that window, the
 //! launcher is ended at once, before it hands over (ending it up to 200–300 ms in never left a
-//! window), and Hay opens the folder in a tab it marks. If it had handed over already, the window
-//! still comes; the watcher takes it as usual, and Hay shows it in the marked tab as long as that
+//! window), and H-files opens the folder in a tab it marks. If it had handed over already, the window
+//! still comes; the watcher takes it as usual, and H-files shows it in the marked tab as long as that
 //! tab still shows the folder (with the window's selection), instead of a second one. Never touched:
 //! the shell itself, `explorer.exe` without arguments, File Explorer processes that were running
-//! before the hook or were left alone once (they may show windows themselves), launchers Hay
-//! started or gave a folder back to, launchers above Hay's integrity level, and everything the
+//! before the hook or were left alone once (they may show windows themselves), launchers H-files
+//! started or gave a folder back to, launchers above H-files's integrity level, and everything the
 //! watcher leaves alone. `HAY_EARLY_TAKEOVER=0` turns it off.
 //!
 //! Only local drives are looked at on the takeover thread. A network folder (`\\server\share`,
 //! `\\wsl$`, a mapped drive) could keep it waiting on the server for longer than the launcher takes
 //! to hand over, so it is taken without looking ([`OnDisk::Network`]): the launcher is ended and the
-//! request says it is unchecked. Hay then looks at it off the UI thread and opens it only if it is
+//! request says it is unchecked. H-files then looks at it off the UI thread and opens it only if it is
 //! a folder and the request is still awaited; anything else (missing, a file, an unreachable server,
 //! credentials needed) is answered `false`, and the folder goes back to File Explorer, which shows
 //! its own prompt or error. No answer within [`OPEN_TIMEOUT`] counts as a failure for these, too.
 //!
 //! Left alone: File Explorer opened on purpose (a window at Home or This PC: the taskbar, Start or a
-//! bare `explorer.exe`), windows opened while Shift is held, windows of elevated processes, windows Hay
-//! itself asked Explorer for ("Show in File Explorer", see [`note_reveal`]), and every folder Hay
+//! bare `explorer.exe`), windows opened while Shift is held, windows of elevated processes, windows H-files
+//! itself asked Explorer for ("Show in File Explorer", see [`note_reveal`]), and every folder H-files
 //! cannot show (Control Panel, Network, phones, archives, search results, ...).
 //!
 //! Everything runs on one dedicated STA thread with a message loop (COM and WinEvent events arrive
@@ -108,7 +108,7 @@ use crate::takeover::OpenRequest;
 const VIEW_TIMEOUT: Duration = Duration::from_secs(3);
 /// How long to wait for a selection ("Show in folder" sets it right after navigating).
 const SELECTION_WAIT: Duration = Duration::from_millis(300);
-/// How long Hay has to open its window before Explorer's is shown again.
+/// How long H-files has to open its window before Explorer's is shown again.
 const OPEN_TIMEOUT: Duration = Duration::from_millis(2500);
 /// Poll interval while a new window is being examined.
 const FAST_TICK_MS: u32 = 10;
@@ -119,10 +119,10 @@ const SLOW_TICK_MS: u32 = 2000;
 /// to two seconds (#285).
 const REGISTERED_LOOK: Duration = Duration::from_secs(2);
 
-/// Folders Hay itself handed to Explorer.
+/// Folders H-files itself handed to Explorer.
 static BYPASS: LazyLock<Mutex<Bypass>> = LazyLock::new(|| Mutex::new(Bypass::default()));
 
-/// Hay is about to open `path` in Explorer ("Show in File Explorer"); that window is not taken
+/// H-files is about to open `path` in Explorer ("Show in File Explorer"); that window is not taken
 /// over.
 pub(crate) fn note_reveal(path: &Path, select: bool) {
     // Servers never reach Explorer (the remote shell refuses them first); keep them out anyway.
@@ -263,7 +263,7 @@ enum Stage {
         view_ready: Option<Instant>,
         hidden_after: Duration,
     },
-    /// Hay was asked to open it; waiting for the answer.
+    /// H-files was asked to open it; waiting for the answer.
     Opening {
         reply: flume::Receiver<bool>,
         since: Instant,
@@ -442,9 +442,9 @@ fn class_name(hwnd: HWND) -> String {
     String::from_utf16_lossy(&buf[..usize::try_from(len).unwrap_or(0)])
 }
 
-/// Whether the window belongs to a process above Hay's integrity level (an elevated File Explorer
-/// next to a normal Hay), or one that can't be inspected: not ours to touch. With UAC turned off
-/// every program, Hay included, runs at the same high level, and those windows are Hay's (#343).
+/// Whether the window belongs to a process above H-files's integrity level (an elevated File Explorer
+/// next to a normal H-files), or one that can't be inspected: not ours to touch. With UAC turned off
+/// every program, H-files included, runs at the same high level, and those windows are H-files's (#343).
 fn above_us(hwnd: HWND) -> bool {
     let mut pid = 0u32;
     // SAFETY: valid out pointer.
@@ -715,7 +715,7 @@ impl Watch {
                 let Some(target) = self.decide(c, hwnd, &parsing, attrs) else {
                     return true;
                 };
-                // Hide right away so the window doesn't linger while Hay opens. Ignored: a
+                // Hide right away so the window doesn't linger while H-files opens. Ignored: a
                 // window that doesn't hide only stays on screen until it is closed.
                 // SAFETY: asynchronous post to a window handle.
                 let _ = unsafe { ShowWindowAsync(hwnd, SW_HIDE) };
@@ -779,7 +779,7 @@ impl Watch {
                     reply,
                 };
                 if self.tx.send(request).is_err() {
-                    // Hay is shutting down.
+                    // H-files is shutting down.
                     // SAFETY: asynchronous post to a window handle.
                     let _ = unsafe { ShowWindowAsync(hwnd, SW_SHOWNA) };
                     return true;
@@ -802,7 +802,7 @@ impl Watch {
                     // SAFETY: valid interface pointer; closes the Explorer window.
                     let closed = unsafe { c.browser.Quit() };
                     log::info!(
-                        "takeover: Explorer window visible {} ms before hiding, Hay opened in {} ms, \
+                        "takeover: Explorer window visible {} ms before hiding, H-files opened in {} ms, \
                          {} ms from the window appearing to closing it, {} selected ({})",
                         shown.as_millis(),
                         now.duration_since(*since).as_millis(),
@@ -814,7 +814,7 @@ impl Watch {
                 }
                 Ok(false) | Err(flume::TryRecvError::Disconnected) => {
                     log::warn!(
-                        "takeover: Hay could not open the folder, leaving Explorer's window"
+                        "takeover: H-files could not open the folder, leaving Explorer's window"
                     );
                     // SAFETY: asynchronous post to a window handle.
                     let _ = unsafe { ShowWindowAsync(hwnd, SW_SHOWNA) };
@@ -857,14 +857,14 @@ impl Watch {
         }
         if above_us(hwnd) {
             log::info!(
-                "takeover: window above Hay's integrity level, leaving {parsing} to Explorer"
+                "takeover: window above H-files's integrity level, leaving {parsing} to Explorer"
             );
             return None;
         }
         if let Target::Folder(folder) = &target
             && BYPASS.lock().take(folder, Instant::now())
         {
-            log::info!("takeover: Hay asked for this window, leaving {parsing} to Explorer");
+            log::info!("takeover: H-files asked for this window, leaving {parsing} to Explorer");
             return None;
         }
         Some(target)
@@ -912,7 +912,7 @@ struct Early {
     test_root: Option<PathBuf>,
     /// `%SystemRoot%\` in lowercase; File Explorer is `explorer.exe` there (or in `SysWOW64`).
     windows_dir: Vec<u16>,
-    /// Hay's integrity level.
+    /// H-files's integrity level.
     ours: Option<u32>,
     /// When the hook was set (FILETIME ticks): File Explorer processes started before are never
     /// ended.
@@ -924,10 +924,10 @@ struct Early {
     thread: u32,
     /// Serial of the next entry in `judged`, so an exit report finds its own entry only.
     next_serial: u32,
-    /// What Hay could not open and gave back to File Explorer: that launcher is Hay's own and is
+    /// What H-files could not open and gave back to File Explorer: that launcher is H-files's own and is
     /// left alone even when its parent can't be read, or ending it would only loop.
     given_back: takeover::GivenBack,
-    /// Requests waiting for Hay's answer.
+    /// Requests waiting for H-files's answer.
     pending: Vec<Pending>,
 }
 
@@ -937,7 +937,7 @@ struct Pending {
     reply: flume::Receiver<bool>,
     since: Instant,
     /// A network folder nobody looked at ([`OpenRequest::unchecked`]): no answer in time gives it
-    /// back to File Explorer instead of leaving it to Hay.
+    /// back to File Explorer instead of leaving it to H-files.
     unchecked: bool,
 }
 
@@ -948,7 +948,7 @@ struct EarlyHook(HWINEVENTHOOK);
 
 impl Drop for EarlyHook {
     fn drop(&mut self) {
-        // Ignored: nothing else can be done here, and the hook goes with Hay's process at the
+        // Ignored: nothing else can be done here, and the hook goes with H-files's process at the
         // latest.
         // SAFETY: the hook was set on this thread by `start_early`.
         let _ = unsafe { UnhookWinEvent(self.0) };
@@ -1098,7 +1098,7 @@ fn start_early(tx: &flume::Sender<OpenRequest>, test_root: Option<PathBuf>) -> O
         });
     });
     // SAFETY: an out-of-context hook: Windows posts the events to this thread, which has a message
-    // loop, and calls `on_window_created` from it; nothing is loaded into other processes. Hay's
+    // loop, and calls `on_window_created` from it; nothing is loaded into other processes. H-files's
     // own windows are skipped.
     let hook = unsafe {
         SetWinEventHook(
@@ -1162,7 +1162,7 @@ unsafe extern "system" fn on_window_created(
             .is_some_and(|early| !early.judged.contains(pid) && early.examine(hwnd, pid))
     });
     if opened {
-        // Wake the message loop so the fast timer waits for Hay's answer (see `sink`). Ignored:
+        // Wake the message loop so the fast timer waits for H-files's answer (see `sink`). Ignored:
         // only a wake-up; the slow timer gets there too if it is lost.
         // SAFETY: plain Win32 call.
         let thread = unsafe { GetCurrentThreadId() };
@@ -1173,7 +1173,7 @@ unsafe extern "system" fn on_window_created(
 
 impl Early {
     /// The first window of a process not judged yet: judges it, once, and notes it with its handle
-    /// whatever the answer. True when its folder went to Hay.
+    /// whatever the answer. True when its folder went to H-files.
     fn examine(&mut self, hwnd: HWND, pid: u32) -> bool {
         self.note_missed();
         if self.judged.contains(pid) {
@@ -1285,11 +1285,11 @@ impl Early {
             return None;
         }
         if leaves_to_explorer(integrity_level(*process.0), self.ours) {
-            log::info!("takeover: early: launcher above Hay's integrity level, leaving it");
+            log::info!("takeover: early: launcher above H-files's integrity level, leaving it");
             return None;
         }
         let Some(launched) = takeover::launch_target(&launch, on_disk) else {
-            log::debug!("takeover: early: leaving explorer.exe {args} (not a folder Hay takes)");
+            log::debug!("takeover: early: leaving explorer.exe {args} (not a folder H-files takes)");
             return None;
         };
         let target = &launched.target;
@@ -1298,16 +1298,16 @@ impl Early {
         {
             return None;
         }
-        // Before the parent check, so Hay's own launcher uses the mark up.
+        // Before the parent check, so H-files's own launcher uses the mark up.
         if self.given_back.take(target) {
-            log::info!("takeover: early: Hay gave {target:?} back to File Explorer, leaving it");
+            log::info!("takeover: early: H-files gave {target:?} back to File Explorer, leaving it");
             return None;
         }
-        // "Show in File Explorer": Hay started it.
+        // "Show in File Explorer": H-files started it.
         if ours {
             return None;
         }
-        // Hay's own request that didn't come from Hay's process; the watcher uses up the mark.
+        // H-files's own request that didn't come from H-files's process; the watcher uses up the mark.
         if let Target::Folder(folder) = target
             && BYPASS.lock().holds(folder, Instant::now())
         {
@@ -1316,10 +1316,10 @@ impl Early {
         Some((launched, launch.select.into_iter().collect()))
     }
 
-    /// Ends the launcher and opens its folder in Hay, as soon as it is seen. Ending fails once the
+    /// Ends the launcher and opens its folder in H-files, as soon as it is seen. Ending fails once the
     /// launcher is gone: then nothing more happens and the watcher sees the window. If it had
     /// handed the folder to the shell already, the window comes anyway and the watcher takes it as
-    /// usual; Hay shows it in the tab opened here, if that tab still shows it (`lib.rs`
+    /// usual; H-files shows it in the tab opened here, if that tab still shows it (`lib.rs`
     /// `open_taken_over`). The caller holds a handle to the launcher, so `pid` is still its id.
     fn take(
         &mut self,
@@ -1348,11 +1348,11 @@ impl Early {
         let now_ticks = ticks(unsafe { GetSystemTimePreciseAsFileTime() });
         log::info!(
             "takeover: early: ended File Explorer's launcher {} ms after it started, opening \
-             {target:?} in Hay ({} selected{})",
+             {target:?} in H-files ({} selected{})",
             now_ticks.saturating_sub(created) / 10_000,
             select.len(),
             if unchecked {
-                ", on the network: Hay checks it first"
+                ", on the network: H-files checks it first"
             } else {
                 ""
             }
@@ -1361,13 +1361,13 @@ impl Early {
         let request = OpenRequest {
             target: target.clone(),
             select: select.clone(),
-            // No Explorer window; Hay comes to the front through the foreground thread.
+            // No Explorer window; H-files comes to the front through the foreground thread.
             explorer_thread: 0,
             early: true,
             unchecked,
             reply,
         };
-        // Hay shutting down drops the request; `poll` then sees no answer and gives the folder
+        // H-files shutting down drops the request; `poll` then sees no answer and gives the folder
         // back to File Explorer.
         let _ = self.tx.send(request);
         self.pending.push(Pending {
@@ -1380,9 +1380,9 @@ impl Early {
         true
     }
 
-    /// Takes Hay's answers; returns what Hay could not open. A request with no answer in time is
-    /// dropped (Hay is only slow to open a local folder), unless it is an unchecked network
-    /// folder: that goes back to File Explorer, and dropping its receiver tells Hay not to open
+    /// Takes H-files's answers; returns what H-files could not open. A request with no answer in time is
+    /// dropped (H-files is only slow to open a local folder), unless it is an unchecked network
+    /// folder: that goes back to File Explorer, and dropping its receiver tells H-files not to open
     /// it any more.
     fn poll(&mut self, now: Instant) -> Vec<(Target, Vec<String>)> {
         let mut failed = Vec::new();
@@ -1396,13 +1396,13 @@ impl Early {
                 let waiting = now.duration_since(p.since) <= OPEN_TIMEOUT;
                 if !waiting && p.unchecked {
                     log::info!(
-                        "takeover: early: no answer from Hay in time for network folder {:?}, \
+                        "takeover: early: no answer from H-files in time for network folder {:?}, \
                          giving it back to File Explorer",
                         p.target
                     );
                     failed.push((p.target.clone(), p.select.clone()));
                 } else if !waiting {
-                    log::info!("takeover: early: no answer from Hay for {:?}", p.target);
+                    log::info!("takeover: early: no answer from H-files for {:?}", p.target);
                 }
                 waiting
             }
@@ -1415,7 +1415,7 @@ impl Early {
     }
 }
 
-/// Runs on the fast timer: a folder Hay could not open goes back to File Explorer, since its
+/// Runs on the fast timer: a folder H-files could not open goes back to File Explorer, since its
 /// launcher was ended.
 fn poll_early() {
     let failed = EARLY.with(|early| {
@@ -1431,7 +1431,7 @@ fn poll_early() {
     }
 }
 
-/// Whether Hay's answer to an early request is awaited (the fast timer keeps running).
+/// Whether H-files's answer to an early request is awaited (the fast timer keeps running).
 fn early_busy() -> bool {
     EARLY.with(|early| {
         early
@@ -1440,11 +1440,11 @@ fn early_busy() -> bool {
     })
 }
 
-/// Shows in File Explorer what Hay could not open. Started by Hay, so neither path takes it back
+/// Shows in File Explorer what H-files could not open. Started by H-files, so neither path takes it back
 /// (`reveal_in_explorer` notes it for the watcher). A Recycle Bin window goes to the watcher, which
-/// asks Hay once more and shows the window if that fails too.
+/// asks H-files once more and shows the window if that fails too.
 fn reopen_in_explorer(target: &Target, select: &[String]) {
-    log::info!("takeover: early: Hay could not open {target:?}, opening it in File Explorer");
+    log::info!("takeover: early: H-files could not open {target:?}, opening it in File Explorer");
     let (path, select) = match target {
         Target::Folder(folder) => match select.first() {
             Some(name) => (folder.join(name), true),
@@ -1459,12 +1459,12 @@ fn reopen_in_explorer(target: &Target, select: &[String]) {
 }
 
 /// Shows `path` in a File Explorer window (`select`: its folder, with it selected), which "Open
-/// folders in Hay" leaves alone. Background thread.
+/// folders in H-files" leaves alone. Background thread.
 pub fn reveal_in_explorer(path: &Path, select: bool) -> Result<(), PlatformError> {
     use windows::Win32::UI::Shell::{SEE_MASK_NOASYNC, SHELLEXECUTEINFOW, ShellExecuteExW};
     use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
     debug_assert!(!hay_core::fs::is_ui_thread());
-    // This Explorer window is wanted; "Open folders in Hay" must leave it alone.
+    // This Explorer window is wanted; "Open folders in H-files" must leave it alone.
     note_reveal(path, select);
     let quoted = format!("\"{}\"", path.display());
     let params = if select {
@@ -1608,7 +1608,7 @@ fn exited(process: &Process) -> bool {
 
 /// What `path` is, looked at only on local drives. A network path is not touched at all
 /// ([`OnDisk::Network`]): its server could keep the takeover thread (and the launcher) waiting, so
-/// Hay checks it after the launcher is ended. Other drives (CD drives, unassigned letters) are
+/// H-files checks it after the launcher is ended. Other drives (CD drives, unassigned letters) are
 /// [`OnDisk::Unknown`] and left to the watcher.
 fn on_disk(path: &Path) -> OnDisk {
     match how_to_look(path, drive_type) {
@@ -1745,7 +1745,7 @@ mod tests {
         (pending, reply)
     }
 
-    /// A handle to Hay's own process, which stands in for one the hook saw.
+    /// A handle to H-files's own process, which stands in for one the hook saw.
     fn own_process() -> Process {
         // SAFETY: a query-only handle to this process, closed when it drops.
         let handle =
@@ -1796,12 +1796,12 @@ mod tests {
         assert!(early.pending.is_empty());
         assert!(!early.given_back.take(&opened));
         assert!(!early.given_back.take(&silent));
-        assert!(early.given_back.take(&gone), "Hay dropped it: given back");
+        assert!(early.given_back.take(&gone), "H-files dropped it: given back");
     }
 
-    /// #285: a network folder nobody looked at that Hay doesn't answer in time goes back to File
+    /// #285: a network folder nobody looked at that H-files doesn't answer in time goes back to File
     /// Explorer (a sleeping server is then File Explorer's to wait on); a local one is only
-    /// dropped, as before. Dropping the pending request tells Hay not to open it any more.
+    /// dropped, as before. Dropping the pending request tells H-files not to open it any more.
     #[test]
     fn an_unchecked_request_without_an_answer_in_time_is_given_back() {
         let (mut early, _rx) = early();
@@ -1819,7 +1819,7 @@ mod tests {
         assert!(early.pending.is_empty());
         assert!(early.given_back.take(&network), "given back");
         assert!(!early.given_back.take(&local), "only dropped");
-        assert!(network_reply.is_disconnected(), "Hay sees nobody waits");
+        assert!(network_reply.is_disconnected(), "H-files sees nobody waits");
         assert!(local_reply.is_disconnected());
     }
 
@@ -1882,7 +1882,7 @@ mod tests {
         );
     }
 
-    /// Hay's own process started before any hook it sets: such a File Explorer process is never
+    /// H-files's own process started before any hook it sets: such a File Explorer process is never
     /// ended. Its creation time is read from the same clock as the hook's.
     #[test]
     fn a_process_running_before_the_hook_is_older_than_it() {
@@ -1971,8 +1971,8 @@ mod tests {
         assert!(!early_busy());
     }
 
-    /// #343: with UAC turned off File Explorer and Hay run at the same high level, and Hay takes
-    /// the window. Only a level above Hay's, or one it can't read, is left to File Explorer.
+    /// #343: with UAC turned off File Explorer and H-files run at the same high level, and H-files takes
+    /// the window. Only a level above H-files's, or one it can't read, is left to File Explorer.
     #[test]
     fn only_a_level_above_hays_is_left_to_explorer() {
         assert!(!leaves_to_explorer(Some(0x3000), Some(0x3000)));

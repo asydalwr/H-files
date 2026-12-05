@@ -40,7 +40,7 @@ pub(crate) fn window_ref(window: &gpui::Window) -> Option<WindowRef> {
     }
 }
 
-/// The localized reason a share could not be connected, disconnected or mapped, for Hay's dialog
+/// The localized reason a share could not be connected, disconnected or mapped, for H-files's dialog
 /// and notices.
 pub(crate) fn net_error_text(error: &NetError) -> String {
     match error {
@@ -459,7 +459,7 @@ impl From<windows::core::Error> for ShellError {
     }
 }
 
-/// A platform call's failure, with the text Hay shows for it.
+/// A platform call's failure, with the text H-files shows for it.
 impl From<PlatformError> for ShellError {
     fn from(e: PlatformError) -> Self {
         match e {
@@ -624,9 +624,9 @@ pub(crate) fn redo_of(op: &FileOp, undo: &Undo) -> Option<FileOp> {
 /// How a drag into another program (Windows drag and drop) ended.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum DragOutEnd {
-    /// Dropped in another program, or cancelled. Hay's drag ends too.
+    /// Dropped in another program, or cancelled. H-files's drag ends too.
     Finished,
-    /// Dragged back into an Hay window. Windows drag and drop is cancelled and Hay's own drag resumes
+    /// Dragged back into an H-files window. Windows drag and drop is cancelled and H-files's own drag resumes
     /// (the drop still picks move or copy as usual).
     Returned,
 }
@@ -671,7 +671,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         FileDetails::default()
     }
     /// Folders pinned to Quick Access in Windows' File Explorer, in Explorer's order. `None` when
-    /// they could not be read; `Some` of an empty list when none are pinned. Read only: Hay never
+    /// they could not be read; `Some` of an empty list when none are pinned. Read only: H-files never
     /// changes Windows' Quick Access. Background thread.
     fn quick_access_pinned(&self) -> Option<Vec<PathBuf>> {
         None
@@ -745,7 +745,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     ) -> (Result<OpOutcome, ShellError>, Option<Undo>) {
         (self.file_op(op, owner), None)
     }
-    /// Like `file_op_undoable` without the Windows progress window: progress goes to `progress` for Hay to draw,
+    /// Like `file_op_undoable` without the Windows progress window: progress goes to `progress` for H-files to draw,
     /// and setting `progress.cancel` stops it. A copy or move goes under its items' own names: one whose name is
     /// taken is refused, never replaced, and Windows shows no conflict dialog (`SettledOp::unchecked`). Background
     /// thread.
@@ -758,7 +758,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = progress;
         self.file_op_undoable(op, owner)
     }
-    /// Runs a copy or move whose name conflicts Hay has settled with the user (`explorer/conflicts.rs`): every
+    /// Runs a copy or move whose name conflicts H-files has settled with the user (`explorer/conflicts.rs`): every
     /// item lands where `op` says, nothing asks, and a target taken by anything the user didn't choose to replace
     /// is refused and reported (`FailReason::NameTaken`), never written over. Otherwise as `file_op_tracked`.
     /// Background thread.
@@ -769,7 +769,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         progress: &std::sync::Arc<OpProgress>,
     ) -> (Result<OpOutcome, ShellError>, Option<Undo>);
     /// Whether an operation on `paths` that was refused for lack of permission could go through
-    /// as administrator (#586): Hay doesn't run as administrator already, and they are all on
+    /// as administrator (#586): H-files doesn't run as administrator already, and they are all on
     /// this computer (a network share or server has permissions of its own, and programs run as
     /// administrator don't see mapped drives). Reads no file, so it is fine on the UI thread.
     fn can_elevate(&self, paths: &[PathBuf]) -> bool {
@@ -778,7 +778,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// Runs `op` as administrator: the system asks for permission (UAC), and that is the only
     /// window. Progress goes to `progress`, and setting `progress.cancel` stops it before the next
-    /// item. Hay has settled every name conflict (`op` says where each item lands); an item whose
+    /// item. H-files has settled every name conflict (`op` says where each item lands); an item whose
     /// name is taken after that stops the operation rather than replacing anything. Nothing is
     /// returned to undo: putting items back would need the permission again. Background thread.
     fn file_op_elevated(
@@ -793,10 +793,10 @@ pub(crate) trait Shell: Send + Sync + 'static {
     /// Drags files into another program via Windows drag and drop; returns on drop or cancel with how it ended.
     /// Call on the UI thread while the left button is down (the drag loop needs a thread with a window). No file system access.
     /// `image` is the cursor image from [`Shell::drag_image`]; if it is not ready only the cursor shows.
-    /// `after_lost_press`: another program took the mouse in the middle of Hay's drag (Alt+Tab,
-    /// #326). Hay, now in the background, can't read whether the button is still down, so the
+    /// `after_lost_press`: another program took the mouse in the middle of H-files's drag (Alt+Tab,
+    /// #326). H-files, now in the background, can't read whether the button is still down, so the
     /// drag drops only once Windows has seen the button down (otherwise it is cancelled), and
-    /// coming back over Hay doesn't hand it back (Hay's own drag is over).
+    /// coming back over H-files doesn't hand it back (H-files's own drag is over).
     fn drag_out(
         &self,
         paths: &[PathBuf],
@@ -808,7 +808,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// Whether another program's window is on top of `owner` at the cursor, such as a launcher
     /// toolbar or an always-on-top window: a drag over it belongs to Windows drag and drop even
-    /// inside Hay's bounds (#128). UI thread, no file system access.
+    /// inside H-files's bounds (#128). UI thread, no file system access.
     fn covered_at_cursor(&self, owner: Option<WindowRef>) -> bool {
         let _ = owner;
         false
@@ -997,9 +997,9 @@ pub(crate) trait Shell: Send + Sync + 'static {
         None
     }
 
-    /// "More options": reads the Windows context menu entries (including third-party shell extensions) for Hay to draw.
+    /// "More options": reads the Windows context menu entries (including third-party shell extensions) for H-files to draw.
     /// With `background`, `paths` is one folder and the menu is its empty-space menu (New, Open in Terminal, ...).
-    /// Shell extensions are loaded in a separate process (`shell_host.rs`), never in Hay itself. Background thread.
+    /// Shell extensions are loaded in a separate process (`shell_host.rs`), never in H-files itself. Background thread.
     /// The menu object stays alive there; later calls invoke an entry or release it by `session`.
     /// `extended`: Shift was held, so commands registered to show only then are included (#272).
     fn shell_menu(
@@ -1014,7 +1014,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         true
     }
     /// Invokes entry `id` from [`Shell::shell_menu`]; the menu is released afterwards. `client_point` is where the
-    /// right click happened (physical pixels in Hay's client area); some commands open windows there. Background thread.
+    /// right click happened (physical pixels in H-files's client area); some commands open windows there. Background thread.
     fn invoke_shell_menu(
         &self,
         session: u64,
@@ -1059,7 +1059,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Ok(Vec::new())
     }
     /// One extension's menu, read on its own beside the whole menu, and how long that took.
-    /// `group` is the Hay menu asking: older menus' extension menus are released. Invoked and
+    /// `group` is the H-files menu asking: older menus' extension menus are released. Invoked and
     /// released like [`Shell::shell_menu`]'s. Background thread.
     fn shell_menu_handler(
         &self,
@@ -1150,7 +1150,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Err(ShellError::Unsupported)
     }
     /// Windows "Choose another app" dialog, as Explorer opens it, with "Always" (saved by
-    /// Windows itself, never by Hay). Background thread.
+    /// Windows itself, never by H-files). Background thread.
     fn choose_app(&self, path: &Path, owner: Option<WindowRef>) -> Result<(), ShellError> {
         let _ = (path, owner);
         Err(ShellError::Unsupported)
@@ -1214,18 +1214,18 @@ pub(crate) trait Shell: Send + Sync + 'static {
         let _ = on;
         Ok(())
     }
-    /// Adds or removes Hay's Start menu shortcut (a file in the user's Start menu folder, no
+    /// Adds or removes H-files's Start menu shortcut (a file in the user's Start menu folder, no
     /// registry). Background thread.
     fn set_start_menu(&self, on: bool) -> Result<(), ShellError> {
         let _ = on;
         Ok(())
     }
-    /// The ID Hay's windows go by on the taskbar (Windows: the AppUserModelID), `None` where
+    /// The ID H-files's windows go by on the taskbar (Windows: the AppUserModelID), `None` where
     /// there is none.
     fn taskbar_app_id(&self) -> Option<String> {
         None
     }
-    /// Gives Hay's pinned shortcuts [`Self::taskbar_app_id`] (Windows: those made before Hay
+    /// Gives H-files's pinned shortcuts [`Self::taskbar_app_id`] (Windows: those made before H-files
     /// had it, #589), so they share the taskbar button of its windows; how many changed.
     /// Background thread.
     fn update_pinned_shortcuts(&self) -> Result<usize, ShellError> {
@@ -1242,7 +1242,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
         Ok(false)
     }
     /// Windows "Open" dialog for one existing file, owned by `owner`; `None` on cancel. Shown in
-    /// a separate process so its shell extensions never load into Hay (`platform/src/windows/picker.rs`).
+    /// a separate process so its shell extensions never load into H-files (`platform/src/windows/picker.rs`).
     /// Blocks until the dialog closes; background thread.
     fn pick_file(
         &self,
@@ -1261,7 +1261,7 @@ pub(crate) trait Shell: Send + Sync + 'static {
     }
     /// The first page of a PDF as a thumbnail fitted within `max_side`, for file lists. Where
     /// the shell can, it renders in a separate process so a malformed file can't stall or crash
-    /// Hay; the default renders in this one. Background thread. `Ok(None)`: no thumbnail.
+    /// H-files; the default renders in this one. Background thread. `Ok(None)`: no thumbnail.
     fn pdf_thumbnail(
         &self,
         path: &Path,

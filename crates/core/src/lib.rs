@@ -3,7 +3,7 @@
 //! No UI framework and no direct Windows API calls (only std and notify), with two exceptions:
 //! - `archive` loads Windows' own libarchive (archiveint.dll) or runs its tar.exe for RAR and
 //!   compressed tars, so RAR support comes from the copy Windows ships instead of a decoder linked
-//!   into Hay.
+//!   into H-files.
 //! - `winfs`, behind `RealFs`: the folder watcher (`ReadDirectoryChangesW`, see there for why not
 //!   notify), folder listings and the folder size walk (`FindFirstFileExW` with large fetches), and
 //!   telling network drives apart (`GetDriveTypeW`).

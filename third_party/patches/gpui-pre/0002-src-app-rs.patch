@@ -1,4 +1,4 @@
-Hay's changes to src/app.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/app.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/app.rs b/src/app.rs
 index 9e64eae739f6d6296e759c31d0e4f950e25debf7..b3f405f87c6f51394038249f0add080455265793 100644
@@ -17,7 +17,7 @@ index 9e64eae739f6d6296e759c31d0e4f950e25debf7..b3f405f87c6f51394038249f0add0804
          self.platform.graphical_environment()
      }
  
-+    /// Hay: hides the mouse cursor until it moves over one of the app's windows again (a video
++    /// H-files: hides the mouse cursor until it moves over one of the app's windows again (a video
 +    /// player's controls fading out in fullscreen take the pointer with them).
 +    pub fn hide_cursor_until_mouse_moves(&self) {
 +        self.platform.hide_cursor_until_mouse_moves();

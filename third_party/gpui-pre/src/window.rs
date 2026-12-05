@@ -3081,7 +3081,7 @@ impl Window {
         self.invalidator.wake_platform();
     }
 
-    /// Hay: presents the last drawn scene again on the next frame, without rendering any view.
+    /// H-files: presents the last drawn scene again on the next frame, without rendering any view.
     /// For content the renderer reads when it presents (a [`crate::SharedTexture`]'s current
     /// frame): a video's new frame costs a present, not a render of the window's views.
     pub fn request_present(&self) {
@@ -5675,7 +5675,7 @@ impl Window {
         });
     }
 
-    /// Hay: paint a frame of a texture ring another process shares (see
+    /// H-files: paint a frame of a texture ring another process shares (see
     /// [`crate::SharedTexture`]) into the scene for the next frame at the current z-index.
     ///
     /// This method should only be called as part of the paint phase of element drawing.

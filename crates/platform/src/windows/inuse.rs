@@ -249,7 +249,7 @@ fn pids_using(path: &Path) -> Vec<u32> {
             .skip(offset)
             .take(count)
             .filter_map(|&id| u32::try_from(id).ok())
-            // This lookup's handle, and Hay's own folder watchers (they allow deleting).
+            // This lookup's handle, and H-files's own folder watchers (they allow deleting).
             .filter(|&id| id != own)
             .collect();
     }

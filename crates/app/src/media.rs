@@ -51,7 +51,7 @@ const TYPE_ICON_PREFIX: &str = "*.";
 const CACHE_BUDGET: usize = 16 * 1024 * 1024;
 /// Compressed thumbnails in memory: 5–15 KB each, so several thousand.
 const COMPRESSED_BUDGET: usize = 48 * 1024 * 1024;
-/// The disk cache folder's cap (`%LOCALAPPDATA%\Hay\thumbs`): tens of thousands of thumbnails.
+/// The disk cache folder's cap (`%LOCALAPPDATA%\H-files\thumbs`): tens of thousands of thumbnails.
 const DISK_CAP: u64 = 256 * 1024 * 1024;
 /// Time per frame for decoding compressed thumbnails on the UI thread (the rest go to the loader).
 const SYNC_DECODE: Duration = Duration::from_millis(3);
@@ -383,7 +383,7 @@ pub(crate) fn icon_source_px(logical: f32, scale: f32) -> u32 {
 
 /// The custom icon of the folder `dir` at `px`, as its `desktop.ini` names it (#274); `None`
 /// when it names none, the folder isn't one Windows reads a `desktop.ini` for, or the icon is one
-/// Windows itself gave a folder of its own (Documents, Downloads...: those keep Hay's icons).
+/// Windows itself gave a folder of its own (Documents, Downloads...: those keep H-files's icons).
 /// Reads the disk: background thread. Nothing is ever written.
 fn folder_icon(
     fs: &dyn hay_core::Fs,

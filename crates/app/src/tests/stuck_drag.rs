@@ -69,7 +69,7 @@ fn settle(cx: &mut VisualTestContext) {
 }
 
 /// The forum report: a double-click opened `app.json` in an editor that came up under the
-/// cursor, so the second release went to the editor. Back in Hay, moving the mouse with no
+/// cursor, so the second release went to the editor. Back in H-files, moving the mouse with no
 /// button down started a drag of the file, and the next click anywhere moved it there.
 #[gpui::test]
 fn a_double_click_whose_release_went_to_the_opened_app_starts_no_drag(cx: &mut TestAppContext) {
@@ -80,7 +80,7 @@ fn a_double_click_whose_release_went_to_the_opened_app_starts_no_drag(cx: &mut T
     wait_shell_in(cx, "the double-click opens the file", || {
         !shell.opened.lock().is_empty()
     });
-    // The release went to the editor. Back over Hay, no button is down.
+    // The release went to the editor. Back over H-files, no button is down.
     hover(cx, on_file + point(px(20.), px(3.)), None);
     hover(cx, on_sub, None);
     assert!(!dragging(cx), "a move with no button down starts no drag");
@@ -105,7 +105,7 @@ fn a_drag_whose_release_was_lost_ends_on_the_next_move(cx: &mut TestAppContext) 
     );
     hover(cx, on_sub, Some(MouseButton::Left));
     assert!(dragging(cx), "the drag started");
-    // Released over another program's window: Hay never hears of it.
+    // Released over another program's window: H-files never hears of it.
     hover(cx, on_sub + point(px(5.), px(2.)), None);
     assert!(!dragging(cx), "no button down: the drag is over");
     for button in [MouseButton::Left, MouseButton::Right] {

@@ -1,7 +1,7 @@
 //! Pinned Windows commands without waiting for the whole Windows menu (#129, #278).
 //!
 //! The Windows menu takes as long as all its extensions together (`platform/src/windows/menu_parts.rs`): 0.25 to
-//! 2 s. A command the user pinned to the top of Hay's menu comes from one source, read on its
+//! 2 s. A command the user pinned to the top of H-files's menu comes from one source, read on its
 //! own next to the whole menu, so the pinned row shows as soon as that source answers:
 //! - an extension (a `shellex` DLL such as 7-Zip): about 40 ms;
 //! - a registry command (`<class>\shell\<verb>`: Git Bash, WizTree): a few ms, run by Windows

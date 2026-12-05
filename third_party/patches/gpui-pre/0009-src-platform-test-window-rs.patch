@@ -1,4 +1,4 @@
-Hay's changes to src/platform/test/window.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/platform/test/window.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/platform/test/window.rs b/src/platform/test/window.rs
 index 32b23043361c72412a35d1cbbf50175dc61f528e..67948e6a60ac90f7849e5939bce1fc5440c4cb30 100644

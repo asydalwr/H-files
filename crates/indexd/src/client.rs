@@ -1,11 +1,11 @@
-//! Hay's side: connects to the background service and implements [`hay_core::journal::Journal`].
+//! H-files's side: connects to the background service and implements [`hay_core::journal::Journal`].
 //!
 //! - If the service isn't running, asks the system to start it (install granted this user that
 //!   right). Not installed means unsupported.
-//! - Connects with `SECURITY_IDENTIFICATION`, so the service can't act as Hay's user.
+//! - Connects with `SECURITY_IDENTIFICATION`, so the service can't act as H-files's user.
 //! - Checks that the pipe's server is the service itself (matching PID), not a squatter that
 //!   created the same name first.
-//! - Every step has a timeout: a stuck service only disables live updates, it never hangs Hay.
+//! - Every step has a timeout: a stuck service only disables live updates, it never hangs H-files.
 
 use std::io::{self, Read, Write};
 use std::path::Path;
@@ -46,7 +46,7 @@ const LIST_NEXT_TIMEOUT: Duration = Duration::from_secs(30);
 const LIST_ASK_EVERY: Duration = Duration::from_millis(100);
 
 /// In development, connect to a service run with `hay-indexd console` (`HAY_INDEXD_PIPE`).
-/// Ignored in release so nobody can redirect Hay to another pipe; the server isn't verified then.
+/// Ignored in release so nobody can redirect H-files to another pipe; the server isn't verified then.
 fn dev_pipe() -> Option<String> {
     if cfg!(debug_assertions) {
         std::env::var("HAY_INDEXD_PIPE").ok()
@@ -77,7 +77,7 @@ pub fn installed() -> bool {
 
 /// Version of the installed service's program (`ProductVersion` of the copy in Program Files);
 /// `None` if it can't be read (missing file, no version). The copy is made at install and isn't
-/// replaced when Hay updates, so Hay compares this with its own version.
+/// replaced when H-files updates, so H-files compares this with its own version.
 pub fn installed_version() -> Option<String> {
     product_version(&crate::install::install_path()?)
 }
@@ -226,14 +226,14 @@ fn connect(custom: Option<&str>) -> Result<OwnedHandle, ConnectError> {
                     if let Err(err) = unsafe { StartServiceW(*service.0, None) }
                         && err.code() != ERROR_SERVICE_ALREADY_RUNNING.to_hresult()
                     {
-                        log::warn!("could not start the Hay index service: {err}");
+                        log::warn!("could not start the H-files index service: {err}");
                         return Err(ConnectError::Failed);
                     }
                 }
                 std::thread::sleep(Duration::from_millis(100));
             }
             Err(err) => {
-                log::warn!("could not connect to the Hay index service: {err}");
+                log::warn!("could not connect to the H-files index service: {err}");
                 return Err(ConnectError::Failed);
             }
         }
@@ -247,7 +247,7 @@ fn connect(custom: Option<&str>) -> Result<OwnedHandle, ConnectError> {
         // SAFETY: pipe is a valid pipe handle; server is a valid out pointer.
         let ok = unsafe { GetNamedPipeServerProcessId(pipe.0, &raw mut server) }.is_ok();
         if !ok || service_pid(service) != Some(server) {
-            log::warn!("Hay index service pipe was not created by the service; not using it");
+            log::warn!("H-files index service pipe was not created by the service; not using it");
             return Err(ConnectError::Failed);
         }
     }
@@ -297,7 +297,7 @@ fn session(custom: Option<&str>) -> Option<OwnedHandle> {
     match receive(&pipe).ok()? {
         Reply::Hello { version } if version == VERSION => Some(pipe),
         other => {
-            log::warn!("Hay index service version mismatch: {other:?}");
+            log::warn!("H-files index service version mismatch: {other:?}");
             None
         }
     }
@@ -417,7 +417,7 @@ impl Journal for ServiceJournal {
             send(&pipe, &Request::List { root, background }).ok()?;
             Some(pipe)
         })?
-        .ok_or_else(|| io::Error::other("Hay index service unavailable"))?;
+        .ok_or_else(|| io::Error::other("H-files index service unavailable"))?;
         // Receive on another thread so a stuck service times out here (falling back to a walk)
         // instead of stalling the index build.
         let pipe = Arc::new(pipe);
@@ -494,7 +494,7 @@ impl Journal for ServiceJournal {
             send(&pipe, &Request::Follow { root, from }).ok()?;
             Some(pipe)
         })
-        .ok_or_else(|| io::Error::other("Hay index service unavailable"))?;
+        .ok_or_else(|| io::Error::other("H-files index service unavailable"))?;
         let follow = Arc::new(Follow {
             pipe,
             stopped: AtomicBool::new(false),

@@ -37,7 +37,7 @@
       <rect x="36" y="96" width="184" height="26" fill="url(#frontSheen)"/>
       <rect x="36" y="188" width="184" height="16" fill="#0D47A1" fill-opacity="0.18"/>
     </g>
-    <!-- Bold white H, the Hay mark -->
+    <!-- Bold white H, the H-files mark -->
     <path fill="#FFFFFF" d="M92 122 H114 V140 H142 V122 H164 V178 H142 V160 H114 V178 H92 Z"/>
     <!-- Small white tab line under the H for balance -->
     <rect x="108" y="188" width="40" height="5" rx="2.5" fill="#BBDEFB" fill-opacity="0.9"/>

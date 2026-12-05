@@ -1894,7 +1894,7 @@ fn closing_a_page_tab_returns_to_the_tab_it_came_from(cx: &mut TestAppContext) {
     assert_eq!(active(&ws, cx), 0, "settings was tab {settings_tab}");
 }
 
-/// #116: a window opened with no path after the settings were already read (a resident Hay, or
+/// #116: a window opened with no path after the settings were already read (a resident H-files, or
 /// the read finishing before the window listens for it) still goes where Startup says, without
 /// waiting for some later settings change to notice.
 #[gpui::test]
@@ -2753,13 +2753,13 @@ fn window_title_follows_the_active_tab(cx: &mut TestAppContext) {
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
     wait_until(cx, &view, "alpha", loaded(r"C:\alpha"));
     cx.run_until_parked();
-    assert_eq!(cx.window_title().as_deref(), Some("alpha - Hay"));
+    assert_eq!(cx.window_title().as_deref(), Some("alpha - H-files"));
     open_tabs(&ws, cx, &[r"C:\beta"]);
     cx.run_until_parked();
-    assert_eq!(cx.window_title().as_deref(), Some("beta - Hay"));
+    assert_eq!(cx.window_title().as_deref(), Some("beta - H-files"));
     ws.update_in(cx, |ws, window, cx| ws.activate(0, window, cx));
     cx.run_until_parked();
-    assert_eq!(cx.window_title().as_deref(), Some("alpha - Hay"));
+    assert_eq!(cx.window_title().as_deref(), Some("alpha - H-files"));
 }
 
 /// In a split tab the title follows the pane in use; a page names the window after the page.
@@ -2774,15 +2774,15 @@ fn window_title_follows_the_active_pane_and_names_pages(cx: &mut TestAppContext)
     let view = ws.update(cx, |ws, _| ws.active_view().clone());
     wait_until(cx, &view, "alpha", loaded(r"C:\alpha"));
     let title = |cx: &mut VisualTestContext| cx.window_title().unwrap_or_default();
-    let page = |key: &str| format!("{} - Hay", t!(key));
+    let page = |key: &str| format!("{} - H-files", t!(key));
 
     let (left, right) = split_to(&ws, cx, r"C:\beta");
     right.update(cx, |_, cx| cx.emit(ExplorerEvent::Activated));
     cx.run_until_parked();
-    assert_eq!(title(cx), "beta - Hay");
+    assert_eq!(title(cx), "beta - H-files");
     left.update(cx, |_, cx| cx.emit(ExplorerEvent::Activated));
     cx.run_until_parked();
-    assert_eq!(title(cx), "alpha - Hay");
+    assert_eq!(title(cx), "alpha - H-files");
 
     ws.update_in(cx, |ws, window, cx| {
         ws.open_external(Target::RecycleBin, Vec::new(), window, cx);
@@ -2800,7 +2800,7 @@ fn window_title_follows_the_active_pane_and_names_pages(cx: &mut TestAppContext)
     // Back to the split tab.
     ws.update_in(cx, |ws, window, cx| ws.activate(0, window, cx));
     cx.run_until_parked();
-    assert_eq!(title(cx), "alpha - Hay");
+    assert_eq!(title(cx), "alpha - H-files");
 }
 
 // --- History menus that go stale, the timeline, pinned tabs (#152) ---

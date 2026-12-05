@@ -1,4 +1,4 @@
-# Starts a built Hay (target\debug\hay.exe) with a throwaway profile and takes screenshots of its
+# Starts a built H-files (target\debug\hay.exe) with a throwaway profile and takes screenshots of its
 # window with 24 px around it: active, then inactive (Notepad in front, out of the way), plus the
 # whole screen. Logs the pixel colours across the four edges, outside to inside, so the top edge
 # can be compared with the border DWM draws on the other three. Used by window-shots.yml.
@@ -54,10 +54,10 @@ public static class W {
 
 # A profile of its own, so nothing of a real one is read or written.
 $profileDir = Join-Path $env:RUNNER_TEMP 'hay-profile'
-New-Item -ItemType Directory -Force "$profileDir\Roaming\Hay", "$profileDir\Local" | Out-Null
+New-Item -ItemType Directory -Force "$profileDir\Roaming\H-files", "$profileDir\Local" | Out-Null
 $settings = @{ whats_new_auto = $false; keep_running = $false; update_auto = $false; open_folders_in_hay = $false
   welcome_seen = $true; theme = $Theme; window = @{ x = 120; y = 120; width = 900; height = 560; maximized = $false } }
-[IO.File]::WriteAllText("$profileDir\Roaming\Hay\settings.json", ($settings | ConvertTo-Json -Depth 4))
+[IO.File]::WriteAllText("$profileDir\Roaming\H-files\settings.json", ($settings | ConvertTo-Json -Depth 4))
 $env:APPDATA = "$profileDir\Roaming"; $env:LOCALAPPDATA = "$profileDir\Local"
 $env:HAY_NO_FOLDER_HANDLER = '1'; $env:HAY_UNINSTALL_SANDBOX = '1'
 
@@ -66,7 +66,7 @@ $window = [IntPtr]::Zero
 for ($i = 0; $i -lt 120 -and $window -eq [IntPtr]::Zero; $i++) {
   Start-Sleep -Milliseconds 500; $window = [W]::WindowOf([uint32]$proc.Id)
 }
-if ($window -eq [IntPtr]::Zero) { Log 'no Hay window'; exit 1 }
+if ($window -eq [IntPtr]::Zero) { Log 'no H-files window'; exit 1 }
 Start-Sleep 6
 Log "consoles minimized: $([W]::HideConsoles())"
 Start-Sleep 1
@@ -96,5 +96,5 @@ $screen = New-Object Drawing.Bitmap 1280, 900; $g = [Drawing.Graphics]::FromImag
 $g.CopyFromScreen(0, 0, 0, 0, $screen.Size); $screen.Save("$out\screen.png"); $g.Dispose(); $screen.Dispose()
 Stop-Process -Id $notepad.Id -Force -ErrorAction SilentlyContinue
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-Copy-Item "$profileDir\Local\Hay\hay.log" $out -ErrorAction SilentlyContinue
+Copy-Item "$profileDir\Local\H-files\hay.log" $out -ErrorAction SilentlyContinue
 Log 'done'

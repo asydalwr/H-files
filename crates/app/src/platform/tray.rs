@@ -1,10 +1,10 @@
-//! The notification area icon of the resident Hay (Windows: `platform/src/windows/tray.rs`): what
-//! it can ask of Hay ([`TrayCommand`]) and the calls that show it and keep its menu current.
+//! The notification area icon of the resident H-files (Windows: `platform/src/windows/tray.rs`): what
+//! it can ask of H-files ([`TrayCommand`]) and the calls that show it and keep its menu current.
 
 pub(crate) use hay_platform::tray::TrayCommand;
 
-// Showing or hiding the icon, the menu's "Open folders in Hay" check mark and update entry, and
-// taking the icon away before Hay quits
+// Showing or hiding the icon, the menu's "Open folders in H-files" check mark and update entry, and
+// taking the icon away before H-files quits
 #[cfg(windows)]
 pub(crate) use super::windows::tray::{remove, set_takeover, set_update, set_visible};
 

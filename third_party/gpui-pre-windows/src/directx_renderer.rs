@@ -9,7 +9,7 @@ use gpui_util::ResultExt;
 use windows::{
     Win32::{
         // zed#63821: `RECT` for clearing the Windows 10 top border row.
-        // Hay: `HANDLE` for shared textures.
+        // H-files: `HANDLE` for shared textures.
         Foundation::{HANDLE, HWND, RECT},
         Graphics::{
             Direct3D::*,
@@ -46,7 +46,7 @@ pub(crate) struct DirectXRenderer {
     pipelines: DirectXRenderPipelines,
     direct_composition: Option<DirectComposition>,
     font_info: &'static FontInfo,
-    /// Hay: texture rings other processes share (`gpui::SharedTexture`), opened on this window's
+    /// H-files: texture rings other processes share (`gpui::SharedTexture`), opened on this window's
     /// device while frames draw them.
     shared_textures: SharedTextures,
 
@@ -77,7 +77,7 @@ struct DirectXResources {
     swap_chain: IDXGISwapChain1,
     render_target: Option<ID3D11Texture2D>,
     render_target_view: Option<ID3D11RenderTargetView>,
-    // Hay: made on the first frame that has an opaque rectangle (the only thing that writes
+    // H-files: made on the first frame that has an opaque rectangle (the only thing that writes
     // depth) and dropped on resize or on the next frame without one, instead of always. It takes
     // 4 of the 16 bytes per window pixel, and on GPUs that share system memory it counts as the
     // process's private bytes (#95). Without it the depth test is off, which changes nothing
@@ -100,7 +100,7 @@ struct DirectXRenderPipelines {
     mono_sprites: PipelineState<MonochromeSprite>,
     subpixel_sprites: PipelineState<SubpixelSprite>,
     poly_sprites: PipelineState<PolychromeSprite>,
-    /// Hay: shared textures are drawn as polychrome sprites covering the whole texture, one at a
+    /// H-files: shared textures are drawn as polychrome sprites covering the whole texture, one at a
     /// time (each has its own texture), from a buffer of their own so the scene's sprites stay.
     surface_sprites: PipelineState<PolychromeSprite>,
 }
@@ -225,7 +225,7 @@ impl DirectXRenderer {
         if disable_direct_composition {
             log::info!("Direct Composition is disabled.");
         }
-        // Hay: what a window's renderer costs, for measuring menus (`RUST_LOG=gpui_windows=debug`).
+        // H-files: what a window's renderer costs, for measuring menus (`RUST_LOG=gpui_windows=debug`).
         let started = std::time::Instant::now();
 
         let devices = DirectXRendererDevices::new(directx_devices, disable_direct_composition)
@@ -236,7 +236,7 @@ impl DirectXRenderer {
             .context("Creating DirectX resources")?;
         let globals = DirectXGlobalElements::new(&devices.device)
             .context("Creating DirectX global elements")?;
-        // Hay: the shaders are the device's, shared with every other window.
+        // H-files: the shaders are the device's, shared with every other window.
         let shaders = directx_devices
             .shaders
             .get(&devices.device)
@@ -309,7 +309,7 @@ impl DirectXRenderer {
                     .context("missing render target view")?,
                 clear_color,
             );
-            // Hay: only frames with an opaque rectangle have a depth buffer (see `render`).
+            // H-files: only frames with an opaque rectangle have a depth buffer (see `render`).
             if let Some(depth_stencil_view) = resources.depth_stencil_view.as_ref() {
                 device_context.ClearDepthStencilView(
                     depth_stencil_view,
@@ -382,7 +382,7 @@ impl DirectXRenderer {
             }
 
             self.direct_composition.take();
-            // Hay: opened on the lost device; the next frame that draws them opens them again.
+            // H-files: opened on the lost device; the next frame that draws them opens them again.
             self.shared_textures = SharedTextures::default();
             self.devices.take();
         }
@@ -399,7 +399,7 @@ impl DirectXRenderer {
         .context("Creating DirectX resources")?;
         let globals = DirectXGlobalElements::new(&devices.device)
             .context("Creating DirectXGlobalElements")?;
-        // Hay: the new device's shaders, made by the first window that recovers onto it.
+        // H-files: the new device's shaders, made by the first window that recovers onto it.
         let shaders = directx_devices
             .shaders
             .get(&devices.device)
@@ -515,7 +515,7 @@ impl DirectXRenderer {
         scene: &Scene,
         background_appearance: WindowBackgroundAppearance,
     ) -> Result<()> {
-        // Hay: the depth buffer only matters when the opaque pass writes it, so a frame without
+        // H-files: the depth buffer only matters when the opaque pass writes it, so a frame without
         // opaque rectangles goes without it (see `DirectXResources::depth_stencil_texture`).
         let has_opaque_rectangles = scene.quads.iter().any(is_opaque_rectangle);
         self.ensure_depth_buffer(has_opaque_rectangles)?;
@@ -535,7 +535,7 @@ impl DirectXRenderer {
             .and_then(|devices| devices.annotation.clone())
             .filter(|annotation| unsafe { annotation.GetStatus().as_bool() });
 
-        // Hay: upstream runs this pass for any quad; it draws nothing without opaque rectangles.
+        // H-files: upstream runs this pass for any quad; it draws nothing without opaque rectangles.
         if has_opaque_rectangles {
             let _annotation = annotation.as_ref().map(|annotation| {
                 Annotation::new(
@@ -546,7 +546,7 @@ impl DirectXRenderer {
             self.draw_opaque_quads(scene.quads.len())?;
         }
 
-        // Hay: rings this frame doesn't draw are let go after it (nothing to do without any).
+        // H-files: rings this frame doesn't draw are let go after it (nothing to do without any).
         self.shared_textures.begin_frame();
 
         let mut quad_cursor: u32 = 0;
@@ -721,7 +721,7 @@ impl DirectXRenderer {
         )
     }
 
-    /// Hay: makes the depth buffer at the window's size when the frame needs it, and drops it
+    /// H-files: makes the depth buffer at the window's size when the frame needs it, and drops it
     /// when it doesn't (#95). It is bound by `pre_draw`.
     fn ensure_depth_buffer(&mut self, needed: bool) -> Result<()> {
         let devices = self.devices.as_ref().context("devices missing")?;
@@ -1024,7 +1024,7 @@ impl DirectXRenderer {
         )
     }
 
-    /// Hay: frames of texture rings other processes share (`gpui::SharedTexture`), each drawn as
+    /// H-files: frames of texture rings other processes share (`gpui::SharedTexture`), each drawn as
     /// a polychrome sprite covering its whole texture, with the texture's keyed mutex held. A
     /// texture the producer holds past [`SHARED_TEXTURE_WAIT_MS`], or a ring that can't be opened
     /// here, is left out of the frame rather than holding it up.
@@ -1177,7 +1177,7 @@ impl DirectXResources {
             swap_chain,
             render_target: Some(render_target),
             render_target_view,
-            // Hay: made by the first frame that needs it (`DirectXRenderer::ensure_depth_buffer`).
+            // H-files: made by the first frame that needs it (`DirectXRenderer::ensure_depth_buffer`).
             depth_stencil_texture: None,
             depth_stencil_view: None,
             viewport,
@@ -1195,7 +1195,7 @@ impl DirectXResources {
             create_resources(devices, &self.swap_chain, width, height)?;
         self.render_target = Some(render_target);
         self.render_target_view = render_target_view;
-        // Hay: made again at the new size by the next frame that needs it.
+        // H-files: made again at the new size by the next frame that needs it.
         self.depth_stencil_texture = None;
         self.depth_stencil_view = None;
         self.viewport = viewport;
@@ -1203,7 +1203,7 @@ impl DirectXResources {
     }
 }
 
-/// Hay: a pipeline's shaders, blend state and depth-stencil state. They depend only on the
+/// H-files: a pipeline's shaders, blend state and depth-stencil state. They depend only on the
 /// device, so they are made once per device and shared by every window's renderer (see
 /// [`PipelineShaders`]).
 #[derive(Clone)]
@@ -1252,7 +1252,7 @@ impl PipelineShader {
     }
 }
 
-/// Hay: the shaders and states of the eight pipelines, for one device. Upstream made them again
+/// H-files: the shaders and states of the eight pipelines, for one device. Upstream made them again
 /// for every window, so every menu level made sixteen shaders (compiled from source in debug
 /// builds). They are made once per device now, kept in [`ShaderCache`], and each window's
 /// renderer only makes its own instance buffers.
@@ -1316,7 +1316,7 @@ impl PipelineShaders {
     }
 }
 
-/// Hay: the [`PipelineShaders`] of one device, made by whoever needs them first and shared after
+/// H-files: the [`PipelineShaders`] of one device, made by whoever needs them first and shared after
 /// that. A [`DirectXDevices`] carries one, so new devices (after a device lost) start empty and
 /// every window recovering onto them shares the shaders made for them.
 #[derive(Default)]
@@ -1350,7 +1350,7 @@ impl ShaderCache {
 }
 
 impl DirectXRenderPipelines {
-    // Hay: the shaders and states are the device's (`ShaderCache`); only the buffers are this
+    // H-files: the shaders and states are the device's (`ShaderCache`); only the buffers are this
     // window's.
     pub fn new(device: &ID3D11Device, shaders: &PipelineShaders) -> Result<Self> {
         let shadow_pipeline = PipelineState::new(device, "shadow_pipeline", &shaders.shadow, 4)?;
@@ -1399,11 +1399,11 @@ impl DirectXRenderPipelines {
     }
 }
 
-/// Hay: longest a frame waits for the producer to finish writing a shared texture before it is
+/// H-files: longest a frame waits for the producer to finish writing a shared texture before it is
 /// drawn without it.
 const SHARED_TEXTURE_WAIT_MS: u32 = 8;
 
-/// Hay: the texture rings frames draw (`gpui::SharedTexture`), opened on this window's device.
+/// H-files: the texture rings frames draw (`gpui::SharedTexture`), opened on this window's device.
 /// A ring is opened on the first frame that draws it and dropped after the first frame that
 /// doesn't, so a window without one does nothing here.
 #[derive(Default)]
@@ -1721,7 +1721,7 @@ struct PipelineState<T> {
 }
 
 impl<T> PipelineState<T> {
-    // Hay: the shaders and blend state come from the device's `ShaderCache`; only the instance
+    // H-files: the shaders and blend state come from the device's `ShaderCache`; only the instance
     // buffer is this window's.
     fn new(
         device: &ID3D11Device,
@@ -1820,7 +1820,7 @@ struct OpaqueQuadPipeline {
 }
 
 impl OpaqueQuadPipeline {
-    // Hay: from the device's `ShaderCache`, like every other pipeline.
+    // H-files: from the device's `ShaderCache`, like every other pipeline.
     fn new(shader: &PipelineShader) -> Self {
         OpaqueQuadPipeline {
             vertex: shader.vertex.clone(),
@@ -1944,7 +1944,7 @@ fn create_resources(
 )> {
     let (render_target, render_target_view) =
         create_render_target_and_its_view(swap_chain, &devices.device)?;
-    // Hay: the depth buffer is made per frame when needed (`ensure_depth_buffer`).
+    // H-files: the depth buffer is made per frame when needed (`ensure_depth_buffer`).
     let viewport = set_viewport(&devices.device_context, width as f32, height as f32);
     Ok((render_target, render_target_view, viewport))
 }
@@ -2005,7 +2005,7 @@ fn create_depth_stencil_texture_and_view(
     Ok((texture, view))
 }
 
-/// Hay: `is_opaque_rectangle` of `shaders.hlsl`, the quads the opaque pass draws (and the quad
+/// H-files: `is_opaque_rectangle` of `shaders.hlsl`, the quads the opaque pass draws (and the quad
 /// pass leaves out): a solid, fully opaque background with square corners and no border. The
 /// opaque pass is the only one that writes depth, so a frame without such a quad needs no depth
 /// buffer. Keep the two in step: a quad this misses would not be drawn at all.
@@ -2631,7 +2631,7 @@ mod dxgi {
     }
 }
 
-// Hay: the renderer's shaders are made once per device and shared by every window.
+// H-files: the renderer's shaders are made once per device and shared by every window.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2687,7 +2687,7 @@ mod tests {
         Ok(())
     }
 
-    // Hay: frames without opaque rectangles go without a depth buffer, so this must find every
+    // H-files: frames without opaque rectangles go without a depth buffer, so this must find every
     // quad the shader's opaque pass draws.
     #[test]
     fn opaque_rectangles_match_the_shader() {

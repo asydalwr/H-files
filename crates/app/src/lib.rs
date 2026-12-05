@@ -1,4 +1,4 @@
-//! Hay: a file explorer for Windows that never hangs.
+//! H-files: a file explorer for Windows that never hangs.
 //!
 //! Usage:
 //!   hay [path]
@@ -12,21 +12,21 @@
 //!   hay --quit                 quit the resident process
 //!   hay --api <json>           an integration API request; prints the JSON reply (see `api.rs`
 //!                               and `docs/integration.md`)
-//!   hay --home                 what Win+E runs while "Open folders in Hay" is on: opens a window
-//!                               like starting Hay (Settings › "New windows open to")
+//!   hay --home                 what Win+E runs while "Open folders in H-files" is on: opens a window
+//!                               like starting H-files (Settings › "New windows open to")
 //!   hay --search <text>        a new window searching the whole computer for <text>
 //!   hay --restore-explorer     undo the folder handler registration and turn the setting off
 //!   hay --uninstall [--keep-settings] [--quiet] [--dry-run]
-//!                               remove Hay from this PC (see `uninstall.rs`)
+//!                               remove H-files from this PC (see `uninstall.rs`)
 //!   hay --shell-host           (internal) hidden context menu process, see `shell_host.rs`
 //!   hay --thumb-host           (internal) hidden video thumbnail process, see `thumb_host.rs`
 //!   hay --video-host           (internal) hidden process playing Quick Look's videos, see `video_host.rs`
 //!   hay --pick-file            (internal) one file dialog for Settings, see `platform/src/windows/picker.rs`
-//!   hay -Embedding             (internal) COM starts Hay for the folder verbs, see
+//!   hay -Embedding             (internal) COM starts H-files for the folder verbs, see
 //!                               `platform/windows/folder_com.rs`
 //!   hay --com-check            (internal) whether COM reaches that class
 //!
-//! By default the first Hay stays in the background after its last window closes, so later
+//! By default the first H-files stays in the background after its last window closes, so later
 //! launches only open a window without reinitializing the GPU. See `instance.rs`.
 
 // Tests may unwrap and panic.
@@ -83,7 +83,7 @@ mod op_center;
 mod op_queue;
 mod page_filter;
 mod palette;
-// Where Hay keeps its files; part of the platform layer (`platform/src/paths.rs`)
+// Where H-files keeps its files; part of the platform layer (`platform/src/paths.rs`)
 use platform::paths;
 mod place_names;
 mod platform;
@@ -170,7 +170,7 @@ struct Args {
     /// Search the whole computer for this text in the window that opens (`--search <text>`)
     search: Option<String>,
     /// Started by COM for the folder verbs (`-Embedding`, `platform/windows/folder_com.rs`): like
-    /// `--background`, and when another Hay is resident, pass the calls on to it
+    /// `--background`, and when another H-files is resident, pass the calls on to it
     embedding: bool,
 }
 
@@ -220,7 +220,7 @@ fn parse_args_from(mut it: impl Iterator<Item = std::ffi::OsString>) -> Args {
             Some("--quit") => args.quit = true,
             Some("--background") => args.background = true,
             // Win+E's registration (platform/windows/folder_handler.rs). It used to open Home; now
-            // Win+E starts like Hay itself, last tabs included (#73). The name stays: it is in the
+            // Win+E starts like H-files itself, last tabs included (#73). The name stays: it is in the
             // registry.
             Some("--home") => {}
             Some("--restore-explorer") => args.restore_explorer = true,
@@ -281,7 +281,7 @@ impl Args {
     }
 }
 
-/// The text input's edit menu in the words of Hay's own menus (`menu.*`).
+/// The text input's edit menu in the words of H-files's own menus (`menu.*`).
 pub(crate) fn edit_label(command: text_input::EditCommand) -> gpui::SharedString {
     use rust_i18n::t;
     use text_input::EditCommand;
@@ -315,7 +315,7 @@ fn instant_from_unix_ms(launched_unix_ms: u64) -> Instant {
 #[cfg(windows)]
 const INDEXD_ARG: &str = "--indexd";
 
-/// Runs Hay with this process's command line: what `hay.exe` does (its `main` only calls
+/// Runs H-files with this process's command line: what `hay.exe` does (its `main` only calls
 /// this). Returns the process's exit code.
 pub fn run() -> std::process::ExitCode {
     text_input::set_edit_labels(edit_label);
@@ -324,13 +324,13 @@ pub fn run() -> std::process::ExitCode {
     if args.get(1).map(String::as_str) == Some(INDEXD_ARG) {
         return hay_indexd::cli::run(args[2..].to_vec(), Some(INDEXD_ARG));
     }
-    // Before app_main: no log file (it would hold %LOCALAPPDATA%\Hay open), residency or window.
+    // Before app_main: no log file (it would hold %LOCALAPPDATA%\H-files open), residency or window.
     #[cfg(windows)]
     if args.get(1).map(String::as_str) == Some(uninstall::ARG) {
         rust_i18n::set_locale(&platform::sys::ui_locale());
         return uninstall::run_cli(&args[2..]);
     }
-    // `hay.exe --api <json>`: asks the running Hay, prints its reply and exits (`api.rs`).
+    // `hay.exe --api <json>`: asks the running H-files, prints its reply and exits (`api.rs`).
     // `--api -` reads the request from stdin: Windows PowerShell 5.1 drops the quotes inside an
     // argument it passes to a program, so piping the JSON is the way that works everywhere.
     if args.get(1).map(String::as_str) == Some(api::ARG) {
@@ -350,12 +350,12 @@ pub fn run() -> std::process::ExitCode {
         return run_api_cli(json.trim());
     }
     // The platform's own one-shot helpers (on Windows a Browse button's file dialog, and whether
-    // the shell reaches Hay's folder-open COM class).
+    // the shell reaches H-files's folder-open COM class).
     if let Some(code) = platform::sys::run_helper(&args) {
         return code;
     }
     let mut args = parse_args();
-    // As the folder handler the shell hands over every folder, virtual ones included: what Hay
+    // As the folder handler the shell hands over every folder, virtual ones included: what H-files
     // can't show goes to Explorer right away, before anything is initialized.
     if let Some(target) = args.path.as_deref().and_then(Path::to_str) {
         match hay_core::takeover::route_argument(target) {
@@ -365,21 +365,21 @@ pub fn run() -> std::process::ExitCode {
             }
             // Home, This PC and Quick access are where File Explorer starts from Start or the
             // taskbar: File Explorer started on purpose stays File Explorer unless Win+E is meant to
-            // open Hay too.
-            hay_core::takeover::Route::Hay(Target::Home) if !settings::home_opens_hay() => {
+            // open H-files too.
+            hay_core::takeover::Route::H-files(Target::Home) if !settings::home_opens_hay() => {
                 platform::sys::open_in_explorer(target);
                 return std::process::ExitCode::SUCCESS;
             }
-            // Win+E, Start or the taskbar meant "open the file explorer": start like Hay itself
+            // Win+E, Start or the taskbar meant "open the file explorer": start like H-files itself
             // does, where Settings › "New windows open to" says (last tabs included) (#73).
-            hay_core::takeover::Route::Hay(Target::Home) => {
+            hay_core::takeover::Route::H-files(Target::Home) => {
                 args.path = None;
             }
-            hay_core::takeover::Route::Hay(Target::RecycleBin) => {
+            hay_core::takeover::Route::H-files(Target::RecycleBin) => {
                 args.path = None;
                 args.page = Some(Page::RecycleBin);
             }
-            hay_core::takeover::Route::Hay(Target::Folder(_)) => {}
+            hay_core::takeover::Route::H-files(Target::Folder(_)) => {}
         }
     }
     // Nothing else starts: no log file, tray, window or resident process.
@@ -418,8 +418,8 @@ fn app_main(mut args: Args) {
     }
     let launched_unix_ms = unix_ms_now();
     crashlog::init();
-    // Before any window or the jump list: they go by Hay's AppUserModelID, and a window pinned to
-    // the taskbar starts a plain Hay, not this process's command line (#589).
+    // Before any window or the jump list: they go by H-files's AppUserModelID, and a window pinned to
+    // the taskbar starts a plain H-files, not this process's command line (#589).
     platform::sys::take_taskbar_identity();
     platform::sys::refresh_ui_settings();
     rust_i18n::set_locale(&platform::sys::ui_locale());
@@ -436,7 +436,7 @@ fn app_main(mut args: Args) {
         args.path = Some(abs);
     }
 
-    // `hay --quit` (the installer before it replaces the exe): returns once the resident Hay is
+    // `hay --quit` (the installer before it replaces the exe): returns once the resident H-files is
     // gone, so its files are free.
     if args.quit {
         // Only this copy: the installer and uninstaller of one copy must not close another.
@@ -444,10 +444,10 @@ fn app_main(mut args: Args) {
             return;
         };
         match instance::quit_resident_of(&exe, Duration::from_secs(10)) {
-            instance::Quit::Gone => log::info!("--quit: resident Hay gone"),
-            instance::Quit::StillRunning => log::info!("--quit: resident Hay still running"),
+            instance::Quit::Gone => log::info!("--quit: resident H-files gone"),
+            instance::Quit::StillRunning => log::info!("--quit: resident H-files still running"),
             instance::Quit::OtherCopy(other) => log::info!(
-                "--quit: the resident Hay is another copy ({}), left running",
+                "--quit: the resident H-files is another copy ({}), left running",
                 other.display()
             ),
         }
@@ -464,7 +464,7 @@ fn app_main(mut args: Args) {
         return;
     }
     // Started as administrator while the shell isn't (a program running elevated opened a folder,
-    // #451): hand over to the resident Hay as usual, but never become it. With none running, start
+    // #451): hand over to the resident H-files as usual, but never become it. With none running, start
     // again as the user through the desktop shell before anything else
     // (`platform/src/windows/elevation.rs`). Not when COM started this copy, for the same reason as
     // above (and COM doesn't start it elevated: its class is per user).
@@ -517,10 +517,10 @@ fn app_main(mut args: Args) {
                 }
                 return;
             }
-            // The resident Hay went away or doesn't answer: the copy started as the user deals
+            // The resident H-files went away or doesn't answer: the copy started as the user deals
             // with it; failing that, a window here without residency.
             outcome if elevated => {
-                // Closes the pipe first, so the new copy can become the resident Hay.
+                // Closes the pipe first, so the new copy can become the resident H-files.
                 drop(outcome);
                 if !relaunch_tried && platform::sys::start_unelevated(admin) {
                     crashlog::flush(Duration::from_millis(200));
@@ -535,7 +535,7 @@ fn app_main(mut args: Args) {
         None
     };
     if args.quit {
-        log::info!("no resident Hay running");
+        log::info!("no resident H-files running");
         return;
     }
 
@@ -547,7 +547,7 @@ fn app_main(mut args: Args) {
     let start_page = args.page;
     let start_search = args.search;
     let resident = listener.is_some();
-    // The folder verbs may call the resident Hay over COM (#340).
+    // The folder verbs may call the resident H-files over COM (#340).
     if resident && bench.is_none() && platform::takeover::registration_allowed() {
         let _ = platform::takeover::serve();
     }
@@ -644,7 +644,7 @@ fn app_main(mut args: Args) {
             follow_takeover_setting(&store, &services, cx);
             follow_win_e_hook(&store, &services, cx);
         }
-        // The key that brings Hay forward from any program (#293); none is set by default.
+        // The key that brings H-files forward from any program (#293); none is set by default.
         if bench.is_none() {
             let services = services.clone();
             global_hotkey::follow(
@@ -655,7 +655,7 @@ fn app_main(mut args: Args) {
             );
         }
         // The shell registration follows the setting in every process that is running, resident
-        // or not; only the resident Hay decides whether the folder verbs call it.
+        // or not; only the resident H-files decides whether the folder verbs call it.
         if bench.is_none() {
             platform::takeover::follow_registration(&store, resident, cx);
         }
@@ -675,10 +675,10 @@ fn app_main(mut args: Args) {
             );
         }
         // Auto-update: delete the old binary left from last time; check a bit after startup so it
-        // doesn't compete, then every hour while Hay keeps running (it can stay in the
+        // doesn't compete, then every hour while H-files keeps running (it can stay in the
         // notification area for days). `auto_check` skips a tick that comes too soon after a check.
         // A download that is waiting (from before Windows restarted) waits again; with
-        // automatic updates on it goes in when Hay quits (`update_quiet.rs`).
+        // automatic updates on it goes in when H-files quits (`update_quiet.rs`).
         if bench.is_none() {
             let (pending_tx, pending_rx) = flume::bounded(1);
             explorer::spawn_thread("update-cleanup", move || {
@@ -761,7 +761,7 @@ fn app_main(mut args: Args) {
     });
 }
 
-/// Drives removed, locked or dismounted from outside Hay: watchers on them were already closed
+/// Drives removed, locked or dismounted from outside H-files: watchers on them were already closed
 /// on the notification thread (`platform/src/windows/devnotify.rs`); here every window moves its tabs off the drive.
 /// A drive plugged in or pulled out also has every sidebar read its drives again.
 fn follow_drive_removals(cx: &mut App, remotes: Arc<hay_remote::Remotes>) {
@@ -836,7 +836,7 @@ fn follow_start_menu_setting(
     services: &Services,
     cx: &mut App,
 ) {
-    // The installer made its own shortcut and removes it with Hay; the setting is hidden then.
+    // The installer made its own shortcut and removes it with H-files; the setting is hidden then.
     if update::installed_by_setup() {
         return;
     }
@@ -872,7 +872,7 @@ fn follow_start_menu_setting(
         .detach();
 }
 
-/// Pins made before Hay had its taskbar ID (#589): once per ID, Hay's pinned shortcuts get it
+/// Pins made before H-files had its taskbar ID (#589): once per ID, H-files's pinned shortcuts get it
 /// (`platform/src/windows/app_id.rs`), so they keep sharing the taskbar button of its windows.
 /// The ID they got is remembered in the settings (per machine); another ID (a portable copy moved
 /// elsewhere) does it again. A run that couldn't start (COM) tries again at the next start; a
@@ -905,7 +905,7 @@ fn follow_pin_identity(
                 Ok(_) => {
                     let _ = tx.send(id);
                 }
-                Err(err) => log::warn!("taskbar pins not given Hay's ID: {err}"),
+                Err(err) => log::warn!("taskbar pins not given H-files's ID: {err}"),
             }
         });
     };
@@ -926,7 +926,7 @@ fn follow_pin_identity(
     .detach();
 }
 
-/// "Open folders in Hay": while the setting is on (and Hay stays in the background), watch for new
+/// "Open folders in H-files": while the setting is on (and H-files stays in the background), watch for new
 /// File Explorer windows and show their folders here instead (`platform/src/windows/takeover.rs`). Turning the
 /// setting off stops the watcher at once.
 fn follow_takeover_setting(
@@ -968,8 +968,8 @@ fn follow_takeover_setting(
         .detach();
 }
 
-/// "Win+E opens Hay too" on PCs where Windows sends Win+E straight to File Explorer instead of
-/// asking the registration (`platform/src/windows/e_hook.rs`, #34): while the setting is on and Hay stays in the
+/// "Win+E opens H-files too" on PCs where Windows sends Win+E straight to File Explorer instead of
+/// asking the registration (`platform/src/windows/e_hook.rs`, #34): while the setting is on and H-files stays in the
 /// background, a keyboard hook takes Win+E there. Everywhere else the registration does the job and
 /// no hook runs. Windows can switch that path on or off when Explorer restarts, so it is looked at
 /// again every half minute (one registry read, off the UI thread).
@@ -990,7 +990,7 @@ fn follow_win_e_hook(
     let services = services.clone();
     cx.spawn(async move |cx| {
         while rx.recv_async().await.is_ok() {
-            // Like starting Hay: where Settings › "New windows open to" says, last tabs
+            // Like starting H-files: where Settings › "New windows open to" says, last tabs
             // included (#73); in single window mode, a tab there.
             cx.update(|cx| open_fresh(cx, &services, Instant::now()));
         }
@@ -1049,7 +1049,7 @@ fn follow_win_e_hook(
     .detach();
 }
 
-/// Answers one request of "Open folders in Hay" ([`open_taken_over`]). A network folder the early
+/// Answers one request of "Open folders in H-files" ([`open_taken_over`]). A network folder the early
 /// path took without looking ([`platform::takeover::OpenRequest::unchecked`]) is looked at off the
 /// UI thread first ([`open_unchecked`]) and answered once that is done; requests after it don't
 /// wait for it.
@@ -1114,14 +1114,14 @@ async fn open_unchecked(
     cx.update(|cx| open_taken_over(cx, services, request))
 }
 
-/// Opens a window showing what an Explorer window showed. Answers whether Hay has a window.
+/// Opens a window showing what an Explorer window showed. Answers whether H-files has a window.
 ///
 /// The early path (#285) ends File Explorer's launcher before it opens a window, and the tab it
 /// opens here is marked (`Workspace::mark_early`). If that launcher had handed the folder over
 /// already, the window comes anyway and arrives here from the watcher like any other: while the
 /// marked tab still shows that folder, it comes forward with the window's selection instead of a
 /// second tab or window. The same happens for any other window on it then; nothing is closed
-/// without Hay showing it.
+/// without H-files showing it.
 fn open_taken_over(
     cx: &mut App,
     services: &Services,
@@ -1229,7 +1229,7 @@ fn open_target_in(
     {
         return Some(host);
     }
-    // Win+E (File Explorer's Home) with no window open: Hay starting, as "New windows open to"
+    // Win+E (File Explorer's Home) with no window open: H-files starting, as "New windows open to"
     // says (the last session, say).
     let asked =
         (target != Target::Home || last_window(cx).is_some()).then_some(Asked { target, select });
@@ -1243,7 +1243,7 @@ fn open_target_in(
     shown.is_ok().then_some(window)
 }
 
-/// The window a folder from another program, Win+E or Hay started again open in as a tab: the
+/// The window a folder from another program, Win+E or H-files started again open in as a tab: the
 /// one used last, else the newest. `None` (open a window) when no window is open or single window
 /// mode is off.
 fn tab_host(cx: &mut App) -> Option<gpui::WindowHandle<Workspace>> {
@@ -1275,9 +1275,9 @@ fn show_in_tab(
     shown.is_ok()
 }
 
-/// Hay asked to open with no folder (Win+E, Hay started again): in single window mode a tab in
+/// H-files asked to open with no folder (Win+E, H-files started again): in single window mode a tab in
 /// the window used last, on what "New windows open to" says ([`fresh_tab`]); otherwise a window
-/// started like Hay itself.
+/// started like H-files itself.
 fn open_fresh(cx: &mut App, services: &Services, received: Instant) -> bool {
     if let Some(host) = tab_host(cx) {
         let target = {
@@ -1332,7 +1332,7 @@ fn handle_open(cx: &mut App, services: &Services, open: OpenRequest, received: I
     }
 }
 
-/// `hay.exe --search <text>` reaching the resident Hay: a window of its own that searches the
+/// `hay.exe --search <text>` reaching the resident H-files: a window of its own that searches the
 /// whole computer, brought to the front.
 fn handle_search(cx: &mut App, services: &Services, text: String, received: Instant) -> bool {
     let Some(handle) =
@@ -1349,7 +1349,7 @@ fn handle_search(cx: &mut App, services: &Services, text: String, received: Inst
 }
 
 /// The global hotkey (#293): the window used last comes forward with the cursor in "Search this
-/// PC" (what is typed there stays); with no window (Hay in the background) a window of its own
+/// PC" (what is typed there stays); with no window (H-files in the background) a window of its own
 /// opens for it.
 fn bring_forward_to_search(cx: &mut App, services: &Services) {
     if let Some(host) = last_window(cx) {
@@ -1446,7 +1446,7 @@ async fn next_turn() {
     .await;
 }
 
-/// The Hay window used last, else the newest; `None` when no window is open.
+/// The H-files window used last, else the newest; `None` when no window is open.
 fn last_window(cx: &App) -> Option<gpui::WindowHandle<Workspace>> {
     let windows: Vec<_> = cx
         .windows()
@@ -1466,7 +1466,7 @@ fn pick_tab_host<H: Copy + PartialEq>(windows: &[H], last: Option<H>) -> Option<
         .or_else(|| windows.last().copied())
 }
 
-/// Brings Hay's window to the front, even when another program owns the foreground (a window
+/// Brings H-files's window to the front, even when another program owns the foreground (a window
 /// opened for a File Explorer window that was just replaced, or by a folder the shell handed over).
 fn bring_to_front(window: &gpui::Window, explorer_thread: Option<u32>) {
     if let Some(hwnd) = explorer::Explorer::owner_from(window) {
@@ -1474,11 +1474,11 @@ fn bring_to_front(window: &gpui::Window, explorer_thread: Option<u32>) {
     }
 }
 
-/// "Show in folder" while Hay is the folder handler: a stand-in shell window for the folder that
-/// collects what the caller selects (`platform/src/windows/openinfolder.rs`) and forwards it to the running Hay.
+/// "Show in folder" while H-files is the folder handler: a stand-in shell window for the folder that
+/// collects what the caller selects (`platform/src/windows/openinfolder.rs`) and forwards it to the running H-files.
 fn shell_window(args: &Args) -> Option<platform::takeover::ShowInFolder> {
     let folder = args.path.as_ref().filter(|p| p.is_absolute())?;
-    // `--new-window` is Hay's own "Open in new window": no caller selects anything.
+    // `--new-window` is H-files's own "Open in new window": no caller selects anything.
     if args.background
         || args.quit
         || args.new_window
@@ -1611,7 +1611,7 @@ fn follow_language_setting(store: &gpui::Entity<settings::SettingsStore>, cx: &m
     apply_language(&store.read(cx).settings.language.locale(), cx);
 }
 
-/// Starts looking up Windows' names for file types (all of them, when Hay speaks Windows' language); windows
+/// Starts looking up Windows' names for file types (all of them, when H-files speaks Windows' language); windows
 /// repaint (and re-sort by type) when names arrive.
 fn start_type_names(cx: &mut App) {
     let (tx, rx) = flume::bounded::<()>(1);
@@ -1833,7 +1833,7 @@ fn run_video_host() -> bool {
 }
 
 /// `hay.exe --shell-host`: the menu process. No window, no residency or settings; only serves menu
-/// requests from Hay.
+/// requests from H-files.
 fn run_shell_host() -> bool {
     if std::env::args_os()
         .nth(1)
@@ -2022,7 +2022,7 @@ fn apply_api(cx: &mut App, services: &Services, action: api::Action) {
     }
 }
 
-/// `hay.exe --api <json>`: asks the resident Hay and prints its reply. With no Hay running,
+/// `hay.exe --api <json>`: asks the resident H-files and prints its reply. With no H-files running,
 /// `state` and `commands` are answered here; `open` and `run` start one in the background first.
 fn run_api_cli(json: &str) -> std::process::ExitCode {
     // A GUI program has no console of its own: write to the one it was started from.
@@ -2031,7 +2031,7 @@ fn run_api_cli(json: &str) -> std::process::ExitCode {
     api::print_reply(&api_cli_reply(json))
 }
 
-/// How long `hay.exe --api` waits for an Hay it started to answer.
+/// How long `hay.exe --api` waits for an H-files it started to answer.
 const API_START_TIMEOUT: Duration = Duration::from_secs(20);
 
 fn api_cli_reply(json: &str) -> Vec<u8> {
@@ -2067,11 +2067,11 @@ fn api_cli_reply(json: &str) -> Vec<u8> {
 fn api_unavailable() -> Vec<u8> {
     api::error_reply(&api::ApiError::new(
         api::ErrorCode::Unavailable,
-        "Hay did not answer in time",
+        "H-files did not answer in time",
     ))
 }
 
-/// Starts Hay in the background (`--background`, no window) for an API request that needs one.
+/// Starts H-files in the background (`--background`, no window) for an API request that needs one.
 /// It gets no console handles, so a script reading this command's output isn't held open by it.
 fn start_background_hay() -> bool {
     let Ok(exe) = std::env::current_exe() else {
@@ -2088,7 +2088,7 @@ fn start_background_hay() -> bool {
         .is_ok()
 }
 
-/// Resident mode: a notification area icon so Hay is reachable with all windows closed (left click
+/// Resident mode: a notification area icon so H-files is reachable with all windows closed (left click
 /// opens a window, the menu can quit). `HAY_NO_TRAY` skips it (temporary processes for automated
 /// tests and screenshots).
 fn install_tray(cx: &mut App, services: &Services, store: &gpui::Entity<settings::SettingsStore>) {
@@ -2430,7 +2430,7 @@ fn open_workspace_window(
             // The title bar is drawn by us (the frame's top bar); the system keeps only the border
             // and snap layouts.
             titlebar: Some(TitlebarOptions {
-                title: Some("Hay".into()),
+                title: Some("H-files".into()),
                 appears_transparent: true,
                 ..Default::default()
             }),
@@ -2567,7 +2567,7 @@ mod arg_tests {
         );
     }
 
-    /// Win+E or Hay started again with a window open: the tab goes where "New windows open to"
+    /// Win+E or H-files started again with a window open: the tab goes where "New windows open to"
     /// says, Home when that is the last tabs (they are open already).
     #[test]
     fn a_tab_with_no_folder_follows_the_startup_setting() {

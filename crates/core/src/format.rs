@@ -59,7 +59,7 @@ pub fn format_count(n: usize) -> String {
 
 /// `bytes` as lowercase hex, two digits per byte (`[0x0f, 0xa0]` is `"0fa0"`).
 ///
-/// Hashes and raw data are written this way in files Hay keeps (cache folder names, device keys,
+/// Hashes and raw data are written this way in files H-files keeps (cache folder names, device keys,
 /// backups) and compared with `.sha256` files, so the form must not change.
 pub fn hex(bytes: &[u8]) -> String {
     const DIGITS: &[u8; 16] = b"0123456789abcdef";
@@ -92,7 +92,7 @@ pub fn from_hex(text: &str) -> Option<Vec<u8>> {
 /// Text for the Type column: the name Windows has for the type (as File Explorer shows it, so
 /// sorting agrees with it and names the user customised appear), once the background lookup
 /// ([`start_type_names`]) has answered. Until then, and for extensions Windows has no name for,
-/// the built-in name. When Hay's language is not Windows' display language ([`set_windows_language`])
+/// the built-in name. When H-files's language is not Windows' display language ([`set_windows_language`])
 /// extensions in the built-in table keep the built-in, translated name.
 pub fn type_label(entry: &Entry) -> String {
     match entry.kind {
@@ -159,12 +159,12 @@ impl SystemNames {
     }
 }
 
-/// The language Windows shows its names in, as one of Hay's locales; `None` when it is none of
-/// them (Hay then keeps its own names for the built-in table).
+/// The language Windows shows its names in, as one of H-files's locales; `None` when it is none of
+/// them (H-files then keeps its own names for the built-in table).
 static WINDOWS_LANGUAGE: Mutex<Option<String>> = Mutex::new(None);
 
 /// Tells the type names which language Windows' own names are in. Windows' names replace the
-/// built-in ones only when Hay's UI language is the same, so a Traditional Chinese UI on an
+/// built-in ones only when H-files's UI language is the same, so a Traditional Chinese UI on an
 /// English Windows keeps reading Chinese.
 pub fn set_windows_language(language: Option<&str>) {
     *WINDOWS_LANGUAGE.lock() = language.map(str::to_owned);

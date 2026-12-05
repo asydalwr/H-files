@@ -11,7 +11,7 @@ fn bounds(cx: &mut VisualTestContext, selector: &'static str) -> Bounds<Pixels> 
         .unwrap_or_else(|| panic!("{selector} should be drawn"))
 }
 
-/// The error for an archive Hay can't read has two buttons, which used to share the message's
+/// The error for an archive H-files can't read has two buttons, which used to share the message's
 /// row and leave it a narrow column clamped at four lines ("…WavPack, which Ar"). The buttons now
 /// move below and the message spans the toast. "Copied" keeps Close beside it, one line tall.
 #[gpui::test]
@@ -23,7 +23,7 @@ fn a_long_error_gets_the_whole_width_and_a_short_notice_stays_on_one_line(cx: &m
     view.update(cx, |v, cx| {
         v.notice.text = Some("Copied".to_owned());
         v.error = Some(
-            "Couldn't extract wavpack.zip: Compressed with WavPack, which Hay can't read"
+            "Couldn't extract wavpack.zip: Compressed with WavPack, which H-files can't read"
                 .to_owned(),
         );
         v.error_action = Some(crate::explorer::ErrorAction::OpenDefault(PathBuf::from(

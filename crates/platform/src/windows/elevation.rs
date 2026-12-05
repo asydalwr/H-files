@@ -1,16 +1,16 @@
-//! Hay doesn't run as administrator alone (#451).
+//! H-files doesn't run as administrator alone (#451).
 //!
 //! A program running as administrator that opens a folder while the folder verbs run the command
-//! (not Hay's COM class: registrations from before 0.9.2, or a per-machine install where COM
-//! refuses the class) starts `hay.exe` as administrator too. Such an Hay hands the folder to the
-//! resident Hay as usual, but never becomes the resident Hay itself: with none running it starts
+//! (not H-files's COM class: registrations from before 0.9.2, or a per-machine install where COM
+//! refuses the class) starts `hay.exe` as administrator too. Such an H-files hands the folder to the
+//! resident H-files as usual, but never becomes the resident H-files itself: with none running it starts
 //! again through the desktop shell, whose programs run as the user, and exits
 //! (`redirection_guard::relaunch`). When no standard copy can be had (no shell, or the copy the
 //! shell started is elevated again) it opens its window as administrator, without residency, and
 //! says so in the log.
 //!
 //! When the shell itself runs as administrator (UAC off, the built-in Administrator account), the
-//! whole session is elevated: that is the normal environment there, and Hay starts as usual,
+//! whole session is elevated: that is the normal environment there, and H-files starts as usual,
 //! resident included.
 
 use windows::Win32::Foundation::HANDLE;
@@ -20,7 +20,7 @@ use windows::Win32::System::Threading::{
 };
 use windows::core::Owned;
 
-/// The desktop shell, as an elevated Hay sees it.
+/// The desktop shell, as an elevated H-files sees it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Shell {
     /// No desktop shell window (Explorer isn't running, or another shell replaces it).
@@ -32,12 +32,12 @@ pub(crate) enum Shell {
     Standard,
 }
 
-/// What a starting Hay does about running as administrator.
+/// What a starting H-files does about running as administrator.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Plan {
     /// Not elevated, or the whole session is (the shell too): start as usual, resident included.
     Normal,
-    /// Elevated alone: never become resident; with no resident Hay to hand over to, start again
+    /// Elevated alone: never become resident; with no resident H-files to hand over to, start again
     /// through the desktop shell and exit.
     Relaunch,
     /// Elevated alone, and a standard copy can't be had: never become resident; open the window
@@ -77,7 +77,7 @@ pub fn plan() -> Plan {
     plan
 }
 
-/// An elevated Hay ([`plan`] isn't [`Plan::Normal`]) that would become resident: starts again
+/// An elevated H-files ([`plan`] isn't [`Plan::Normal`]) that would become resident: starts again
 /// through the desktop shell when that gives a standard copy. `true`: the new copy is starting,
 /// this one exits now; `false`: it runs here, without residency (the log says why).
 pub fn start_unelevated(plan: Plan) -> bool {

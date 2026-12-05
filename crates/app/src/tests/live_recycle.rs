@@ -1,4 +1,4 @@
-//! Live: Delete and Ctrl+Z through Hay itself, with the real file system, the real Windows
+//! Live: Delete and Ctrl+Z through H-files itself, with the real file system, the real Windows
 //! shell and the real Recycle Bin, for the fast Recycle Bin and its switch in Settings. Only
 //! this test's own `hay-test-fastbin-*` temp folder is touched, and what it recycles comes
 //! back (an interrupted run's leftovers are purged on the next run).
@@ -94,7 +94,7 @@ fn delete_and_undo_through_hay_with_the_switch_on_and_off(cx: &mut TestAppContex
     cx.simulate_keystrokes("delete");
     settle(cx, &view, "big recycled", |v| names(v) == ["small"]);
     let took = started.elapsed();
-    eprintln!("{FILES} files to the Recycle Bin through Hay: {took:?}");
+    eprintln!("{FILES} files to the Recycle Bin through H-files: {took:?}");
     assert_eq!(
         TAKEN.load(Ordering::Relaxed),
         taken + 1,

@@ -391,7 +391,7 @@ impl Explorer {
         if let Some(path) = in_whole {
             let mut open_path = vec![slot];
             open_path.extend(&path);
-            // Left filling and now in with nothing Hay can show (owner-drawn items): it goes,
+            // Left filling and now in with nothing H-files can show (owner-drawn items): it goes,
             // unless it is open.
             let nothing = matches!(&filled.result, Ok(rows) if rows.is_empty());
             if nothing

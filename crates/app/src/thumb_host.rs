@@ -3,7 +3,7 @@
 //! --thumb-host`, as are their details (frame size, length, bitrate) from the property system.
 //!
 //! Video decoders and media parsers crash and hang on damaged or unusual files, whoever made
-//! them, so they stay out of Hay's process twice over: Windows already runs thumbnail providers
+//! them, so they stay out of H-files's process twice over: Windows already runs thumbnail providers
 //! in its own surrogate process, and the call that waits on it runs in this host.
 //!
 //! - A request past [`TIMEOUT`] means the host is stuck on that file: it is killed and the file
@@ -12,11 +12,11 @@
 //!   once more in a new host; failing again, the file counts as having none.
 //! - A host that can't start (blocked by policy or antivirus) isn't tried again for
 //!   [`SPAWN_COOLDOWN`], and the files asked for meanwhile aren't marked as having none.
-//! - Hosts belong to a job object that ends them when Hay ends, even one stuck in a decoder.
+//! - Hosts belong to a job object that ends them when H-files ends, even one stuck in a decoder.
 //! - A host with nothing to do for [`IDLE`] exits; the next request starts another.
 //!
 //! Transport is one JSON message per line over stdin/stdout; the picture comes back compressed
-//! ([`hay_core::thumb_cache::encode`]) as hex. Only Hay's background loader thread talks to it.
+//! ([`hay_core::thumb_cache::encode`]) as hex. Only H-files's background loader thread talks to it.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -88,7 +88,7 @@ pub(crate) enum HostError {
 
 // ───────────────────────── Host side ─────────────────────────
 
-/// Entry point of `hay.exe --thumb-host`: answers requests until Hay closes its input or none
+/// Entry point of `hay.exe --thumb-host`: answers requests until H-files closes its input or none
 /// comes for [`IDLE`].
 pub(crate) fn run() {
     let (tx, rx) = flume::unbounded::<Request>();
@@ -188,7 +188,7 @@ fn make(_kind: Kind, path: &Path, max_side: u32) -> Option<Thumbnail> {
     })
 }
 
-// ───────────────────────── Hay side ─────────────────────────
+// ───────────────────────── H-files side ─────────────────────────
 
 struct Host {
     child: Child,
@@ -439,7 +439,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// The tests share one host (as Hay does); they run one after another.
+    /// The tests share one host (as H-files does); they run one after another.
     static SERIAL: Mutex<()> = Mutex::new(());
 
     fn ask_for(name: &str) -> Result<Option<Thumbnail>, HostError> {
@@ -558,7 +558,7 @@ pub(crate) mod tests {
         );
     }
 
-    /// The host is in Hay's job, so it ends with Hay even when stuck in a decoder.
+    /// The host is in H-files's job, so it ends with H-files even when stuck in a decoder.
     #[test]
     fn the_host_ends_with_hay() {
         let _serial = SERIAL.lock();

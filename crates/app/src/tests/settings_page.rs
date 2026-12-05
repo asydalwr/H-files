@@ -51,11 +51,11 @@ fn accent_hex_field_applies_complete_codes(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("enter");
     set(cx, Accent::Color(0x2e_8b3a));
     assert_eq!(input.update(cx, |i, _| i.text().to_string()), "#2E8B3A");
-    set(cx, Accent::Hay);
+    set(cx, Accent::H-files);
     assert_eq!(input.update(cx, |i, _| i.text().to_string()), "#C2410C");
 }
 
-/// "Show in folder" of other programs only reaches Hay through the folder handler setting, so its
+/// "Show in folder" of other programs only reaches H-files through the folder handler setting, so its
 /// description says so in every language (#215).
 #[test]
 fn takeover_setting_mentions_show_in_folder() {
@@ -76,7 +76,7 @@ fn takeover_setting_mentions_show_in_folder() {
 }
 
 /// Settings backup: export to Downloads (a temp folder here); importing after changes restores
-/// the exported state and can be undone. JSON that isn't Hay settings isn't applied.
+/// the exported state and can be undone. JSON that isn't H-files settings isn't applied.
 #[gpui::test]
 fn settings_export_import_and_undo(cx: &mut TestAppContext) {
     use crate::settings::{Density, SettingsStore};
@@ -250,7 +250,7 @@ fn the_wheel_over_dimmed_settings_scrolls_the_page(cx: &mut TestAppContext) {
     );
 }
 
-/// Settings › Search: a service installed by another version of Hay offers Update next to
+/// Settings › Search: a service installed by another version of H-files offers Update next to
 /// Remove, and says why; an up-to-date one shows only Remove.
 #[gpui::test]
 fn an_outdated_search_service_offers_an_update(cx: &mut TestAppContext) {
@@ -294,8 +294,8 @@ fn an_outdated_search_service_offers_an_update(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("search-service").is_some(), "Remove stays");
 }
 
-/// Settings › About › Show settings file shows the file in Hay, selected, and leaves
-/// File Explorer alone (someone who opens folders in Hay expects Hay there too).
+/// Settings › About › Show settings file shows the file in H-files, selected, and leaves
+/// File Explorer alone (someone who opens folders in H-files expects H-files there too).
 #[gpui::test]
 fn the_settings_file_is_shown_in_hay(cx: &mut TestAppContext) {
     let path = crate::settings::default_path().expect("APPDATA is set");
@@ -476,7 +476,7 @@ fn browse_buttons_apply_the_chosen_file(cx: &mut TestAppContext) {
     assert_eq!(request.patterns, "*.exe");
 }
 
-/// Settings › About › Remove Hay: the confirmation opens over the page, "Keep my settings"
+/// Settings › About › Remove H-files: the confirmation opens over the page, "Keep my settings"
 /// toggles, and Esc closes it without removing anything.
 #[cfg(windows)]
 #[gpui::test]

@@ -18,8 +18,8 @@
 //!   in place works), and then goes to the engine too.
 //!
 //! Everything else goes to the Windows engine. An item bigger than its drive's bin may hold at
-//! all is the exception: Windows would delete it permanently (asking behind Hay's window, or not
-//! at all without confirmations), so the caller keeps it and Hay asks instead. The fast path
+//! all is the exception: Windows would delete it permanently (asking behind H-files's window, or not
+//! at all without confirmations), so the caller keeps it and H-files asks instead. The fast path
 //! already has the size for that; for items it leaves to the engine before measuring them,
 //! [`Limits`] sums the size, stopping as soon as it is past the limit. A bin that is merely full is
 //! no reason: like Windows, the fast path makes room by deleting the oldest items for good
@@ -51,7 +51,7 @@ use crate::windows::bin_usage::{Stamp, tracker};
 /// The setting, mirrored for the file operation threads.
 static ENABLED: AtomicBool = AtomicBool::new(false);
 
-/// Follows the "fast recycle" setting: whether deletes to the Recycle Bin take Hay's own path.
+/// Follows the "fast recycle" setting: whether deletes to the Recycle Bin take H-files's own path.
 pub fn set_enabled(on: bool) {
     ENABLED.store(on, Ordering::Relaxed);
 }
@@ -70,7 +70,7 @@ const PROBE_RECORDS: usize = 8;
 
 /// Puts `path` in its drive's Recycle Bin directly. Returns where it went (the `$R` item), or
 /// `None` when this path isn't eligible or anything failed before it moved, so the Windows
-/// engine should handle it. One item as a batch of its own (Hay deletes through [`Batch`]).
+/// engine should handle it. One item as a batch of its own (H-files deletes through [`Batch`]).
 #[cfg(test)]
 pub(crate) fn recycle(path: &Path) -> Option<PathBuf> {
     let mut batch = Batch::default();
@@ -120,7 +120,7 @@ const NOTIFY_EACH_MAX: usize = 64;
 /// (they all change the same bin folder).
 #[derive(Default)]
 pub(crate) struct Batch {
-    /// This user's SID, if Group Policy leaves the bin to Hay; looked up when first needed.
+    /// This user's SID, if Group Policy leaves the bin to H-files; looked up when first needed.
     user: std::cell::OnceCell<Option<String>>,
     /// Per drive root; `None` for a drive whose bin stays with the engine.
     drives: std::collections::HashMap<PathBuf, Option<Drive>>,
@@ -159,7 +159,7 @@ impl Batch {
             declined(|| format!("{}: policy or user", path.display()));
             return Outcome::UNMEASURED;
         };
-        // Windows was seen not counting an item moved to a bin: the engine, until Hay restarts.
+        // Windows was seen not counting an item moved to a bin: the engine, until H-files restarts.
         if !counted().allowed() {
             declined(|| format!("{}: Windows was seen not counting", path.display()));
             return Outcome::UNMEASURED;
@@ -205,7 +205,7 @@ impl Batch {
                 declined(|| format!("{}: bin full, can't free {need}", path.display()));
                 return Outcome::MEASURED;
             }
-            // Windows would delete it permanently: Hay asks instead.
+            // Windows would delete it permanently: H-files asks instead.
             Room::TooBig => return Outcome::TooBig,
         }
         let Some(placed) = place(path, &drive.bin, size) else {
@@ -444,7 +444,7 @@ fn room(used: u64, mine: u64, size: u64, max_mb: u32) -> Room {
     // which is never done. What Windows does with a selection bigger than the bin isn't known for
     // sure (one report says it asks "These items are too big to recycle" about all of them); it
     // is to be checked on a VM. Until then the items past the maximum count as too big, like a
-    // single item that doesn't fit, and Hay asks before deleting them for good.
+    // single item that doesn't fit, and H-files asks before deleting them for good.
     if mine.saturating_add(size) > max {
         return Room::TooBig;
     }
@@ -602,7 +602,7 @@ impl Layout {
     }
 }
 
-/// Verdicts per bin folder for this run of Hay.
+/// Verdicts per bin folder for this run of H-files.
 static LAYOUTS: LazyLock<parking_lot::Mutex<std::collections::HashMap<PathBuf, bool>>> =
     LazyLock::new(Default::default);
 
@@ -1110,9 +1110,9 @@ fn decode(bytes: &[u8]) -> Option<Record> {
 ///
 /// On a version not seen before, the first item moved to a bin is checked: Windows' item count
 /// for that drive (`SHQueryRecycleBinW`, which lists the whole bin, so it is slow on a big one)
-/// must go up. The version is then noted in `%LOCALAPPDATA%\Hay\bin-usage\counted.txt` and never
+/// must go up. The version is then noted in `%LOCALAPPDATA%\H-files\bin-usage\counted.txt` and never
 /// checked again. If Windows didn't count it, the item is put back and every later one goes to
-/// the engine until Hay restarts; that isn't noted, since it may have been a one-off (the bin
+/// the engine until H-files restarts; that isn't noted, since it may have been a one-off (the bin
 /// emptied at the same moment). A bin that was empty proves nothing that way (the shell may not
 /// have noticed its first item yet): the item is put back and the rest of that delete goes to
 /// the engine, but the fast path stays on and the next delete checks again.
@@ -1165,7 +1165,7 @@ impl Counted {
         self.check() == Check::Confirmed
     }
 
-    /// The fast path may be used: Windows wasn't seen failing to count an item since Hay started.
+    /// The fast path may be used: Windows wasn't seen failing to count an item since H-files started.
     fn allowed(&self) -> bool {
         self.check() != Check::Failed
     }
@@ -1232,7 +1232,7 @@ fn counted() -> &'static Counted {
     &COUNTED
 }
 
-/// Starts summing the system drive's bin in the background a little after Hay starts, so the
+/// Starts summing the system drive's bin in the background a little after H-files starts, so the
 /// first delete there doesn't wait for it. Other drives start on their first delete (their disks
 /// may be asleep). Nothing happens with the fast Recycle Bin off.
 pub fn warm_up() {
@@ -1687,7 +1687,7 @@ mod tests {
         failing.fail();
         assert!(
             !failing.allowed() && !failing.confirmed(),
-            "off until Hay restarts"
+            "off until H-files restarts"
         );
         assert!(
             Counted::new(Some(file), "10.0.22631".into()).allowed(),
@@ -2056,7 +2056,7 @@ mod tests {
         assert!(recycled_from(&sb.0).is_empty(), "no record left behind");
     }
 
-    /// Recycles `path` through the Windows engine (silent), like Hay does without the fast path.
+    /// Recycles `path` through the Windows engine (silent), like H-files does without the fast path.
     fn engine(paths: Vec<PathBuf>) -> Result<OpOutcome, String> {
         crate::windows::fileops::perform(
             &FileOp::Delete {
@@ -2475,7 +2475,7 @@ mod tests {
             .collect()
     }
 
-    /// Deletes `paths` to the bin the way Hay's own progress does it.
+    /// Deletes `paths` to the bin the way H-files's own progress does it.
     fn delete_tracked(
         paths: Vec<PathBuf>,
         progress: &std::sync::Arc<crate::types::OpProgress>,

@@ -267,7 +267,7 @@ pub fn set_dark_frame(window: WindowRef, dark: bool) {
     use windows::Win32::Graphics::Dwm::{DWMWA_USE_IMMERSIVE_DARK_MODE, DwmSetWindowAttribute};
     let hwnd = window.raw();
     let value = windows::core::BOOL::from(dark);
-    // SAFETY: hwnd is Hay's own live window; value is valid and correctly sized for the call.
+    // SAFETY: hwnd is H-files's own live window; value is valid and correctly sized for the call.
     let set = unsafe {
         DwmSetWindowAttribute(
             HWND(hwnd as *mut _),
@@ -363,7 +363,7 @@ pub fn raw_command_line() -> String {
     unsafe { line.to_string() }.unwrap_or_default()
 }
 
-/// The class of Hay's normal windows (`third_party/gpui-pre-windows`).
+/// The class of H-files's normal windows (`third_party/gpui-pre-windows`).
 const WINDOW_CLASS: &str = "HayWindow";
 
 /// This process's `HayWindow`s (their HWNDs), front to back.
@@ -481,8 +481,8 @@ pub fn text_locale(ui: &str, system: &str) -> Option<&'static str> {
     (!same).then_some(own)
 }
 
-/// The language Windows shows its own texts in (File Explorer's type names), as one of Hay's
-/// locales; `None` when Hay has no translation for it. Not the regional format of
+/// The language Windows shows its own texts in (File Explorer's type names), as one of H-files's
+/// locales; `None` when H-files has no translation for it. Not the regional format of
 /// [`system_locale`].
 pub fn system_display_locale() -> Option<&'static str> {
     let mut buf = [0u16; 85];
@@ -494,7 +494,7 @@ pub fn system_display_locale() -> Option<&'static str> {
     display_locale_for(&String::from_utf16_lossy(&buf[..len - 1]))
 }
 
-/// [`locale_for`], but `None` for a language Hay has no locale for (it would read as English).
+/// [`locale_for`], but `None` for a language H-files has no locale for (it would read as English).
 fn display_locale_for(name: &str) -> Option<&'static str> {
     let locale = locale_for(name);
     (locale != "en" || is_language(&name.to_ascii_lowercase(), "en")).then_some(locale)

@@ -1,4 +1,4 @@
-Hay's changes to src/text_system/line_wrapper.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/text_system/line_wrapper.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/text_system/line_wrapper.rs b/src/text_system/line_wrapper.rs
 index 1ee93d924d0bf9c0ffceb77914238727c23b091f..43db1947e08d497ade0b55bae54538d02ff9a598 100644
@@ -117,7 +117,7 @@ index 1ee93d924d0bf9c0ffceb77914238727c23b091f..43db1947e08d497ade0b55bae54538d0
 +/// removed text was. When the affix follows a right-to-left letter (precedes one, when
 +/// truncating from the start) and the removed text has no left-to-right letter next to
 +/// it, a right-to-left mark on its far side makes it right to left too. Otherwise, and
-+/// for left-to-right text, the affix is unchanged. Hay (#277).
++/// for left-to-right text, the affix is unchanged. H-files (#277).
 +fn directional_affix<'a>(
 +    kept: &str,
 +    removed: &str,

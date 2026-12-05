@@ -392,7 +392,7 @@ fn base64(bytes: &[u8]) -> String {
     out
 }
 
-/// Design files show the thumbnail they carry (#365), read by Hay itself: Photoshop's from its
+/// Design files show the thumbnail they carry (#365), read by H-files itself: Photoshop's from its
 /// image resources, Illustrator's from its XMP. One without a thumbnail falls back to its type's
 /// icon from then on. Windows is never asked for their thumbnails.
 #[gpui::test]

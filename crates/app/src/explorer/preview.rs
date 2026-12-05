@@ -11,7 +11,7 @@
 //! - PDFs: rendered by Windows (`platform/src/windows/pdf.rs`), sized for the space in device pixels. The pane
 //!   scrolls through every page (`explorer/preview/pdf_pane.rs`), Quick Look turns them (Left/Right, Page
 //!   Up/Down, Home/End). Recent Quick Look pages are cached per tab.
-//! - SVG: rendered with GPUI's own SVG renderer (the same resvg that draws Hay's icons) to an
+//! - SVG: rendered with GPUI's own SVG renderer (the same resvg that draws H-files's icons) to an
 //!   image; no third-party handlers.
 //! - Plain `.gz` (one compressed file, not `.tar.gz`): the inner file's name and uncompressed size,
 //!   and its text when it is small text. Only the header, the size field and the first 64 KB are
@@ -22,7 +22,7 @@
 //!   and selects).
 //! - Office Open XML (`explorer/preview/office.rs`): Word text with basic structure, Excel sheets as a grid
 //!   (Quick Look switches sheets), PowerPoint's embedded thumbnail and every slide's text in the
-//!   pane, slide text cards in Quick Look (page keys turn slides). Parsed by Hay itself; no
+//!   pane, slide text cards in Quick Look (page keys turn slides). Parsed by H-files itself; no
 //!   Office or preview handlers.
 //! - Anything else: large icon and details.
 //!
@@ -1410,10 +1410,10 @@ impl Explorer {
     }
 
     /// Space: the external preview program when that setting is set (it toggles its own preview,
-    /// so Space again closes it, as QuickLook does), otherwise Hay's Quick Look. The setting is a
+    /// so Space again closes it, as QuickLook does), otherwise H-files's Quick Look. The setting is a
     /// command line, or a line for a named pipe with a command line as its fallback
     /// (`external.rs`). When neither works (exe gone, a pipe that isn't there and no fallback, a
-    /// setting it can't read), Hay's Quick Look opens instead.
+    /// setting it can't read), H-files's Quick Look opens instead.
     pub(super) fn space_preview(&mut self, cx: &mut Context<Self>) {
         let program = crate::external::Preview::parse(
             &crate::settings::SettingsStore::global(cx)
@@ -1421,7 +1421,7 @@ impl Explorer {
                 .settings
                 .external_preview,
         );
-        // Servers (SFTP, WebDAV) are Hay's own; another program can't read them.
+        // Servers (SFTP, WebDAV) are H-files's own; another program can't read them.
         let item = (program.is_some() && !self.quick_look.open)
             .then(|| self.item_target(true))
             .flatten()

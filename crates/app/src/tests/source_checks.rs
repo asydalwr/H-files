@@ -267,7 +267,7 @@ fn code_stays_in_its_layer() {
     assert!(problems.is_empty(), "\n{}", problems.join("\n"));
 }
 
-/// Hay's code isn't written for one third party: no source, tests included, names a particular
+/// H-files's code isn't written for one third party: no source, tests included, names a particular
 /// sync client or office suite, let alone checks for one by name (a sync provider's name, a
 /// ProgID). What a fix does for one program it does for every program that behaves the same way
 /// (#319). The names are spelled in pieces so that this file doesn't name them either.

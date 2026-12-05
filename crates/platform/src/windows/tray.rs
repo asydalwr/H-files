@@ -1,8 +1,8 @@
 //! Notification area icon (resident mode only).
 //!
-//! With its last window closed Hay keeps running in the background; without an icon there's no
+//! With its last window closed H-files keeps running in the background; without an icon there's no
 //! sign of it and no way to bring it back or quit.
-//! - Left click opens a new window. Right click shows a small menu (new window, quit Hay).
+//! - Left click opens a new window. Right click shows a small menu (new window, quit H-files).
 //! - The icon is the exe's own resource (id 1); no separate file.
 //! - Re-added automatically when Explorer restarts (taskbar recreated).
 //!
@@ -42,9 +42,9 @@ const MENU_UPDATE: usize = 4;
 pub struct Labels {
     /// Opens a new window.
     pub open: String,
-    /// Switches "Open folders in Hay" on or off.
+    /// Switches "Open folders in H-files" on or off.
     pub takeover: String,
-    /// Quits Hay.
+    /// Quits H-files.
     pub quit: String,
     /// Shows the update that was found; `None` when there is none.
     pub update: Option<String>,
@@ -54,7 +54,7 @@ static COMMANDS: OnceLock<flume::Sender<TrayCommand>> = OnceLock::new();
 /// Gives the menu's words, with the version of the update found (if any); set by [`install`].
 static LABELS: OnceLock<fn(Option<&str>) -> Labels> = OnceLock::new();
 static WINDOW: AtomicIsize = AtomicIsize::new(0);
-/// Whether "Open folders in Hay" is on, for the menu's check mark.
+/// Whether "Open folders in H-files" is on, for the menu's check mark.
 static TAKEOVER: AtomicBool = AtomicBool::new(false);
 /// Version of an update that was found and isn't installed, for the menu.
 static UPDATE: parking_lot::Mutex<Option<String>> = parking_lot::Mutex::new(None);
@@ -105,7 +105,7 @@ pub fn set_visible(visible: bool) -> bool {
         CreateWindowExW(
             WINDOW_EX_STYLE(0),
             w!("HayTray"),
-            w!("Hay"),
+            w!("H-files"),
             WINDOW_STYLE(0),
             0,
             0,
@@ -124,7 +124,7 @@ pub fn set_visible(visible: bool) -> bool {
     add_icon(hwnd)
 }
 
-/// Tells the menu whether "Open folders in Hay" is on (shown as a check mark).
+/// Tells the menu whether "Open folders in H-files" is on (shown as a check mark).
 pub fn set_takeover(on: bool) {
     TAKEOVER.store(on, Ordering::Relaxed);
 }
@@ -142,7 +142,7 @@ pub fn remove() {
     }
     let hwnd = HWND(raw as *mut _);
     let data = icon_data(hwnd);
-    // Ignored: the icon is going away (setting turned off, or Hay quitting); if the shell still
+    // Ignored: the icon is going away (setting turned off, or H-files quitting); if the shell still
     // has it, it goes once the window does.
     // SAFETY: data describes the icon we added, on a window we created.
     let _ = unsafe { Shell_NotifyIconW(NIM_DELETE, &raw const data) };
@@ -203,7 +203,7 @@ fn add_icon(hwnd: HWND) -> bool {
             })
             .unwrap_or_default(),
     };
-    for (slot, unit) in data.szTip.iter_mut().zip("Hay".encode_utf16()) {
+    for (slot, unit) in data.szTip.iter_mut().zip("H-files".encode_utf16()) {
         *slot = unit;
     }
     // SAFETY: data's fields are valid for the call.

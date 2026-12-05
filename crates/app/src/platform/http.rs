@@ -4,9 +4,9 @@
 
 pub(crate) use hay_platform::http::HttpError;
 
-/// What Hay's requests call themselves (the User-Agent): `Hay/<version>`.
+/// What H-files's requests call themselves (the User-Agent): `H-files/<version>`.
 fn user_agent() -> String {
-    format!("Hay/{}", crate::build_info::VERSION)
+    format!("H-files/{}", crate::build_info::VERSION)
 }
 
 /// GETs `url` and returns the body as text.

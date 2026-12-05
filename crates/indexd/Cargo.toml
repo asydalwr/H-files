@@ -1,6 +1,6 @@
 [package]
 name = "hay-indexd"
-description = "Optional Hay background service: reads the NTFS MFT and USN journal for whole-computer search"
+description = "Optional H-files background service: reads the NTFS MFT and USN journal for whole-computer search"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

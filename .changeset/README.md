@@ -1,7 +1,7 @@
 # Changesets
 
 One file per user-visible change (the changesets and knope format), in English with a
-Traditional and a Simplified Chinese translation, since Hay shows the notes in the user's
+Traditional and a Simplified Chinese translation, since H-files shows the notes in the user's
 language (Settings › About › What's new):
 
 ```md

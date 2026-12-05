@@ -15,7 +15,7 @@
 //!   is left there; list files a day old are removed on a later hand-off.
 //! - `{dest}` (copy): the destination folder.
 //! - `{op}` (copy): `Copy` or `Move`. Moves go to the program only when the template has `{op}`,
-//!   since it couldn't tell them from copies otherwise; without it Hay moves by itself.
+//!   since it couldn't tell them from copies otherwise; without it H-files moves by itself.
 //! - `{sid}` (both): the current user's SID as text, for programs that name things after it.
 //! - `{{` and `}}`: a literal `{` or `}`.
 //!
@@ -38,7 +38,7 @@
 //! pipe:\\.\pipe\<name> <message> [|| <command line>]
 //! ```
 //!
-//! Hay writes the message as one UTF-8 line (ended with CR LF) to the pipe and closes it. The pipe
+//! H-files writes the message as one UTF-8 line (ended with CR LF) to the pipe and closes it. The pipe
 //! name comes first, up to the first space, and must be a local pipe (`\\.\pipe\...`); the message
 //! is the rest. `{sid}` may be in the name and the message, `{file}` in the message, as the item's
 //! path exactly as it is, not quoted (a path that isn't valid Unicode can't be sent). Connecting
@@ -47,7 +47,7 @@
 //! `||` with a space on both sides ends the pipe form and starts the fallback, a command line as
 //! above, used when the pipe isn't there (the program isn't running), so that it gets started.
 //! Paths can't contain `|`, so nothing in a path can be taken for it. Without a fallback, a missing
-//! pipe is an error like a command that doesn't start, and Hay shows its own Quick Look.
+//! pipe is an error like a command that doesn't start, and H-files shows its own Quick Look.
 
 use std::ffi::{OsStr, OsString};
 use std::io::{self, Write as _};
@@ -59,7 +59,7 @@ use crate::shell::{FileOp, Shell, ShellError};
 
 /// List files older than this are left over from earlier hand-offs and removed.
 const LIST_MAX_AGE: std::time::Duration = std::time::Duration::from_hours(24);
-/// Hay's list files in the temp folder: its own, and those of the TeraCopy hand-off before 0.10.
+/// H-files's list files in the temp folder: its own, and those of the TeraCopy hand-off before 0.10.
 const LIST_PREFIXES: [&str; 2] = ["hay-list-", "hay-teracopy-"];
 
 /// What a command is for, which decides the placeholders it may use.
@@ -595,7 +595,7 @@ fn list_bytes(sources: &[PathBuf]) -> Vec<u8> {
     bytes
 }
 
-/// Writes the list file in the temp folder, removing Hay's list files from earlier hand-offs.
+/// Writes the list file in the temp folder, removing H-files's list files from earlier hand-offs.
 fn write_list(sources: &[PathBuf]) -> io::Result<PathBuf> {
     static NEXT: AtomicU64 = AtomicU64::new(0);
     let dir = std::env::temp_dir();
@@ -611,7 +611,7 @@ fn write_list(sources: &[PathBuf]) -> io::Result<PathBuf> {
     Ok(path)
 }
 
-/// Whether `name` is one of Hay's list files.
+/// Whether `name` is one of H-files's list files.
 fn is_list_name(name: &OsStr) -> bool {
     let name = name.to_string_lossy();
     LIST_PREFIXES.iter().any(|prefix| name.starts_with(prefix))
@@ -620,7 +620,7 @@ fn is_list_name(name: &OsStr) -> bool {
             .is_some_and(|e| e.eq_ignore_ascii_case("txt"))
 }
 
-/// Removes Hay's own list files that are a day old (only `hay-list-*.txt` and the older
+/// Removes H-files's own list files that are a day old (only `hay-list-*.txt` and the older
 /// `hay-teracopy-*.txt`).
 fn remove_old_lists(dir: &Path) {
     let Ok(entries) = std::fs::read_dir(dir) else {

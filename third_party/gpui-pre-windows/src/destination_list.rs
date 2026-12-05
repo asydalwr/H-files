@@ -99,7 +99,7 @@ fn create_destination_list() -> anyhow::Result<(ICustomDestinationList, Vec<Smal
             // see https://learn.microsoft.com/en-us/windows/win32/api/shobjidl_core/nf-shobjidl_core-ishelllinkw-getdescription
             let mut buffer = [0u16; INFOTIPSIZE as usize];
             unsafe { shell_link.GetDescription(&mut buffer)? };
-            // Hay: not ICU's `u_strlen`, so icuuc.dll isn't needed (it is missing on some stripped
+            // H-files: not ICU's `u_strlen`, so icuuc.dll isn't needed (it is missing on some stripped
             // Windows installs). See third_party/README.md.
             let len = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
             String::from_utf16_lossy(&buffer[..len])

@@ -1,5 +1,5 @@
-//! Saved passwords: Windows Credential Manager, generic credential `Hay:<host>`, written only
-//! when the user ticks "Remember". Never in settings or any file of Hay's.
+//! Saved passwords: Windows Credential Manager, generic credential `H-files:<host>`, written only
+//! when the user ticks "Remember". Never in settings or any file of H-files's.
 
 use hay_core::remote::RemoteUrl;
 #[cfg(windows)]
@@ -28,13 +28,13 @@ impl SecretStore for NoSecrets {
 
 /// Credential Manager target name.
 pub fn target_name(url: &RemoteUrl) -> String {
-    format!("Hay:{}", url.host)
+    format!("H-files:{}", url.host)
 }
 
-/// Prefix of every target name Hay writes (`Hay:<host>`).
-pub const TARGET_PREFIX: &str = "Hay:";
+/// Prefix of every target name H-files writes (`H-files:<host>`).
+pub const TARGET_PREFIX: &str = "H-files:";
 
-/// Whether a Credential Manager target name is one of Hay's (case as Windows compares them).
+/// Whether a Credential Manager target name is one of H-files's (case as Windows compares them).
 #[must_use]
 pub fn is_hay_target(name: &str) -> bool {
     name.get(..TARGET_PREFIX.len())
@@ -42,7 +42,7 @@ pub fn is_hay_target(name: &str) -> bool {
         && name.len() > TARGET_PREFIX.len()
 }
 
-/// Deletes every saved Hay password (uninstall). Returns how many were removed.
+/// Deletes every saved H-files password (uninstall). Returns how many were removed.
 ///
 /// # Errors
 /// Listing the saved credentials failed (other than there being none).
@@ -241,9 +241,9 @@ mod tests {
 
     #[test]
     fn only_hay_targets_are_forgotten() {
-        assert!(is_hay_target("Hay:nas.local"));
+        assert!(is_hay_target("H-files:nas.local"));
         assert!(is_hay_target("hay:files.example.com"));
-        assert!(!is_hay_target("Hay:"));
+        assert!(!is_hay_target("H-files:"));
         assert!(!is_hay_target("Hayey:host"));
         assert!(!is_hay_target("git:https://github.com"));
         assert!(!is_hay_target("Ark"));

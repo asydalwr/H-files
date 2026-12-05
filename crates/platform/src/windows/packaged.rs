@@ -1,6 +1,6 @@
 //! Which items a packaged app's context menu command is for (#278), read from its manifest:
 //! `desktop5:ItemType Type="..."` (or `desktop10:`) around `Verb Clsid="..."`. Windows keeps
-//! these in a private store with no API to list them, so Hay learns a command's class id from
+//! these in a private store with no API to list them, so H-files learns a command's class id from
 //! the whole Windows menu (its canonical verb) and then reads that one app's manifest: the
 //! package that registered the class (`HKCR\PackagedCom\ClassIndex`), its folder, and
 //! `AppxManifest.xml` there, or inside the `.appx` an app installed as a sparse package keeps

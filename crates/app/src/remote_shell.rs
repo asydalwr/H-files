@@ -482,7 +482,7 @@ const CACHE_MAX_AGE: Duration = Duration::from_hours(24);
 /// Deletes what earlier runs left in the download cache `dir` (#529): staging folders older
 /// than [`CACHE_MAX_AGE`] (copies made for the clipboard or a drag out), and downloaded copies
 /// (opened files, previews) not used for as long and not open in a program now. Only touches
-/// the folders Hay makes there. Background thread.
+/// the folders H-files makes there. Background thread.
 pub(crate) fn prune_cache(dir: &Path, now: SystemTime) {
     let Ok(read) = std::fs::read_dir(dir) else {
         return;
@@ -589,8 +589,8 @@ impl hay_remote::dav::Transport for NoHttp {
     }
 }
 
-/// The app's remote hub: host keys in `%APPDATA%\Hay\known_hosts`, downloads
-/// under `%TEMP%\Hay\remote`, passwords in Credential Manager. Applies the saved locations' key
+/// The app's remote hub: host keys in `%APPDATA%\H-files\known_hosts`, downloads
+/// under `%TEMP%\H-files\remote`, passwords in Credential Manager. Applies the saved locations' key
 /// files. Touches no network.
 pub(crate) fn start(
     store: &gpui::Entity<crate::settings::SettingsStore>,
@@ -638,9 +638,9 @@ pub(crate) fn start(
 /// Where [`changed_elsewhere`] sends folders, for the UI ([`start`]).
 static CHANGED: std::sync::OnceLock<flume::Sender<PathBuf>> = std::sync::OnceLock::new();
 
-/// A remote folder changed outside Hay's own operations: a program moved cut items out of it
+/// A remote folder changed outside H-files's own operations: a program moved cut items out of it
 /// (#529). Servers send no change notifications, so the panes showing it relist, as after an
-/// operation of Hay's. Any thread.
+/// operation of H-files's. Any thread.
 pub(crate) fn changed_elsewhere(folder: PathBuf) {
     if let Some(changed) = CHANGED.get() {
         let _ = changed.send(folder);
@@ -701,7 +701,7 @@ pub(crate) struct RemoteShell {
     clip: Mutex<Option<ClipRecord>>,
 }
 
-/// Remote items Hay put on the clipboard: pasted inside Hay, the originals are copied or moved
+/// Remote items H-files put on the clipboard: pasted inside H-files, the originals are copied or moved
 /// straight from the server (with progress), whatever other programs are given.
 #[derive(Clone)]
 struct ClipRecord {
@@ -1184,7 +1184,7 @@ impl Shell for RemoteShell {
             return self.inner.set_clipboard_files(files);
         }
         // Other programs get virtual files, read from the server as they paste, or else local
-        // copies; inside Hay, a paste transfers the originals.
+        // copies; inside H-files, a paste transfers the originals.
         let seq = match self.set_virtual(files)? {
             Some(seq) => seq,
             None => self.set_staged(files)?,
@@ -1756,7 +1756,7 @@ mod tests {
     }
 
     /// At start, old staging folders and old downloads go; recent ones, a download open in a
-    /// program and folders Hay doesn't make stay (#529).
+    /// program and folders H-files doesn't make stay (#529).
     #[test]
     fn old_copies_are_pruned_and_recent_or_open_ones_kept() {
         let dir = tempfile::Builder::new()
@@ -1800,7 +1800,7 @@ mod tests {
         assert!(!old.exists(), "an old download goes");
         assert!(open.exists(), "a download open in a program stays");
         assert!(fresh.exists());
-        assert!(foreign.exists(), "folders Hay doesn't make are left alone");
+        assert!(foreign.exists(), "folders H-files doesn't make are left alone");
 
         drop(held);
         prune_cache(root, now + 2 * DAY);

@@ -647,7 +647,7 @@ impl HomePage {
         }
     }
 
-    /// Reload recent files (when the home page opens or Hay regains focus).
+    /// Reload recent files (when the home page opens or H-files regains focus).
     pub(crate) fn reload(&mut self, cx: &mut Context<Self>) {
         let shell = Arc::clone(&self.shell);
         let (tx, rx) = flume::bounded::<(bool, Vec<RecentFile>)>(1);

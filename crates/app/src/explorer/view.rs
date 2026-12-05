@@ -1601,7 +1601,7 @@ impl Explorer {
             .into_any_element()
     }
 
-    /// A blank disc: nothing to list, and Hay doesn't burn (#470). File Explorer does.
+    /// A blank disc: nothing to list, and H-files doesn't burn (#470). File Explorer does.
     fn blank_disc_page(cx: &mut Context<Self>) -> AnyElement {
         Self::empty_state_with(
             kind_icon(FileKind::Folder, crate::theme::scaled_px(40.)),

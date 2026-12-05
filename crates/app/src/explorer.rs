@@ -287,7 +287,7 @@ pub(crate) enum ErrorAction {
     /// Run this file operation again: the items of a failed one that are worth retrying (a
     /// program had them open, say).
     RetryOp(Box<crate::shell::FileOp>),
-    /// Open this archive with the app Windows has for it: Hay can't read how it is compressed
+    /// Open this archive with the app Windows has for it: H-files can't read how it is compressed
     /// (#341).
     OpenDefault(PathBuf),
     /// Run this file operation again as administrator: the items of a failed one that were
@@ -332,7 +332,7 @@ pub(crate) enum AppEvent {
     ConflictAsk(Box<conflicts::Ask>),
     /// Status bar message (Ok) or error (Err), already as display text.
     Notice(Result<String, String>),
-    /// Open this folder in Hay (e.g. a shortcut to a folder).
+    /// Open this folder in H-files (e.g. a shortcut to a folder).
     OpenFolder(PathBuf),
     /// Go to the item's folder and select it ("Open file location" on a shortcut).
     RevealPath(PathBuf),
@@ -537,7 +537,7 @@ pub(crate) enum ExplorerEvent {
     /// Right-click on the empty part of the top bar (window drag area): window menu, owned by
     /// Workspace.
     WindowMenu(gpui::Point<gpui::Pixels>),
-    /// "Import Hay settings" on a `.json` (the settings page is owned by Workspace).
+    /// "Import H-files settings" on a `.json` (the settings page is owned by Workspace).
     ImportSettings(PathBuf),
     /// Dual pane: turn synchronized browsing on or off for this tab.
     ToggleSync,
@@ -676,7 +676,7 @@ impl StartClock {
 
 /// When the process started (set by `main`, except for a launch in the background, which opens
 /// no window). The window created with exactly this time is the first one; any other window (one
-/// a resident Hay opens hours later) would log hours as a "cold start".
+/// a resident H-files opens hours later) would log hours as a "cold start".
 static PROCESS_START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
 
 pub(crate) fn mark_process_start(at: Instant) {
@@ -1345,7 +1345,7 @@ impl Explorer {
             Some(p) => crate::place_names::shown_name(&self.display.place_names, p)
                 .unwrap_or_else(|| tab_title_for(p))
                 .into(),
-            None => "Hay".into(),
+            None => "H-files".into(),
         }
     }
 
@@ -1589,7 +1589,7 @@ impl Explorer {
             ErrorAction::Elevate(op) => self.continue_elevated(*op, cx),
             ErrorAction::OpenDefault(path) => self.open_file(path, cx),
             ErrorAction::Login(path) => {
-                // Hay's own dialog (opened by Workspace) asks for credentials and reopens this tab
+                // H-files's own dialog (opened by Workspace) asks for credentials and reopens this tab
                 // on success.
                 // Keep the message and button so they can be used again after a cancel or failure.
                 let _ = window;
@@ -1667,7 +1667,7 @@ impl Explorer {
         .detach();
     }
 
-    /// On returning to Hay, recheck network folders since SMB change notifications are sometimes
+    /// On returning to H-files, recheck network folders since SMB change notifications are sometimes
     /// missed. No-op for local folders.
     pub(crate) fn recheck_network(&self) {
         self.dir_service.recheck();
@@ -1682,7 +1682,7 @@ impl Explorer {
             || self.cloud.detected(path)
     }
 
-    /// Refreshes sidebar disk capacity (after delete or copy, on returning to Hay, after emptying
+    /// Refreshes sidebar disk capacity (after delete or copy, on returning to H-files, after emptying
     /// the
     /// recycle bin). Only drives with capacity bars (local fixed and removable); never network
     /// drives.
@@ -3547,7 +3547,7 @@ impl Explorer {
 
     /// Opens with the default app, in this view's sort order (Photos steps through the folder in
     /// it). ShellExecuteExW loads third-party shell extensions, so it runs on a dedicated STA
-    /// thread. Shortcuts (`.lnk`) to folders open in Hay instead of Explorer.
+    /// thread. Shortcuts (`.lnk`) to folders open in H-files instead of Explorer.
     fn open_file(&self, path: PathBuf, cx: &mut App) {
         // Opened files rank first among same-name results in "This PC" search.
         crate::search_history::SearchHistory::record(&path, false, cx);
@@ -3587,7 +3587,7 @@ impl Explorer {
         self.press.rename = None;
         let alt_props_opened = std::mem::take(&mut self.press.alt_props_opened);
         // Explorer's slow second click: the item was already the only selection, the list
-        // already had focus (the click isn't the one bringing Hay or the list back), and the
+        // already had focus (the click isn't the one bringing H-files or the list back), and the
         // press is on the name.
         if on_name
             && list_was_focused
@@ -4184,7 +4184,7 @@ media_loaded: {}",
 
     fn bench_header(&self) -> String {
         let ms = |d: Option<Duration>| d.map_or(-1.0, |d| d.as_secs_f64() * 1e3);
-        // Wall clock (Unix ms) so external scripts can compare Hay and other file managers on the
+        // Wall clock (Unix ms) so external scripts can compare H-files and other file managers on the
         // same scale.
         let now_unix = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)

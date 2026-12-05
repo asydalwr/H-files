@@ -41,7 +41,7 @@ use crate::usn::{ReadError, Volume, Wait, Waiter};
 
 /// While reading the MFT for a listing, how often to look whether the client is still there.
 const CLIENT_CHECK: Duration = Duration::from_millis(100);
-/// Max concurrent connections (one per drive from Hay, plus short cursor queries).
+/// Max concurrent connections (one per drive from H-files, plus short cursor queries).
 const MAX_CLIENTS: usize = 16;
 /// Journal poll interval when there are no new changes and waiting reads aren't available.
 const POLL: Duration = Duration::from_millis(300);
@@ -344,7 +344,7 @@ impl Server {
         privacy: &Privacy,
     ) -> io::Result<()> {
         let _one = self.listing.lock();
-        // A client that has given up (Hay counted the folder another way, the window closed)
+        // A client that has given up (H-files counted the folder another way, the window closed)
         // closes the pipe: stop reading instead of reading the whole MFT for nobody.
         let checked = std::cell::Cell::new(Instant::now());
         let gone = || {
@@ -675,7 +675,7 @@ mod tests {
         };
         assert!(privacy.allows(&home.join(r"Desktop\a.txt")));
 
-        // MFT listing: without admin it's unsupported (Hay walks instead); with admin the
+        // MFT listing: without admin it's unsupported (H-files walks instead); with admin the
         // user's own profile shows up.
         let mut found_home = false;
         let listed = journal.list(Path::new(r"C:\"), &mut |batch| {

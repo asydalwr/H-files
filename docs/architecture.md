@@ -7,8 +7,8 @@ it that way. [CONTRIBUTING.md](../CONTRIBUTING.md) has the ground rules for the 
 
 | Crate | What it holds | Depends on |
 | --- | --- | --- |
-| `hay-formats` | File formats Hay reads: Office Open XML, Markdown, EXIF, text encodings, highlighting, design files' thumbnails | nothing of Hay |
-| `hay-notes` | The changeset format and the changelogs (app and xtask) | nothing of Hay |
+| `hay-formats` | File formats H-files reads: Office Open XML, Markdown, EXIF, text encodings, highlighting, design files' thumbnails | nothing of H-files |
+| `hay-notes` | The changeset format and the changelogs (app and xtask) | nothing of H-files |
 | `hay-core` | The directory model, sorting, filtering, the index, archives, `wide()` | formats |
 | `hay-remote` | SFTP, WebDAV and phones behind the `Fs` trait | core |
 | `hay-ui` | The design system and GPUI widgets: theme, icons, motion, text input, popups | core |
@@ -56,7 +56,7 @@ Use these instead of writing another copy:
 
 - `hay_core::wide(s)`: a NUL-terminated UTF-16 string for the Windows API.
 - `hay_platform::spawn_thread(name, f)`: a named background thread whose spawn failure is logged.
-- `hay_platform::paths`: Hay's folders under `%APPDATA%` and `%LOCALAPPDATA%`.
+- `hay_platform::paths`: H-files's folders under `%APPDATA%` and `%LOCALAPPDATA%`.
 
 ## Components
 

@@ -2,11 +2,11 @@
 //!
 //! - File operations go through `IFileOperation`, Explorer's copy engine, which handles
 //!   progress, confirmations and the Recycle Bin. Each operation initializes an STA on the
-//!   caller's background thread. Name conflicts of copies and moves are Hay's: it settles them
+//!   caller's background thread. Name conflicts of copies and moves are H-files's: it settles them
 //!   with the user first ([`SettledOp`]), the engine asks about none, and the progress sink
 //!   refuses any target taken by something nobody chose to replace ([`guard`]).
 //! - The clipboard uses CF_HDROP + "Preferred DropEffect", the format Explorer reads and
-//!   writes, so copy/paste works between Hay and Explorer in both directions.
+//!   writes, so copy/paste works between H-files and Explorer in both directions.
 //!
 //! Everything here can block (dialogs, clipboard held by another app, network paths), so
 //! call only from background threads.
@@ -159,7 +159,7 @@ mod recorder {
     #[windows::core::implement(IFileOperationProgressSink)]
     pub(super) struct Recorder {
         pub(super) done: std::cell::RefCell<Vec<Done>>,
-        /// Set when Hay draws its own progress: progress goes here, cancel is read here.
+        /// Set when H-files draws its own progress: progress goes here, cancel is read here.
         pub(super) progress: Option<std::sync::Arc<crate::types::OpProgress>>,
         /// Failed items (path when known, display name, reason), reported together when Windows
         /// shows no error UI.
@@ -694,12 +694,12 @@ pub fn perform_undoable(
 }
 
 thread_local! {
-    /// Hide Windows' progress window for the operation on this thread; Hay draws its own.
+    /// Hide Windows' progress window for the operation on this thread; H-files draws its own.
     static HIDE_PROGRESS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 /// Runs a file operation with progress reported to `progress` instead of Windows'
-/// progress window. A copy or move Hay hasn't settled goes under the items' own names, and one
+/// progress window. A copy or move H-files hasn't settled goes under the items' own names, and one
 /// whose name is taken is refused ([`SettledOp::unchecked`]); Windows shows no conflict dialog.
 pub fn perform_tracked(
     op: &FileOp,
@@ -709,7 +709,7 @@ pub fn perform_tracked(
     if matches!(op, FileOp::Copy { .. } | FileOp::Move { .. }) {
         return perform_settled(&SettledOp::unchecked(op.clone()), owner, progress);
     }
-    // Permanent deletes are done by Hay (no Windows error UI, links removed without touching
+    // Permanent deletes are done by H-files (no Windows error UI, links removed without touching
     // their targets; see windows/purge.rs). Nothing to undo.
     if let FileOp::Delete {
         paths,
@@ -720,7 +720,7 @@ pub fn perform_tracked(
     }
     // Fast Recycle Bin: what it can take goes there directly, the rest through
     // the engine below (windows/fast_recycle.rs). Items too big for their drive's bin stay where they
-    // are and are reported, so Hay asks about deleting them permanently instead of Windows.
+    // are and are reported, so H-files asks about deleting them permanently instead of Windows.
     let mut fast = Vec::new();
     let mut too_big = Vec::new();
     let rest;
@@ -788,8 +788,8 @@ pub fn perform_tracked(
     (with_too_big(result, too_big), with_fast(undo, fast))
 }
 
-/// Runs a copy or move whose name conflicts Hay has settled with the user ([`SettledOp`]), with
-/// Hay's progress: every item lands where it says, the engine asks nothing, and a target taken
+/// Runs a copy or move whose name conflicts H-files has settled with the user ([`SettledOp`]), with
+/// H-files's progress: every item lands where it says, the engine asks nothing, and a target taken
 /// by anything the user didn't choose to replace is refused ([`guard`]). Same-volume renames
 /// and fast copies take what they can of the items going under their own names, as before. A
 /// move removes the folders it emptied by moving their items one by one into folders of the same
@@ -813,7 +813,7 @@ pub fn perform_settled(
     }
 }
 
-/// What undoes an operation that Hay did in part itself (`fast`) and in part through the
+/// What undoes an operation that H-files did in part itself (`fast`) and in part through the
 /// engine. Nothing when the engine's part went unrecorded: an undo of only some of the items
 /// would look like it undid the whole operation.
 fn with_fast(engine: EngineUndo, fast: Vec<PutBack>) -> Option<Undo> {
@@ -833,7 +833,7 @@ enum EngineUndo {
     /// Recorded item by item by the progress sink (`None`: nothing to undo).
     Recorded(Option<Undo>),
     /// The engine didn't take the progress sink, so what it did is unknown: the operation can't
-    /// be undone, not even the part Hay did itself.
+    /// be undone, not even the part H-files did itself.
     Unrecorded,
 }
 
@@ -888,7 +888,7 @@ fn goes_on(first: &Result<OpOutcome, PlatformError>) -> bool {
     )
 }
 
-/// Runs the items of a settled copy or move through the engine, with Hay's progress (and as
+/// Runs the items of a settled copy or move through the engine, with H-files's progress (and as
 /// administrator when `elevate`). The files to replace need the engine to write over them
 /// without asking (`FOF_NOCONFIRMATION`), everything else to get a new name rather than a
 /// question if its name is taken after all (see [`settled_flags`]): when both kinds are there,
@@ -933,9 +933,9 @@ fn free_in(placed: &Placed, dest: &Path) -> bool {
         && hay_core::path::compare_key(&placed.folder) == hay_core::path::compare_key(dest)
 }
 
-/// A settled copy with fast copy on, or with items from WSL (windows/fast_copy.rs): Hay copies
+/// A settled copy with fast copy on, or with items from WSL (windows/fast_copy.rs): H-files copies
 /// what it can take of the items going under their own names into the destination, then the
-/// engine copies the rest, so whatever it renames sees Hay's copies. Failures and undo are
+/// engine copies the rest, so whatever it renames sees H-files's copies. Failures and undo are
 /// merged.
 fn copy_tracked(
     op: &SettledOp,
@@ -1075,7 +1075,7 @@ fn with_failures(
 /// Runs `op` as administrator (#586), after it failed for lack of permission. The system asks
 /// for that permission (UAC) and the engine shows no window of its own (`FOF_NO_UI`): progress
 /// goes to `progress`, and setting `progress.cancel` stops it before the next item, as for any
-/// operation Hay tracks. Hay has settled every name conflict ([`SettledOp`]); a name taken
+/// operation H-files tracks. H-files has settled every name conflict ([`SettledOp`]); a name taken
 /// after that stops the operation instead of being replaced ([`guard`]). Items too big for the
 /// Recycle Bin stay where they are and are reported, as in [`perform_tracked`]. Nothing is
 /// recorded to undo: putting the items back would need the same permission.
@@ -1219,7 +1219,7 @@ fn guard(
         return Err(source.map_or_default(Path::to_path_buf));
     };
     let target = folder.join(name);
-    // Hay itself may not be allowed to look (a folder only administrators can read): then it
+    // H-files itself may not be allowed to look (a folder only administrators can read): then it
     // can't be told free either.
     let found = match std::fs::symlink_metadata(hay_core::path::verbatim(&target)) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
@@ -1285,7 +1285,7 @@ fn perform_recorded(
         _ => Vec::new(),
     };
     let top = match op {
-        // A permanent delete run as administrator goes through the engine too (Hay's own walk
+        // A permanent delete run as administrator goes through the engine too (H-files's own walk
         // can't), which also reports what is inside each item.
         FileOp::Delete { paths, .. } if recycled.is_some() || elevate => {
             Some(TopItems::new(paths, &shorts))
@@ -1343,7 +1343,7 @@ fn perform_recorded(
         }
     }
     explain(&mut failed);
-    // With Hay's own progress there is no error UI (FOF_NOERRORUI); report failures at the end.
+    // With H-files's own progress there is no error UI (FOF_NOERRORUI); report failures at the end.
     // An item refused because its name was taken stops the engine, which may then report the
     // whole operation as failed: what was refused is what to report.
     let refused = failed
@@ -1597,7 +1597,7 @@ pub fn undo(
     undo_with(undo, owner, silent, None)
 }
 
-/// Undo with progress shown in Hay instead of Windows' progress window.
+/// Undo with progress shown in H-files instead of Windows' progress window.
 pub fn undo_tracked(
     undo: &Undo,
     owner: Option<WindowRef>,
@@ -1710,9 +1710,9 @@ fn undo_with(
                     .inspect_err(|e| log::warn!("copy engine didn't take the progress sink: {e}"))
                     .ok()
             });
-            // With Hay's sink, which refuses any old name that is taken now, a name taken in the
+            // With H-files's sink, which refuses any old name that is taken now, a name taken in the
             // moment after its look gets a new one instead of a question. Without it Windows asks
-            // as it always did, but only where its window is shown: with Hay's progress
+            // as it always did, but only where its window is shown: with H-files's progress
             // (`FOF_SILENT`) the engine would wait on a question nobody sees (#642), so the name
             // is renamed then too.
             let flags = if cookie.is_some() || HIDE_PROGRESS.get() {
@@ -1799,7 +1799,7 @@ pub(crate) fn in_recycle_bin(path: &Path) -> bool {
     }
 }
 
-/// Permanently deletes Recycle Bin items (Hay has already asked) with Hay's own walk, not
+/// Permanently deletes Recycle Bin items (H-files has already asked) with H-files's own walk, not
 /// the copy engine: no Windows dialogs, progress and cancel through `progress`, per-item
 /// failures reported while the rest continues (see [`purge::purge_bin`]). If any
 /// item is outside the Recycle Bin, the whole batch is rejected and nothing is deleted.
@@ -1914,7 +1914,7 @@ fn run(
                     folder = Some((placed.folder.as_path(), into.clone()));
                     into
                 };
-                // "Keep both": the free name Hay picked. An item past `MAX_PATH` may be handed
+                // "Keep both": the free name H-files picked. An item past `MAX_PATH` may be handed
                 // over by its 8.3 name (`shell_item`): it keeps its own (#645).
                 let new_name = placed
                     .new_name()
@@ -1942,7 +1942,7 @@ fn run(
                     flags |= FOF_WANTNUKEWARNING;
                 }
             } else {
-                // Hay has already confirmed the permanent delete.
+                // H-files has already confirmed the permanent delete.
                 flags |= FOF_NOCONFIRMATION;
             }
             let mut queued = 0usize;
@@ -2039,15 +2039,15 @@ fn own_name_if_shortened(path: &Path) -> Option<&std::ffi::OsStr> {
 }
 
 /// What a copy or move adds to the engine's flags, so that its conflict dialog never comes up.
-/// Hay has settled every name, and the sink refuses any target taken by anything else ([`guard`])
-/// before the engine gets to it; a folder of the same name never reaches the engine either (Hay
+/// H-files has settled every name, and the sink refuses any target taken by anything else ([`guard`])
+/// before the engine gets to it; a folder of the same name never reaches the engine either (H-files
 /// hands over its items instead). Files the user chose to replace run on their own
 /// ([`engine_settled`]) and are written over without asking (`FOF_NOCONFIRMATION`). Everything
 /// else gets a new name should its name be taken after all, in the moment between the sink's look
 /// and the write (`FOF_RENAMEONCOLLISION`), which is also how the engine names a copy beside
 /// itself, as File Explorer does ("a - Copy.txt"). Other confirmations stay as Windows asks them;
-/// with Hay's progress there is no window to ask in (`FOF_NOERRORUI`), so an item whose
-/// properties the destination can't keep fails ([`FailReason::PropertiesLost`]) and Hay asks.
+/// with H-files's progress there is no window to ask in (`FOF_NOERRORUI`), so an item whose
+/// properties the destination can't keep fails ([`FailReason::PropertiesLost`]) and H-files asks.
 /// Run again once the user agrees ([`SettledOp::drop_properties`]), it goes without them
 /// (`FOF_NOCONFIRMATION`).
 ///
@@ -2074,7 +2074,7 @@ fn settled_flags(settled: &SettledOp) -> FILEOPERATION_FLAGS {
 
 /// Sets flags and owner window, performs the operations and maps the result. `elevate`: run them
 /// as administrator, with the system's permission prompt (UAC) as the only window; the owner
-/// window keeps that prompt in front of Hay.
+/// window keeps that prompt in front of H-files.
 ///
 /// # Safety
 /// COM must be initialized on this thread and `fo` created on it.
@@ -2091,7 +2091,7 @@ unsafe fn finish(
     } else {
         flags
     };
-    // With Hay's own progress: no progress window (FOF_SILENT) and no error UI
+    // With H-files's own progress: no progress window (FOF_SILENT) and no error UI
     // (FOF_NOERRORUI; failures are skipped and reported at the end). Confirmations remain, but
     // the engine asks some of them in its progress window: a name conflict it put off to the end
     // of a long copy (COPYENGINE_S_PENDING) is asked there, hidden, and the operation waits for
@@ -2106,7 +2106,7 @@ unsafe fn finish(
     // SAFETY: guaranteed by the caller, see `# Safety`.
     unsafe { fo.SetOperationFlags(flags) }?;
     if let (Some(hwnd), false) = (owner, silent) {
-        // Parent dialogs to the Hay window; failure doesn't affect the operation.
+        // Parent dialogs to the H-files window; failure doesn't affect the operation.
         // SAFETY: guaranteed by the caller; the window handle is only a parent for dialogs.
         let _ = unsafe { fo.SetOwnerWindow(HWND(hwnd.raw() as *mut _)) };
     }
@@ -2197,7 +2197,7 @@ pub fn drag_object_out(
     if let Some(image) = image {
         crate::windows::dragimage::attach(data, image);
     }
-    // Custom drop source: cancel when the cursor returns to the Hay window so Hay's
+    // Custom drop source: cancel when the cursor returns to the H-files window so H-files's
     // internal drag can take over.
     let home = drag_home();
     let source = drag_source::ReturnAware::new(home, after_lost_press);
@@ -2217,7 +2217,7 @@ pub fn drag_object_out(
     })
 }
 
-/// The Hay window the drag started in: the one holding the mouse since the press. A press on a
+/// The H-files window the drag started in: the one holding the mouse since the press. A press on a
 /// window behind another program doesn't activate it (like Explorer, so the window doesn't cover
 /// the drop target), so the active window can be none; it is the fallback.
 fn drag_home() -> HWND {
@@ -2375,7 +2375,7 @@ fn common_parent(paths: &[PathBuf]) -> Option<&Path> {
 }
 
 /// Whether the top-level window under the cursor is another one than `home`: another program's
-/// window on top of Hay (a launcher toolbar, an always-on-top window), or outside Hay
+/// window on top of H-files (a launcher toolbar, an always-on-top window), or outside H-files
 /// altogether. Windows that ignore the mouse (the drag image) aren't counted.
 pub fn other_window_at_cursor(home: HWND) -> bool {
     use windows::Win32::UI::WindowsAndMessaging::{
@@ -2431,13 +2431,13 @@ pub enum DragOutcome {
     Copied,
     /// The target moved them.
     Moved,
-    /// Dragged back onto the Hay window; the Windows drag was cancelled.
+    /// Dragged back onto the H-files window; the Windows drag was cancelled.
     Returned,
 }
 
 /// Drop source for dragging out. Behaves like the system default (Esc cancels, releasing
 /// the button drops, default cursors), but also cancels once the cursor is back inside the
-/// Hay client area so Hay's own drag takes over. Otherwise GPUI reports every drop as a
+/// H-files client area so H-files's own drag takes over. Otherwise GPUI reports every drop as a
 /// copy and drop targets don't highlight. `#[implement]` output trips two pedantic lints,
 /// allowed for this module.
 #[expect(
@@ -2467,7 +2467,7 @@ mod drag_source {
     pub(super) enum Answer {
         Drop,
         Cancel,
-        /// Back over Hay: cancel, and Hay's own drag goes on.
+        /// Back over H-files: cancel, and H-files's own drag goes on.
         Home,
         Go,
     }
@@ -2496,7 +2496,7 @@ mod drag_source {
         /// What to do with the button state Windows reports. Released: drop, unless the drag
         /// was handed over after a lost press and the button was never seen down in it (then
         /// it may have been released before the hand-over, and nothing was aimed: cancel).
-        /// Held over Hay: hand back to Hay's own drag, which a lost press has ended.
+        /// Held over H-files: hand back to H-files's own drag, which a lost press has ended.
         pub(super) fn answer(&self, button_down: bool, over_home: impl FnOnce() -> bool) -> Answer {
             if !button_down {
                 return if self.after_lost_press && !self.seen_down.get() {
@@ -2513,7 +2513,7 @@ mod drag_source {
             }
         }
 
-        /// Whether the cursor is inside the Hay client area, on Hay itself rather than on
+        /// Whether the cursor is inside the H-files client area, on H-files itself rather than on
         /// another program's window on top of it (#128).
         fn cursor_home(&self) -> bool {
             if self.home.is_invalid() || super::other_window_at_cursor(self.home) {
@@ -2837,9 +2837,9 @@ pub fn set_clipboard_files(files: &ClipboardFiles) -> Result<u32, PlatformError>
     Ok(unsafe { GetClipboardSequenceNumber() })
 }
 
-/// Before Hay exits: renders the clipboard formats no program has asked for yet, so the files
-/// stay pasteable in full after Hay is gone. Does nothing if Hay put no files on the clipboard.
-/// (Remote items, virtual files that can't be read without Hay, are the app's to take off.)
+/// Before H-files exits: renders the clipboard formats no program has asked for yet, so the files
+/// stay pasteable in full after H-files is gone. Does nothing if H-files put no files on the clipboard.
+/// (Remote items, virtual files that can't be read without H-files, are the app's to take off.)
 pub fn render_clipboard_on_quit() {
     lazy_clipboard::render_all_now();
 }
@@ -3227,8 +3227,8 @@ mod tests {
     }
 
     /// #326: a drag handed to Windows after Alt+Tab took the mouse drops only once Windows has
-    /// seen the button down in it (Hay, in the background, can't read the button), and passing
-    /// over Hay doesn't hand it back. An ordinary drag out drops on release and returns home.
+    /// seen the button down in it (H-files, in the background, can't read the button), and passing
+    /// over H-files doesn't hand it back. An ordinary drag out drops on release and returns home.
     #[test]
     fn a_drag_after_a_lost_press_drops_only_once_the_button_was_seen() {
         use super::drag_source::{Answer, ReturnAware};
@@ -3239,7 +3239,7 @@ mod tests {
             Answer::Cancel,
             "never seen down"
         );
-        assert_eq!(lost.answer(true, || true), Answer::Go, "over Hay: goes on");
+        assert_eq!(lost.answer(true, || true), Answer::Go, "over H-files: goes on");
         assert_eq!(lost.answer(false, || false), Answer::Drop);
 
         let ordinary = ReturnAware::new(HWND::default(), false);
@@ -3412,7 +3412,7 @@ mod tests {
         assert!(progress.done.load(std::sync::atomic::Ordering::Relaxed) >= 1);
     }
 
-    /// Runs an operation the way the app does (Hay's progress, no Windows error UI), failing the
+    /// Runs an operation the way the app does (H-files's progress, no Windows error UI), failing the
     /// test instead of hanging if Windows shows a dialog.
     fn tracked(op: FileOp) -> (Result<OpOutcome, PlatformError>, Option<Undo>) {
         tracked_with(op, &Arc::new(crate::types::OpProgress::default()))
@@ -3499,7 +3499,7 @@ mod tests {
     /// What the conflict dialog settles reaches the engine as it was decided, and Windows asks
     /// nothing: a folder merges into the folder of its name, item by item; inside it, a file the
     /// user chose to replace is replaced, one kept as both lands under its new name, and a
-    /// skipped one stays as it is. A name taken after Hay looked is refused, not written over.
+    /// skipped one stays as it is. A name taken after H-files looked is refused, not written over.
     /// A merging move removes the folder it emptied, and its undo brings it back.
     #[test]
     fn settled_operations_merge_replace_keep_both_and_refuse_late_names() {
@@ -3554,7 +3554,7 @@ mod tests {
             "the folder merged into is not the copy's to remove: {made:?}"
         );
 
-        // Taken after Hay looked: refused and reported, and what is there stays.
+        // Taken after H-files looked: refused and reported, and what is there stays.
         let late = sb.file(r"src\late.txt", "new late");
         let there = sb.file(r"dest\late.txt", "old late");
         let (result, _) = settled(SettledOp::unchecked(FileOp::Copy {
@@ -3985,7 +3985,7 @@ mod tests {
 
     /// The engine asks nothing about a copy or move (nor run as administrator) and replaces
     /// whatever has an item's name, so before each item the progress sink stops the operation when
-    /// the name was taken after Hay settled the conflicts, and lets through only free names, the
+    /// the name was taken after H-files settled the conflicts, and lets through only free names, the
     /// item itself and a file the user chose to replace while it is still the one they saw. A
     /// cancel stops it before the next item the same way. The sink is called as the engine calls
     /// it.
@@ -4234,7 +4234,7 @@ mod tests {
         assert_eq!(read, Some(DROPEFFECT_MOVE));
     }
 
-    /// When the engine didn't take the progress sink, an operation it shared with Hay's own
+    /// When the engine didn't take the progress sink, an operation it shared with H-files's own
     /// fast path is not offered for undo, not even the fast part; recorded parts still merge.
     #[test]
     fn unrecorded_engine_part_makes_the_operation_not_undoable() {
@@ -4293,7 +4293,7 @@ mod tests {
             &progress,
         );
         eprintln!(
-            "recycle, IFileOperation as Hay runs it: {:?} ({:?})",
+            "recycle, IFileOperation as H-files runs it: {:?} ({:?})",
             started.elapsed(),
             result.map_err(|e| e.to_string())
         );
@@ -4504,7 +4504,7 @@ mod drag_tests {
         let data = drag_data_object(std::slice::from_ref(&file)).unwrap();
         add_hdrop(&data, std::slice::from_ref(&file)).unwrap();
         drop_on(&shortcut, &data);
-        let got = wait("Hay's drag");
+        let got = wait("H-files's drag");
         assert!(got.contains("dropped.txt"), "{got:?}");
     }
 
@@ -4664,7 +4664,7 @@ mod drag_tests {
         String::from_utf16_lossy(&path[..end])
     }
 
-    /// Chat apps (WeChat) take files dragged from Explorer but not from Hay. Hay's drag of files
+    /// Chat apps (WeChat) take files dragged from Explorer but not from H-files. H-files's drag of files
     /// from one folder is now shaped like Explorer's: the same formats in the same order, the same
     /// bytes for the file list and the first file's name, and shell IDs given as the folder plus
     /// one-level items, the items byte for byte. Before, they were full IDs under the desktop, a

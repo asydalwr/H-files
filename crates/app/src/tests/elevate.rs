@@ -111,7 +111,7 @@ fn access_denied_offers_to_continue_as_administrator(cx: &mut TestAppContext) {
 }
 
 /// Failures permission doesn't fix (an item in use, gone, a path too long) offer only what they
-/// offered before, and so does "access denied" where asking for permission can't help (Hay runs
+/// offered before, and so does "access denied" where asking for permission can't help (H-files runs
 /// as administrator already, or the place is on the network).
 #[gpui::test]
 fn other_failures_offer_no_administrator(cx: &mut TestAppContext) {

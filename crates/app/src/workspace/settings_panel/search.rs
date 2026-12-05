@@ -310,7 +310,7 @@ fn matches(rows: &[Row], query: &str, english: &dyn Fn(&str) -> Vec<String>) -> 
     found.into_iter().map(|(_, row)| row).collect()
 }
 
-/// The English text of `text` when it is one of Hay's strings in the UI language, lowercased
+/// The English text of `text` when it is one of H-files's strings in the UI language, lowercased
 /// (one string can stand for several keys). Nothing while the UI is in English.
 fn english(text: &str) -> Vec<String> {
     let locale = rust_i18n::locale();
@@ -537,7 +537,7 @@ impl Workspace {
         let Some(page) = &self.pages.settings else {
             return;
         };
-        // Not from under the "Remove Hay" dialog.
+        // Not from under the "Remove H-files" dialog.
         #[cfg(windows)]
         if page.uninstall.is_some() {
             return;

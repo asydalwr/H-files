@@ -1,6 +1,6 @@
 //! The shelf in the sidebar (`shelf.rs` holds the items).
 //!
-//! - The Shelf row is there unless hidden (#323): drop files on it (from Hay or Windows) to add them, click it
+//! - The Shelf row is there unless hidden (#323): drop files on it (from H-files or Windows) to add them, click it
 //!   to show or hide the items. Its menu has "Copy here", "Move here", "Clear shelf" and "Hide".
 //! - Each item shows its name and folder; click goes to it, drag copies it out (Shift moves), the
 //!   x removes it. Missing items are dimmed.

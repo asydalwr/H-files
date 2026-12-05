@@ -1,7 +1,7 @@
-//! Hay's operating system layer: what the app asks of the system, without the app.
+//! H-files's operating system layer: what the app asks of the system, without the app.
 //!
 //! The neutral part, built for every system: the data the app and this layer hand each other
-//! ([`types`], [`menu_handler`]), what calls fail with ([`error`], [`http`]), where Hay keeps
+//! ([`types`], [`menu_handler`]), what calls fail with ([`error`], [`http`]), where H-files keeps
 //! its files ([`paths`]), and the requests the system sends ([`takeover`], [`tray`]). The user-facing
 //! text for all of it is the app's. Each system's own part sits in a module of its own, of which
 //! only `windows` exists so far.

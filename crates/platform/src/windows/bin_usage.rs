@@ -7,7 +7,7 @@
 //! sleeps until the folder changes (no polling), and a delete only reads the number.
 //!
 //! The first sum opens every record, which real-time antivirus may scan. What it read is kept in
-//! `%LOCALAPPDATA%\Hay\bin-usage\`, matched to the records by name, creation time and length
+//! `%LOCALAPPDATA%\H-files\bin-usage\`, matched to the records by name, creation time and length
 //! (all in the folder listing, no file opened), so later starts read only the records added since.
 //! A record is written once and never changed, so those three tell it apart.
 
@@ -33,7 +33,7 @@ pub(crate) fn tracker() -> &'static Tracker {
     &TRACKER
 }
 
-/// `%LOCALAPPDATA%\Hay\bin-usage`; nothing is kept from tests.
+/// `%LOCALAPPDATA%\H-files\bin-usage`; nothing is kept from tests.
 fn cache_dir() -> Option<PathBuf> {
     // The app's tests leave the real records alone too.
     if cfg!(any(test, feature = "test-support")) {

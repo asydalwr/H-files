@@ -184,7 +184,7 @@ fn single_window_mode_opens_what_comes_from_outside_as_tabs(cx: &mut TestAppCont
     assert_eq!(workspaces(cx).len(), 1, "no second window");
     assert_eq!(tabs_of(window, cx), [Some(p(r"C:\a")), Some(p(r"C:\b"))]);
 
-    // Win+E or Hay started again: a tab on Home, where new windows open.
+    // Win+E or H-files started again: a tab on Home, where new windows open.
     let handled =
         cx.update(|cx| crate::handle_open(cx, &services, request(None, false), Instant::now()));
     assert!(handled);
@@ -233,7 +233,7 @@ fn with_single_window_off_each_folder_gets_a_window(cx: &mut TestAppContext) {
     assert_eq!(tabs_of(windows[1], cx), [Some(p(r"C:\b"))]);
 }
 
-/// What "Open folders in Hay" asks for: from the early path (File Explorer's launcher ended) or
+/// What "Open folders in H-files" asks for: from the early path (File Explorer's launcher ended) or
 /// from the watcher (a File Explorer window).
 fn taken_over(path: &str, select: &[&str], early: bool) -> crate::platform::takeover::OpenRequest {
     let (reply, _) = flume::bounded(1);
@@ -419,10 +419,10 @@ fn unchecked(
     (request, answer)
 }
 
-/// Hay's answer to a request, once it comes.
+/// H-files's answer to a request, once it comes.
 fn answer(cx: &mut TestAppContext, reply: &flume::Receiver<bool>) -> bool {
     let mut got = None;
-    until(cx, "Hay's answer", |_| {
+    until(cx, "H-files's answer", |_| {
         got = got.or_else(|| reply.try_recv().ok());
         got.is_some()
     });
@@ -622,7 +622,7 @@ fn last_tabs_restores_every_window_when_settings_arrive_late(cx: &mut TestAppCon
     assert_eq!(saved_firsts(cx), [p(r"C:\b"), p(r"C:\d")]);
 }
 
-/// "Show in folder" or "Open folder with Hay" while Hay isn't running: the first window opens
+/// "Show in folder" or "Open folder with H-files" while H-files isn't running: the first window opens
 /// on a folder, and the last session comes back all the same, the folder a tab of the window used
 /// last. It used to open alone and save itself over the session.
 #[gpui::test]
@@ -670,7 +670,7 @@ fn with_single_window_off_the_folder_opens_in_front_of_the_last_session(cx: &mut
     assert_eq!(saved_firsts(cx), [p(r"C:\d"), p(r"C:\a"), p(r"C:\c")]);
 }
 
-/// Win+E (File Explorer's Home) with no window open is Hay starting: the last session, without
+/// Win+E (File Explorer's Home) with no window open is H-files starting: the last session, without
 /// a Home tab beside it.
 #[gpui::test]
 fn win_e_with_no_window_open_brings_back_the_last_session(cx: &mut TestAppContext) {
@@ -794,7 +794,7 @@ fn settings_file(name: &str, json: &str) -> (PathBuf, tempfile::TempDir) {
     (path, guard)
 }
 
-/// The settings file read slowly (%APPDATA% on a network share): a folder visited and Hay
+/// The settings file read slowly (%APPDATA% on a network share): a folder visited and H-files
 /// quitting before it is read leave the file as it was, instead of the defaults.
 #[gpui::test]
 fn nothing_is_written_before_the_settings_file_is_read(cx: &mut TestAppContext) {
@@ -814,7 +814,7 @@ fn nothing_is_written_before_the_settings_file_is_read(cx: &mut TestAppContext) 
     assert_eq!(std::fs::read_to_string(&path).unwrap(), saved);
 }
 
-/// Folders visited before the file was read join it, and are written even when Hay quits right
+/// Folders visited before the file was read join it, and are written even when H-files quits right
 /// after (the write at quit is for a change newer than any written).
 #[gpui::test]
 fn folders_visited_before_the_file_is_read_are_written_with_it(cx: &mut TestAppContext) {
@@ -895,7 +895,7 @@ fn pinned_tabs_come_back_when_last_tabs_is_off(cx: &mut TestAppContext) {
     });
 }
 
-/// Opened on a folder (Win+E with Hay as the default, "Open in Hay"), the pinned tabs come back
+/// Opened on a folder (Win+E with H-files as the default, "Open in H-files"), the pinned tabs come back
 /// in front of it too, and the folder asked for is the active tab (#298).
 #[gpui::test]
 fn pinned_tabs_come_back_around_a_folder_asked_for(cx: &mut TestAppContext) {

@@ -64,14 +64,14 @@ remote.host_unknown:
   ja: このサーバーへの初回接続です。キーのフィンガープリントが %{fingerprint} であることを確認してください
   ar: "هذا هو الاتصال الأول بهذا الخادم. تحقق من أن بصمة مفتاحه هي %{fingerprint}"
 remote.host_changed:
-  en: "The key of %{host} has changed. Someone may be intercepting the connection; Hay did not connect"
-  zh-TW: "%{host} 的金鑰變了，可能有人在攔截連線，Hay 沒有連線"
-  zh-CN: "%{host} 的密钥变了，可能有人在拦截连接，Hay 没有连接"
-  de: Der Schlüssel von %{host} hat sich geändert. Möglicherweise fängt jemand die Verbindung ab; Hay hat keine Verbindung hergestellt
-  es: La clave de %{host} ha cambiado. Alguien puede estar interceptando la conexión; Hay no se conectó
-  pt-BR: A chave de %{host} mudou. Alguém pode estar interceptando a conexão; o Hay não se conectou
-  ja: "%{host} のキーが変更されました。接続が傍受されている可能性があるため、Hay は接続しませんでした"
-  ar: "تغير مفتاح %{host}. قد يعترض شخص ما الاتصال؛ لم يقم Hay بالاتصال"
+  en: "The key of %{host} has changed. Someone may be intercepting the connection; H-files did not connect"
+  zh-TW: "%{host} 的金鑰變了，可能有人在攔截連線，H-files 沒有連線"
+  zh-CN: "%{host} 的密钥变了，可能有人在拦截连接，H-files 没有连接"
+  de: Der Schlüssel von %{host} hat sich geändert. Möglicherweise fängt jemand die Verbindung ab; H-files hat keine Verbindung hergestellt
+  es: La clave de %{host} ha cambiado. Alguien puede estar interceptando la conexión; H-files no se conectó
+  pt-BR: A chave de %{host} mudou. Alguém pode estar interceptando a conexão; o H-files não se conectou
+  ja: "%{host} のキーが変更されました。接続が傍受されている可能性があるため、H-files は接続しませんでした"
+  ar: "تغير مفتاح %{host}. قد يعترض شخص ما الاتصال؛ لم يقم H-files بالاتصال"
 remote.insecure:
   en: "The password would go unencrypted over http; sign in to allow it"
   zh-TW: "密碼會以 http 明文傳送，登入時可選擇允許"
@@ -154,14 +154,14 @@ remote.cert:
   ja: サーバーの証明書は信頼されていません
   ar: "شهادة الخادم غير موثوقة"
 remote.read_only:
-  en: Hay can only read from phones for now
-  zh-TW: Hay 目前只能讀取手機上的檔案
-  zh-CN: Hay 目前只能读取手机上的文件
-  de: Hay kann von Telefonen vorerst nur lesen
-  es: Por ahora Hay solo puede leer de los teléfonos
-  pt-BR: Por enquanto o Hay só consegue ler de celulares
-  ja: 現在、Hay はスマートフォンからの読み取りにのみ対応しています
-  ar: يمكن لـ Hay القراءة فقط من الهواتف في الوقت الحالي
+  en: H-files can only read from phones for now
+  zh-TW: H-files 目前只能讀取手機上的檔案
+  zh-CN: H-files 目前只能读取手机上的文件
+  de: H-files kann von Telefonen vorerst nur lesen
+  es: Por ahora H-files solo puede leer de los teléfonos
+  pt-BR: Por enquanto o H-files só consegue ler de celulares
+  ja: 現在、H-files はスマートフォンからの読み取りにのみ対応しています
+  ar: يمكن لـ H-files القراءة فقط من الهواتف في الوقت الحالي
 remote.locked:
   en: The phone denied access. Unlock it and choose File transfer on it
   zh-TW: 手機拒絕存取。請解鎖手機，並在手機上選擇「檔案傳輸」

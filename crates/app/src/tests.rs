@@ -267,7 +267,7 @@ struct FakeShell {
     opened_sorts: Mutex<Vec<Option<SortSpec>>>,
     ops: Mutex<Vec<FileOp>>,
     clipboard: Mutex<Option<(ClipboardFiles, u32)>>,
-    /// Remote items Hay put on the clipboard as virtual files, and the sequence number then.
+    /// Remote items H-files put on the clipboard as virtual files, and the sequence number then.
     remote_clipboard: Mutex<Option<(Arc<crate::remote_shell::RemoteItems>, u32)>>,
     /// Virtual files on the clipboard (a Remote Desktop copy), read when there are no files.
     virtual_clipboard: Mutex<Option<FakeClipboardData>>,
@@ -343,7 +343,7 @@ struct FakeShell {
     purge_gate: Mutex<Option<flume::Receiver<()>>>,
     /// Files handed to Windows drag and drop (dragged into other apps).
     dragged_out: Mutex<Vec<Vec<PathBuf>>>,
-    /// Network connect requests sent by Hay's dialog.
+    /// Network connect requests sent by H-files's dialog.
     net_connects: Mutex<Vec<crate::shell::NetConnect>>,
     /// Network drives that were disconnected.
     net_disconnects: Mutex<Vec<PathBuf>>,
@@ -353,9 +353,9 @@ struct FakeShell {
     ran: Mutex<Vec<(String, PathBuf)>>,
     /// Folders a terminal was opened in.
     terminals: Mutex<Vec<PathBuf>>,
-    /// When dragging out to another app, simulate dragging back into Hay.
+    /// When dragging out to another app, simulate dragging back into H-files.
     drag_returns: std::sync::atomic::AtomicBool,
-    /// Another program's window is on top of Hay at the cursor.
+    /// Another program's window is on top of H-files at the cursor.
     covered: std::sync::atomic::AtomicBool,
     /// For each drag out, whether it was handed over after a lost press (`Shell::drag_out`).
     dragged_out_after_lost_press: Mutex<Vec<bool>>,
@@ -371,7 +371,7 @@ struct FakeShell {
     cloud_pins: Mutex<Vec<(Vec<PathBuf>, crate::shell::CloudPin)>>,
     /// Create-shortcut requests (sources, destination).
     shortcuts_made: Mutex<Vec<(Vec<PathBuf>, PathBuf)>>,
-    /// Windows' recent files list, newest first, and the limit Hay asked for.
+    /// Windows' recent files list, newest first, and the limit H-files asked for.
     recent: Mutex<Vec<crate::home::RecentFile>>,
     recent_limit: Mutex<Option<usize>>,
     /// Windows' "Show recently used files" is off.
@@ -431,7 +431,7 @@ struct FakeShell {
     /// (`SettledOp::drop_properties`).
     lose_properties: Mutex<Vec<PathBuf>>,
     /// Copies and moves that reached `file_op_tracked` without being settled first: those are
-    /// what Windows could have asked about. Hay itself never sends one.
+    /// what Windows could have asked about. H-files itself never sends one.
     unsettled: Mutex<Vec<FileOp>>,
     /// Asking for administrator permission can help (`Shell::can_elevate`).
     elevation: std::sync::atomic::AtomicBool,
@@ -1033,7 +1033,7 @@ impl Shell for FakeShell {
             icon: None,
         };
         let item = |id, label: &str| verb_item(id, label, None);
-        // "Open" and "Copy" duplicate Hay's own items (matched by verb), so they're dropped
+        // "Open" and "Copy" duplicate H-files's own items (matched by verb), so they're dropped
         // along with the extra separator.
         let mut entries = vec![
             verb_item(4, "Open", Some("open")),

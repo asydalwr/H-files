@@ -1,8 +1,8 @@
-//! Recycle Bin (Hay's own page, opened from the sidebar in place of the pane).
+//! Recycle Bin (H-files's own page, opened from the sidebar in place of the pane).
 //!
 //! Lists the recycle bins of all drives: name, original location, deletion date, size. Restore or
 //! permanently delete the selection, restore all, or empty. Permanent delete always asks first
-//! (Hay's own dialog) and then runs as Hay's own operation, with no Windows dialogs: progress and
+//! (H-files's own dialog) and then runs as H-files's own operation, with no Windows dialogs: progress and
 //! Cancel in a toast, listed in the operation center, items that fail named in an error toast while
 //! the rest go. Name conflicts on restore are left to Windows. Listing, restore and delete run in
 //! the background.
@@ -702,7 +702,7 @@ impl RecycleBin {
     }
 
     /// Restore or permanently delete in the background, then reload and report the count in the
-    /// command bar. A permanent delete is Hay's own (no Windows dialogs): it is listed in the
+    /// command bar. A permanent delete is H-files's own (no Windows dialogs): it is listed in the
     /// operation center and shows a progress toast with Cancel; failures stay in an error toast.
     fn run(&mut self, job: Job, items: Vec<RecycledItem>, cx: &mut Context<Self>) {
         if items.is_empty() || Self::busy(cx).is_some() {

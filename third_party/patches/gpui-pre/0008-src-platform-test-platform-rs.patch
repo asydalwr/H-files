@@ -1,4 +1,4 @@
-Hay's changes to src/platform/test/platform.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/platform/test/platform.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/platform/test/platform.rs b/src/platform/test/platform.rs
 index 04ebbe92caddc329e5f5251b02292d7e26b89102..e7d7ddbc22277de04ceb839b054cd8490cbfb3f0 100644

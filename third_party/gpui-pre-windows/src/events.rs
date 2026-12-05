@@ -14,7 +14,7 @@ use windows::{
             Input::{
                 Ime::*,
                 KeyboardAndMouse::*,
-                // Hay: touch screen contacts (see `handle_pointer_msg`).
+                // H-files: touch screen contacts (see `handle_pointer_msg`).
                 Pointer::{GetPointerInfo, POINTER_FLAG_CANCELED, POINTER_FLAGS, POINTER_INFO},
             },
             WindowsAndMessaging::*,
@@ -161,12 +161,12 @@ impl WindowsWindowInner {
             WM_CAPTURECHANGED => self.handle_capture_changed_msg(lparam),
             WM_MOUSEWHEEL => self.handle_mouse_wheel_msg(handle, wparam, lparam),
             WM_MOUSEHWHEEL => self.handle_mouse_horizontal_wheel_msg(handle, wparam, lparam),
-            // Hay: a finger on a touch screen is a touch, not a mouse (see `touch.rs`).
+            // H-files: a finger on a touch screen is a touch, not a mouse (see `touch.rs`).
             WM_POINTERDOWN | WM_POINTERUPDATE | WM_POINTERUP => {
                 self.handle_pointer_msg(handle, wparam)
             }
             WM_POINTERCAPTURECHANGED => self.handle_pointer_capture_changed_msg(wparam),
-            // Hay: touching a menu leaves focus in the window it belongs to, as clicking does.
+            // H-files: touching a menu leaves focus in the window it belongs to, as clicking does.
             WM_POINTERACTIVATE if self.popup => Some(PA_NOACTIVATE as isize),
             WM_SYSKEYUP => self.handle_syskeyup_msg(wparam, lparam),
             WM_KEYUP => self.handle_keyup_msg(wparam, lparam),
@@ -298,7 +298,7 @@ impl WindowsWindowInner {
             self.state
                 .invalidate_devices
                 .store(true, std::sync::atomic::Ordering::Release);
-            // Hay: the vsync thread handles it, so it must not be asleep.
+            // H-files: the vsync thread handles it, so it must not be asleep.
             self.state.frames.wake();
         }
         if let Some(mut callback) = self.state.callbacks.resize.take() {
@@ -525,7 +525,7 @@ impl WindowsWindowInner {
 
     fn handle_mouse_activate_msg(&self, lparam: LPARAM) -> isize {
         if self.popup {
-            // Hay: clicking a menu leaves focus in the window it belongs to.
+            // H-files: clicking a menu leaves focus in the window it belongs to.
             return MA_NOACTIVATE as isize;
         }
         let answer = mouse_activate_answer(u32::from(lparam.loword()), u32::from(lparam.hiword()));
@@ -608,7 +608,7 @@ impl WindowsWindowInner {
         if handled { Some(0) } else { Some(1) }
     }
 
-    /// Hay: a touch screen contact went down, moved or lifted. It is reported to GPUI as a touch
+    /// H-files: a touch screen contact went down, moved or lifted. It is reported to GPUI as a touch
     /// event and not passed on, so Windows makes no mouse messages for it; GPUI's recognizer
     /// turns taps into clicks and drags into scrolling (#378). Other pointers (pen, touchpad)
     /// go to `DefWindowProc`, which makes mouse messages of them as before.
@@ -644,7 +644,7 @@ impl WindowsWindowInner {
         Some(0)
     }
 
-    /// Hay: the window lost a pointer it was following; a touch on it is cancelled.
+    /// H-files: the window lost a pointer it was following; a touch on it is cancelled.
     fn handle_pointer_capture_changed_msg(&self, wparam: WPARAM) -> Option<isize> {
         let pointer = u32::from(wparam.loword());
         let touches = &self.state.touches;
@@ -689,7 +689,7 @@ impl WindowsWindowInner {
         {
             return None;
         }
-        // Hay: a press cut short by another program (Alt+Tab, a window popping up) is worth a line
+        // H-files: a press cut short by another program (Alt+Tab, a window popping up) is worth a line
         // in a problem report.
         log::info!(
             "mouse capture taken by another window ({:?}) with buttons {pressed:#x} down",
@@ -1020,7 +1020,7 @@ impl WindowsWindowInner {
     /// Whether this window has to put its top border back by hand, which only
     /// windows that hide the system title bar need, and only on Windows 10.
     ///
-    /// Hay: never an anchored popup (a menu level). It is a `WS_POPUP` with no
+    /// H-files: never an anchored popup (a menu level). It is a `WS_POPUP` with no
     /// frame, so there is no border to restore, and it is never activated, so it
     /// would carry the inactive border at all times.
     pub(crate) fn needs_win10_top_border(&self) -> bool {
@@ -1256,7 +1256,7 @@ impl WindowsWindowInner {
 
     fn handle_hit_test_msg(&self, handle: HWND, lparam: LPARAM) -> Option<isize> {
         if self.popup {
-            // Hay: a popup is all client area, or lets the mouse through (a menu fading out).
+            // H-files: a popup is all client area, or lets the mouse through (a menu fading out).
             return Some(if self.mouse_passthrough.get() {
                 HTTRANSPARENT as isize
             } else {
@@ -1267,7 +1267,7 @@ impl WindowsWindowInner {
             return None;
         }
 
-        // Hay: not asked during a modal drag, when the app can't answer (see `begin_modal_drag`).
+        // H-files: not asked during a modal drag, when the app can't answer (see `begin_modal_drag`).
         let callback = if in_modal_drag() {
             None
         } else {
@@ -1590,7 +1590,7 @@ impl WindowsWindowInner {
     // update completes, as activation does. The state is read at delivery so
     // a burst of messages collapses to the final value.
     fn report_visibility(self: &Rc<Self>) {
-        // Hay: hidden and minimized windows aren't ticked; tick again once shown, so whatever
+        // H-files: hidden and minimized windows aren't ticked; tick again once shown, so whatever
         // changed meanwhile gets drawn.
         self.state.frames.wake();
         if self.state.last_visibility.get().is_none() {
@@ -1654,7 +1654,7 @@ impl WindowsWindowInner {
 
     fn handle_dm_pointer_hit_test(&self, wparam: WPARAM) -> Option<isize> {
         self.state.direct_manipulation.on_pointer_hit_test(wparam);
-        // Hay: Direct Manipulation's touchpad gestures are only read when the window draws
+        // H-files: Direct Manipulation's touchpad gestures are only read when the window draws
         // (`draw_window`), and an idle window doesn't draw until something wakes it. Without
         // this, a two-finger scroll over a window that had been left alone (behind another
         // program, say) did nothing until a click woke it (#258).
@@ -1674,7 +1674,7 @@ impl WindowsWindowInner {
             // loop until the in-progress draw unwinds. The vsync thread
             // re-invalidates every window on each vsync (see
             // `begin_vsync_thread`), so the deferred frame still gets drawn,
-            // at most one vsync late. Hay: only busy windows are ticked, so
+            // at most one vsync late. H-files: only busy windows are ticked, so
             // mark this one busy.
             self.state.frames.wake();
             unsafe { ValidateRect(Some(handle), None).ok().log_err() };
@@ -1704,7 +1704,7 @@ impl WindowsWindowInner {
             (None, FrameRequestSource::NativeCallback),
             |(at, source)| (Some(at), source),
         );
-        // Hay: the window goes idle unless GPUI presents or asks for another frame meanwhile.
+        // H-files: the window goes idle unless GPUI presents or asks for another frame meanwhile.
         self.state.frames.begin_frame();
         request_frame(RequestFrameOptions {
             require_presentation: false,
@@ -1712,7 +1712,7 @@ impl WindowsWindowInner {
             signal_at,
             signal_source,
         });
-        // Hay: a touchpad gesture's updates are read in this function, so the window keeps
+        // H-files: a touchpad gesture's updates are read in this function, so the window keeps
         // drawing while one runs or glides on (#258).
         if self.state.direct_manipulation.interacting() {
             self.state.frames.wake();
@@ -2151,7 +2151,7 @@ pub(crate) fn mouse_activate_answer(hit_test: u32, mouse_message: u32) -> u32 {
     }
 }
 
-/// Hay: a touch event for GPUI's recognizer (see `handle_pointer_msg`).
+/// H-files: a touch event for GPUI's recognizer (see `handle_pointer_msg`).
 fn touch_event(id: TouchId, phase: TouchPhase, position: Point<Pixels>) -> PlatformInput {
     PlatformInput::Touch(TouchEvent {
         id,

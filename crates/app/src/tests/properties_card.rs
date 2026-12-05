@@ -366,7 +366,7 @@ fn a_drive_has_only_open_and_copy(cx: &mut TestAppContext) {
     }
 }
 
-/// Open, Open in new tab and Show in folder go to a window of Hay.
+/// Open, Open in new tab and Show in folder go to a window of H-files.
 #[gpui::test]
 fn quick_actions_show_things_in_hay(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

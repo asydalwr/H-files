@@ -1,12 +1,12 @@
 # Contributing
 
 Bug reports, ideas and feedback are very welcome as
-[issues](https://github.com/Koimsurai/Arke/issues). The notes below are for building Hay yourself
+[issues](https://github.com/Koimsurai/Arke/issues). The notes below are for building H-files yourself
 or working on a fork.
 
 ## Pull requests
 
-I'm not accepting pull requests right now; they are closed automatically. Hay is a one-person
+I'm not accepting pull requests right now; they are closed automatically. H-files is a one-person
 project, and I want to be able to stand behind every line in it: understand it, test it on my own
 machine, and keep the same standard everywhere. Reviewing outside code properly takes me longer
 than writing it, and it's hard to tell whether a contributor understands the code they're sending.
@@ -45,25 +45,25 @@ Ground rules for the code:
 
 - Nothing slow on the UI thread: file system, shell and network calls run on background
   threads and report back.
-- The registry is only written by the opt-in "Open folders in Hay" setting, only under
+- The registry is only written by the opt-in "Open folders in H-files" setting, only under
   `HKEY_CURRENT_USER\Software\Classes`, through `hay_core::folder_handler` (previous values
   backed up and restored exactly when the setting is turned off). Tests use the in-memory
   registry, never the real one. The optional index service is installed only when the user asks,
   with administrator approval (the Service Control Manager then records it under
   `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services`).
-- Third-party shell extensions are never loaded into the Hay process; the Windows context
+- Third-party shell extensions are never loaded into the H-files process; the Windows context
   menu is read in a separate `--shell-host` process.
 - UI text lives in `crates/app/locales/app.yml` and `crates/core/locales/core.yml`
   (English, Traditional Chinese and Simplified Chinese).
-- Anything Hay leaves on the system outside its own folders (a shortcut, a Credential Manager
-  entry, the jump list, the search service) must also be undone by "Remove Hay from this PC"
+- Anything H-files leaves on the system outside its own folders (a shortcut, a Credential Manager
+  entry, the jump list, the search service) must also be undone by "Remove H-files from this PC"
   (`crates/app/src/uninstall.rs`). Try `hay --uninstall` only on a copy of the exe with
   `APPDATA` and `LOCALAPPDATA` pointing into `%TEMP%` and `HAY_UNINSTALL_SANDBOX=1`, which leaves
   out the service, saved passwords and the jump list; `--dry-run` only lists the steps.
 - "Report a problem" passes the log through `hay_core::scrub`, which hides the profile folder,
   account, computer and server names. Still never log passwords or file contents.
 - Tests must not touch real user files; use `FakeFs` or a temp directory made with the `tempfile` crate (`tempfile::tempdir()`, deleted on drop, also when a test panics), not a name of your own under `%TEMP%`.
-- Files under `%APPDATA%\Hay` and `%LOCALAPPDATA%\Hay` are located only through `crates/platform/src/paths.rs`.
+- Files under `%APPDATA%\H-files` and `%LOCALAPPDATA%\H-files` are located only through `crates/platform/src/paths.rs`.
 - Calls into the operating system go in `crates/platform` (hay-platform), one module per system
   (`windows` so far). It never depends on hay-app or GPUI: what it needs of the app (settings,
   translated words, the version) is passed in, and the text users see for its errors is the app's
@@ -83,7 +83,7 @@ Ground rules for the code:
 
 ## Releases
 
-Hay ships as a single executable. There are three channels:
+H-files ships as a single executable. There are three channels:
 
 | Channel | Version | When |
 | --- | --- | --- |
@@ -103,7 +103,7 @@ cargo xtask status
 
 `patch` is a fix, `minor` a feature, `major` a breaking change. The files in `.changeset/` use
 the same format as changesets and knope, with the two translations added (see
-`.changeset/README.md`): Hay shows each version's notes in the user's language, from the three
+`.changeset/README.md`): H-files shows each version's notes in the user's language, from the three
 changelogs built into the exe.
 
 Stable release:

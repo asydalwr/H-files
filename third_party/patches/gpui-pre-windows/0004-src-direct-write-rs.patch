@@ -1,4 +1,4 @@
-Hay's changes to src/direct_write.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/direct_write.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/direct_write.rs b/src/direct_write.rs
 index 82ff963c1d7136af3d387f05169f9f3fcbcc0455..219876cf1f41ad7e98c890c5eb4e5856f21a0069 100644
@@ -18,7 +18,7 @@ index 82ff963c1d7136af3d387f05169f9f3fcbcc0455..219876cf1f41ad7e98c890c5eb4e5856
      font_info_cache: HashMap<usize, FontId>,
      layout_line_scratch: Vec<u16>,
 +    /// Locale text is laid out in. DirectWrite's font fallback picks fonts by it, so Han
-+    /// characters take the shapes of that locale (Hay: see `set_locale`).
++    /// characters take the shapes of that locale (H-files: see `set_locale`).
 +    layout_locale: HSTRING,
  }
  
@@ -30,7 +30,7 @@ index 82ff963c1d7136af3d387f05169f9f3fcbcc0455..219876cf1f41ad7e98c890c5eb4e5856
 -        unsafe { GetUserDefaultLocaleName(&mut locale) };
 -        let locale = HSTRING::from_wide(&locale);
 +        let len = unsafe { GetUserDefaultLocaleName(&mut locale) };
-+        // Hay: without the trailing NULs, so the same name given to `set_locale` compares equal.
++        // H-files: without the trailing NULs, so the same name given to `set_locale` compares equal.
 +        let len = usize::try_from(len).unwrap_or(0).saturating_sub(1);
 +        let locale = HSTRING::from_wide(&locale[..len]);
          let text_renderer = TextRendererWrapper::new(locale.clone());
@@ -57,7 +57,7 @@ index 82ff963c1d7136af3d387f05169f9f3fcbcc0455..219876cf1f41ad7e98c890c5eb4e5856
          }
      }
 +
-+    // Hay: the layout locale follows the app's UI language instead of the user's locale. Fonts
++    // H-files: the layout locale follows the app's UI language instead of the user's locale. Fonts
 +    // and their fallbacks don't depend on it (the text format carries it), so no font cache is
 +    // touched; the caller drops cached layouts.
 +    fn set_locale(&self, locale: Option<&str>) -> Result<bool> {
@@ -363,7 +363,7 @@ index 82ff963c1d7136af3d387f05169f9f3fcbcc0455..219876cf1f41ad7e98c890c5eb4e5856
              )?
          };
 -        anyhow::ensure!(exists.as_bool(), "No localised string for {locale}");
-+        // Hay patch (#343): a font named only in other languages (a Chinese font with just a
++        // H-files patch (#343): a font named only in other languages (a Chinese font with just a
 +        // zh-TW name on a zh-CN system) was skipped with an error; take its first name instead.
 +        if !exists.as_bool() {
 +            anyhow::ensure!(
@@ -529,7 +529,7 @@ index 82ff963c1d7136af3d387f05169f9f3fcbcc0455..219876cf1f41ad7e98c890c5eb4e5856
 +        Ok(())
 +    }
 +
-+    // zed-industries/zed#67197 in gpui-pre, with Hay's ellipsis direction (#277): a long
++    // zed-industries/zed#67197 in gpui-pre, with H-files's ellipsis direction (#277): a long
 +    // name in a medium icon's tile, two lines at most with an ellipsis, as the text element
 +    // lays out `line_clamp(2)` and `text_ellipsis()`.
 +    #[test]

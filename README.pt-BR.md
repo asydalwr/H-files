@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/hay.svg" width="96" alt="Logotipo do Hay"></p>
+<p align="center"><img src="crates/app/assets/brand/hay.svg" width="96" alt="Logotipo do H-files"></p>
 
-<h1 align="center">Hay</h1>
+<h1 align="center">H-files</h1>
 
 <p align="center"><b>Um explorador de arquivos para Windows que nunca trava.</b><br>
 Renderizado pela GPU, escrito em Rust, um único exe pequeno.</p>
@@ -14,15 +14,15 @@ Renderizado pela GPU, escrito em Rust, um único exe pequeno.</p>
 
 <p align="center"><a href="README.md">English</a> · <a href="README.ar.md">العربية</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <b>Português (Brasil)</b></p>
 
-<p align="center"><img src=".github/assets/preview.png" alt="Hay exibindo uma pasta com o painel de visualização aberto"></p>
+<p align="center"><img src=".github/assets/preview.png" alt="H-files exibindo uma pasta com o painel de visualização aberto"></p>
 
-## Por que o Hay
+## Por que o H-files
 
 **Ele continua respondendo.** Listagem, ordenação, miniaturas, tamanhos de pasta, pesquisa e
 operações com arquivos rodam fora da thread da interface. Um compartilhamento de rede inacessível
 ou uma pasta com 100.000 arquivos não impede você de rolar, digitar ou trocar de guia.
 
-**Ele encontra qualquer coisa, na hora.** O Hay mantém um índice de nomes de arquivo dos seus
+**Ele encontra qualquer coisa, na hora.** O H-files mantém um índice de nomes de arquivo dos seus
 discos locais. Com o serviço opcional em segundo plano, ele lê diretamente a tabela mestra de
 arquivos (MFT) do NTFS, indexando milhões de arquivos em segundos, e acompanha o journal de
 alterações, de modo que o índice já está atualizado no instante em que você o abre.
@@ -37,25 +37,25 @@ vertical, podem ser fixadas e salvas como espaços de trabalho com nome. Qualque
 dois painéis que navegam em sincronia ou comparam seus conteúdos, e arrastar um arquivo para uma
 guia, um favorito ou um segmento do caminho o solta ali mesmo.
 
-**É seguro para o seu sistema.** O Hay não tem telemetria. Fora o serviço de pesquisa opcional,
-que o Windows registra quando você o instala, o Hay só grava no registro se você ativar
-"Abrir pastas no Hay": nesse caso, ele se registra como o manipulador de pastas da sua conta do
+**É seguro para o seu sistema.** O H-files não tem telemetria. Fora o serviço de pesquisa opcional,
+que o Windows registra quando você o instala, o H-files só grava no registro se você ativar
+"Abrir pastas no H-files": nesse caso, ele se registra como o manipulador de pastas da sua conta do
 Windows (somente em `HKEY_CURRENT_USER\Software\Classes`), e desativar a opção devolve tudo ao
 estado anterior. As extensões de shell de outros programas rodam em um processo separado, então uma
-extensão com defeito não derruba o Hay.
+extensão com defeito não derruba o H-files.
 
-Se o Hay é útil para você, uma ⭐ no GitHub ajuda outras pessoas a encontrá-lo.
+Se o H-files é útil para você, uma ⭐ no GitHub ajuda outras pessoas a encontrá-lo.
 
-O Hay foi destaque no [boletim semanal de tecnologia de Ruan Yifeng, edição 420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) e está listado no [awesome-rust](https://github.com/rust-unofficial/awesome-rust), no [awesome-gpui](https://github.com/zed-industries/awesome-gpui) e no AlternativeTo.
+O H-files foi destaque no [boletim semanal de tecnologia de Ruan Yifeng, edição 420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) e está listado no [awesome-rust](https://github.com/rust-unofficial/awesome-rust), no [awesome-gpui](https://github.com/zed-industries/awesome-gpui) e no AlternativeTo.
 
-<p><a href="https://alternativeto.net/software/hay/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="Hay no AlternativeTo" height="40"></a></p>
+<p><a href="https://alternativeto.net/software/hay/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="H-files no AlternativeTo" height="40"></a></p>
 
 ## Recursos
 
 <table>
   <tr>
     <td width="50%"><img src=".github/assets/split-view.png" alt="Uma guia dividida em dois painéis, detalhes à esquerda e ícones à direita"></td>
-    <td width="50%"><img src=".github/assets/context-menu.png" alt="Menu de contexto do Hay"></td>
+    <td width="50%"><img src=".github/assets/context-menu.png" alt="Menu de contexto do H-files"></td>
   </tr>
   <tr>
     <td>Divida qualquer guia em dois painéis que navegam em sincronia ou comparam seus conteúdos.</td>
@@ -63,7 +63,7 @@ O Hay foi destaque no [boletim semanal de tecnologia de Ruan Yifeng, edição 42
   </tr>
   <tr>
     <td width="50%"><img src=".github/assets/quick-look.png" alt="Visualização rápida exibindo um arquivo Markdown"></td>
-    <td width="50%"><img src=".github/assets/properties.png" alt="Janela de Propriedades do Hay para uma pasta"></td>
+    <td width="50%"><img src=".github/assets/properties.png" alt="Janela de Propriedades do H-files para uma pasta"></td>
   </tr>
   <tr>
     <td>A visualização rápida (Espaço) mostra Markdown como o GitHub faz, além de imagens, PDF, arquivos do Office e código.</td>
@@ -98,10 +98,10 @@ O Hay foi destaque no [boletim semanal de tecnologia de Ruan Yifeng, edição 42
   uma guia pelo menu dela, ou arraste-a até lá. Arraste-os para reordenar (os outros abrem espaço,
   como os ícones de aplicativos em um celular) ou para fora para removê-los, e renomeie-os sem
   renomear a pasta. As pastas fixadas em Acesso rápido no Explorador de Arquivos também aparecem.
-- Uma janela por padrão (desde a 0.7): pastas de outros aplicativos, Win+E e iniciar o Hay de novo
+- Uma janela por padrão (desde a 0.7): pastas de outros aplicativos, Win+E e iniciar o H-files de novo
   adicionam uma guia à última janela usada. Desative "Janela única" nas configurações para ter uma
   janela para cada um.
-- Com "Novas janelas abrem em: Últimas guias", as janelas abertas quando você encerra o Hay (ou o
+- Com "Novas janelas abrem em: Últimas guias", as janelas abertas quando você encerra o H-files (ou o
   Windows é desligado) voltam com as suas guias. Uma janela que você fecha enquanto outras
   continuam abertas não é mantida.
 - Pastas que se abrem ao arrastar sobre elas, uma prateleira para reunir arquivos de pastas
@@ -150,7 +150,7 @@ O Hay foi destaque no [boletim semanal de tecnologia de Ruan Yifeng, edição 42
 - Compartilhamentos de rede que falham rápido quando um servidor está offline e mostram o último
   conteúdo conhecido; `\\server` lista os seus compartilhamentos. Locais SFTP e WebDAV
   (experimental; http simples somente depois que você permitir para aquele local). Unidades
-  mapeadas e locais de rede podem ter nomes próprios, guardados apenas no Hay.
+  mapeadas e locais de rede podem ter nomes próprios, guardados apenas no H-files.
 - OneDrive e outras pastas na nuvem com status de sincronização. As visualizações nunca baixam
   arquivos que existem apenas online.
 - Celulares e outros dispositivos conectados por USB aparecem em Este Computador: navegue por eles,
@@ -167,24 +167,24 @@ O Hay foi destaque no [boletim semanal de tecnologia de Ruan Yifeng, edição 42
   levam alguns milissegundos cada, ainda de duas a seis vezes mais rápido que o Windows. Quando a
   Lixeira está cheia, os itens mais antigos abrem espaço, como no Explorador de Arquivos, sem deixar a
   exclusão mais lenta.
-- As atualizações são baixadas em silêncio em segundo plano e instaladas na próxima vez que o Hay
+- As atualizações são baixadas em silêncio em segundo plano e instaladas na próxima vez que o H-files
   reiniciar, nunca enquanto arquivos estão sendo copiados e nunca em uma conexão limitada.
 - Os menus abrem em janelas próprias, como os menus do Windows, então perto da borda eles passam
-  além da janela do Hay em vez de ficarem espremidos. Os comandos do Windows que você fixa em
+  além da janela do H-files em vez de ficarem espremidos. Os comandos do Windows que você fixa em
   "Mostrar mais opções" (Git Bash, Windows Terminal, VS Code, 7-Zip, NanaZip...) aparecem assim
   que o menu abre, e Shift+clique com o botão direito adiciona os estendidos, como no Explorador de
   Arquivos.
 - Lançadores e scripts (Listary, ALTRun, AutoHotkey, PowerShell) podem ler as janelas, guias e
-  seleção do Hay e abrir pastas por meio de uma única interface JSON ([docs/integration.md](docs/integration.md)).
+  seleção do H-files e abrir pastas por meio de uma única interface JSON ([docs/integration.md](docs/integration.md)).
 - Silencioso quando ocioso: nada mudando na tela significa nada redesenhado, inclusive minimizado.
   Tamanhos de pasta, indexação e o serviço de pesquisa rodam com baixa prioridade no modo de
-  eficiência do Windows, e com apenas o ícone da bandeja restante o Hay libera seus caches.
-- Opcionalmente (experimental), abrir pastas no Hay em vez do Explorador de Arquivos (inclusive
+  eficiência do Windows, e com apenas o ícone da bandeja restante o H-files libera seus caches.
+- Opcionalmente (experimental), abrir pastas no H-files em vez do Explorador de Arquivos (inclusive
   pastas abertas por outros aplicativos), também "Mostrar na pasta" de navegadores e "Abrir local do
-  arquivo" de outros aplicativos. Ele registra o Hay como o manipulador de pastas da sua conta e é
+  arquivo" de outros aplicativos. Ele registra o H-files como o manipulador de pastas da sua conta e é
   desfeito quando você desativa a opção. O Explorador de Arquivos que você inicia por conta própria
   (Win+E, a barra de tarefas, o menu Iniciar) continua sendo o Explorador de Arquivos, a menos que
-  você também ative "Win+E e o ícone do Explorador de Arquivos também abrem o Hay".
+  você também ative "Win+E e o ícone do Explorador de Arquivos também abrem o H-files".
 - Suporte a leitores de tela, versões x64 e ARM64 (ambas testadas em hardware real), lista de
   atalhos da barra de tarefas, ejeção segura de USB, bandeja do sistema, backup das configurações.
   Inglês, chinês simplificado e tradicional, japonês, alemão, espanhol, português do Brasil e árabe
@@ -196,13 +196,13 @@ bem-vindos.
 
 ## Desempenho
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Hay abrindo uma pasta com 100.000 arquivos, rolando, reordenando e filtrando ao mesmo tempo, e depois informando um servidor offline em menos de um segundo enquanto a navegação continua (tempo real)"></p>
+<p align="center"><img src=".github/assets/responsive.gif" alt="H-files abrindo uma pasta com 100.000 arquivos, rolando, reordenando e filtrando ao mesmo tempo, e depois informando um servidor offline em menos de um segundo enquanto a navegação continua (tempo real)"></p>
 
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Pesquisando um arquivo em todo o C: no Explorador de Arquivos, no Files e no Hay (velocidade 3×; o cronômetro mostra segundos reais)"></p>
+<p align="center"><img src=".github/assets/search-compare.gif" alt="Pesquisando um arquivo em todo o C: no Explorador de Arquivos, no Files e no H-files (velocidade 3×; o cronômetro mostra segundos reais)"></p>
 
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="Enviando a mesma pasta de 20.000 arquivos (2,48 GB) para a Lixeira: Hay em 0,2 s, Explorador de Arquivos em 47,3 s, e depois restaurando-a da Lixeira (velocidade 5×; os cronômetros mostram segundos reais)"></p>
+<p align="center"><img src=".github/assets/delete-compare.gif" alt="Enviando a mesma pasta de 20.000 arquivos (2,48 GB) para a Lixeira: H-files em 0,2 s, Explorador de Arquivos em 47,3 s, e depois restaurando-a da Lixeira (velocidade 5×; os cronômetros mostram segundos reais)"></p>
 
-| | Hay | Para comparação |
+| | H-files | Para comparação |
 | --- | --- | --- |
 | Montar do zero o índice do disco inteiro (cerca de 4 milhões de arquivos) | cerca de 10 s, cerca de 130 MB de memória depois | Everything 1.4.1: 21 s, cerca de 400 MB |
 | Encontrar um arquivo em qualquer lugar do C: | os resultados aparecem enquanto você digita | Files 4.3: cerca de 26 s · Explorador de Arquivos: nenhum resultado após 30 s* |
@@ -219,9 +219,9 @@ Um PC: Intel i9-13900, 64 GB de RAM, Samsung 990 PRO NVMe, Windows 11 (build 262
 antivírus em tempo real ativado, o que deixa todos os programas mais lentos. Os caches do sistema
 de arquivos estavam aquecidos.
 
-- **Índice**: o serviço de pesquisa do Hay lendo a tabela mestra de arquivos do NTFS, em um perfil
+- **Índice**: o serviço de pesquisa do H-files lendo a tabela mestra de arquivos do NTFS, em um perfil
   novo; Everything 1.4.1 Lite com o seu serviço, com tamanho do arquivo e data de modificação
-  indexados (os padrões), depois de apagar o seu banco de dados. Os números do Hay vêm de
+  indexados (os padrões), depois de apagar o seu banco de dados. Os números do H-files vêm de
   `hay --bench index`, os do Everything do seu log de depuração; a memória é o working set após o
   fim da indexação.
 - **Pesquisa**: cada programa iniciado em `C:\` e pesquisando o mesmo nome de arquivo; o cronômetro
@@ -232,11 +232,11 @@ de arquivos estavam aquecidos.
   aquecimento, cronometrada até a janela parar de mudar. O File Pilot (beta gratuito) só aparece
   neste teste: ele ainda não tem pesquisa em todo o disco.
 - **Lixeira**: a mesma pasta (20.000 arquivos em 20 pastas, 2,48 GB) enviada para a Lixeira de cada
-  programa em uma única tomada, cronometrada de Excluir até a pasta sair da lista. O Hay usa sua
+  programa em uma única tomada, cronometrada de Excluir até a pasta sair da lista. O H-files usa sua
   Lixeira rápida (ativada por padrão para unidades locais); ambos restauram a partir da Lixeira do
   Windows normalmente.
 
-Os seus números serão diferentes. O Hay registra seus próprios tempos em `%LOCALAPPDATA%\Hay\hay.log`.
+Os seus números serão diferentes. O H-files registra seus próprios tempos em `%LOCALAPPDATA%\H-files\hay.log`.
 
 Execute `hay --bench index` para medir o índice no seu computador.
 
@@ -245,12 +245,12 @@ Execute `hay --bench index` para medir o índice no seu computador.
 ## Instalação
 
 Baixe em [Releases](https://github.com/Koimsurai/Arke/releases). Os dois downloads são o mesmo
-Hay, com os mesmos recursos e atualizações, e ambos guardam as configurações em `%APPDATA%\Hay`:
+H-files, com os mesmos recursos e atualizações, e ambos guardam as configurações em `%APPDATA%\H-files`:
 
 - **Portátil**, `hay-<version>.exe`: um único exe, sem runtime, que roda de qualquer pasta. Nada é
   instalado, então ele não aparece no menu Iniciar nem em Configurações › Aplicativos;
-  Configurações › Sobre › **Remover o Hay deste computador** o remove.
-- **Instalador**, `hay-<version>-setup.exe`: instala o Hay para a sua conta sem aprovação de
+  Configurações › Sobre › **Remover o H-files deste computador** o remove.
+- **Instalador**, `hay-<version>-setup.exe`: instala o H-files para a sua conta sem aprovação de
   administrador, ou para todos os usuários em Arquivos de Programas, e o adiciona ao menu Iniciar e
   a Configurações › Aplicativos, onde você pode desinstalá-lo.
 
@@ -264,13 +264,13 @@ scoop bucket add hay https://github.com/Koimsurai/scoop-bucket
 scoop install hay/hay
 ```
 
-O Scoop passa a mantê-lo atualizado (`scoop update hay`), e o Hay deixa as atualizações com ele.
+O Scoop passa a mantê-lo atualizado (`scoop update hay`), e o H-files deixa as atualizações com ele.
 
 As versões ainda não têm assinatura de código, então o SmartScreen pode pedir confirmação na
 primeira vez. A assinatura pela SignPath Foundation está em andamento, veja a
 [política de assinatura de código](#política-de-assinatura-de-código).
 
-O Hay consulta o GitHub por uma nova versão no máximo uma vez por dia e só instala uma quando você
+O H-files consulta o GitHub por uma nova versão no máximo uma vez por dia e só instala uma quando você
 mandar (Configurações › Sobre).
 
 <details>
@@ -343,7 +343,7 @@ limpe em Configurações › Pesquisa.
 
 ## Acessibilidade
 
-O Hay funciona com os leitores de tela do Windows por meio do UI Automation, a interface usada pelo
+O H-files funciona com os leitores de tela do Windows por meio do UI Automation, a interface usada pelo
 Narrator e pelo NVDA; o JAWS também deve funcionar. Foi verificado com o NVDA e com ferramentas de UI
 Automation. Retornos de pessoas que usam leitor de tela no dia a dia são muito bem-vindos, também
 sobre outros leitores de tela.
@@ -359,9 +359,9 @@ informe seu leitor de tela e a versão.
 ## Perguntas frequentes
 
 <details>
-<summary><b>A AGPL me afeta se eu apenas usar o Hay, em casa ou no trabalho?</b></summary>
+<summary><b>A AGPL me afeta se eu apenas usar o H-files, em casa ou no trabalho?</b></summary>
 
-Não. A licença só acrescenta obrigações quando você distribui um Hay modificado (ou o oferece por
+Não. A licença só acrescenta obrigações quando você distribui um H-files modificado (ou o oferece por
 uma rede); usá-lo, inclusive dentro de uma empresa, não traz nenhuma.
 
 </details>
@@ -372,21 +372,21 @@ uma rede); usá-lo, inclusive dentro de uma empresa, não traz nenhuma.
 Nada, a menos que você peça. Instalar o serviço de pesquisa opcional (com a sua aprovação) o
 registra no Windows, que mantém os serviços em
 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\HayIndex`. Fora isso, a única alteração no
-registro é a configuração opcional "Abrir pastas no Hay", que registra o Hay como o manipulador de pastas da sua conta do Windows, somente em
+registro é a configuração opcional "Abrir pastas no H-files", que registra o H-files como o manipulador de pastas da sua conta do Windows, somente em
 `HKEY_CURRENT_USER\Software\Classes`: os verbos `open` e `explore` de `Folder` (de modo que toda
-pasta que o shell abre, inclusive "Mostrar na pasta" de navegadores e editores, inicia o Hay em
-vez do Explorador de Arquivos; o que o Hay não consegue mostrar, como o Painel de Controle, é
+pasta que o shell abre, inclusive "Mostrar na pasta" de navegadores e editores, inicia o H-files em
+vez do Explorador de Arquivos; o que o H-files não consegue mostrar, como o Painel de Controle, é
 repassado direto ao Explorer) e, somente com "Win+E e o ícone do Explorador de Arquivos também
-abrem o Hay", o manipulador de Win+E. O que existia antes é salvo em
-`%APPDATA%\Hay\folder-handler-backup.json` e restaurado exatamente quando você desativa a
-configuração ou executa `hay --restore-explorer`. O Hay também continua observando novas janelas
+abrem o H-files", o manipulador de Win+E. O que existia antes é salvo em
+`%APPDATA%\H-files\folder-handler-backup.json` e restaurado exatamente quando você desativa a
+configuração ou executa `hay --restore-explorer`. O H-files também continua observando novas janelas
 do Explorer para os casos que o registro não alcança, como `explorer.exe /select,...`. Em PCs em
 que o Windows envia Win+E direto ao Explorador de Arquivos sem consultar o registro (uma mudança
-que o Windows vem implantando desde o fim de 2026), o Hay assume o Win+E com um hook de teclado
+que o Windows vem implantando desde o fim de 2026), o H-files assume o Win+E com um hook de teclado
 enquanto roda em segundo plano: ele só reage ao E enquanto uma tecla Windows está pressionada e não
-grava nada. As configurações ficam em `%APPDATA%\Hay`, o índice de pesquisa, o log e as
-atualizações baixadas em `%LOCALAPPDATA%\Hay`. "Iniciar quando eu entrar no Windows" é um atalho na
-sua pasta Inicializar, e "Mostrar o Hay no menu Iniciar" um na sua pasta do menu Iniciar. As senhas
+grava nada. As configurações ficam em `%APPDATA%\H-files`, o índice de pesquisa, o log e as
+atualizações baixadas em `%LOCALAPPDATA%\H-files`. "Iniciar quando eu entrar no Windows" é um atalho na
+sua pasta Inicializar, e "Mostrar o H-files no menu Iniciar" um na sua pasta do menu Iniciar. As senhas
 de locais SFTP e WebDAV vão para o Gerenciador de Credenciais do Windows, e somente quando você
 marca "Lembrar". O serviço de pesquisa opcional é a única parte que precisa de aprovação de
 administrador. O instalador, se você o usar, adiciona a entrada de desinstalação que o Windows lista
@@ -398,18 +398,18 @@ pede aprovação apenas para uma instalação para todos os usuários.
 <details>
 <summary><b>Como removo tudo completamente?</b></summary>
 
-Configurações › Sobre › **Remover o Hay deste computador**. Ele remove o serviço de pesquisa se
+Configurações › Sobre › **Remover o H-files deste computador**. Ele remove o serviço de pesquisa se
 você o instalou (o Windows pede aprovação de administrador para essa parte), os atalhos do menu
 Iniciar e de "Iniciar quando eu entrar no Windows", as senhas SFTP e WebDAV salvas, a lista de
-atalhos, `%LOCALAPPDATA%\Hay`, `%APPDATA%\Hay` (a menos que você marque "Manter minhas
+atalhos, `%LOCALAPPDATA%\H-files`, `%APPDATA%\H-files` (a menos que você marque "Manter minhas
 configurações") e, por fim, o próprio exe, e então mostra o que removeu.
 
 Em um terminal ou script: `hay --uninstall`, com `--keep-settings`, `--quiet` (sem diálogos,
 apenas o pedido de administrador para o serviço) ou `--dry-run` (apenas lista o que removeria).
-Instalou com Scoop ou winget (quando o Hay estiver disponível no winget)? `hay --uninstall` deixa o exe para o gerenciador de pacotes; remova-o
-com `scoop uninstall hay` ou `winget uninstall Koimsurai.Hay`.
+Instalou com Scoop ou winget (quando o H-files estiver disponível no winget)? `hay --uninstall` deixa o exe para o gerenciador de pacotes; remova-o
+com `scoop uninstall hay` ou `winget uninstall Koimsurai.H-files`.
 
-Ele também desativa "Abrir pastas no Hay" e restaura o manipulador de pastas anterior. Vai remover o Hay manualmente? Desative essa configuração (ou execute `hay --restore-explorer`) **antes** de apagar o exe, para que as pastas continuem abrindo no Explorador de Arquivos.
+Ele também desativa "Abrir pastas no H-files" e restaura o manipulador de pastas anterior. Vai remover o H-files manualmente? Desative essa configuração (ou execute `hay --restore-explorer`) **antes** de apagar o exe, para que as pastas continuem abrindo no Explorador de Arquivos.
 
 </details>
 
@@ -423,7 +423,7 @@ versões posteriores à 0.1.0,
 `gh attestation verify hay-<version>.exe -R Koimsurai/Arke` confirma que um exe foi compilado pelo fluxo de trabalho de versões deste repositório.
 
 Alguns antivírus bloqueiam cada nova versão até que você a permita. Se ele impedir a nova versão
-quando o Hay reiniciar após uma atualização, o Hay restaura a versão que você tinha e avisa;
+quando o H-files reiniciar após uma atualização, o H-files restaura a versão que você tinha e avisa;
 permita o `hay.exe` no seu antivírus e atualize de novo.
 
 </details>
@@ -432,20 +432,20 @@ permita o `hay.exe` no seu antivírus e atualize de novo.
 <summary><b>Haverá uma versão para Linux ou macOS?</b></summary>
 
 Ainda não. O `crates/core` é em grande parte independente de plataforma, mas as partes que tornam o
-Hay rápido no Windows (o índice MFT, a integração com o shell) são específicas do Windows. Conte
+H-files rápido no Windows (o índice MFT, a integração com o shell) são específicas do Windows. Conte
 em uma issue o que você precisaria.
 
 </details>
 
 ## Relatar um problema
 
-O jeito mais fácil é pelo Hay: **Configurações › Sobre › Relatar um problema › Abrir uma issue no GitHub**.
-Ele preenche as versões do Hay e do Windows, as principais configurações e as últimas linhas do
+O jeito mais fácil é pelo H-files: **Configurações › Sobre › Relatar um problema › Abrir uma issue no GitHub**.
+Ele preenche as versões do H-files e do Windows, as principais configurações e as últimas linhas do
 log, com os nomes de conta, computador, servidor e arquivos removidos. Você também pode copiar o
 relatório ou salvá-lo como arquivo e enviá-lo de outra forma, e **Mostrar arquivo de log** abre o
 próprio log.
 
-Se o Hay não iniciar, o log está em `%LOCALAPPDATA%\Hay\hay.log`.
+Se o H-files não iniciar, o log está em `%LOCALAPPDATA%\H-files\hay.log`.
 
 ## Compilar a partir do código-fonte
 
@@ -470,13 +470,13 @@ cargo lint                     # clippy, as strict as CI
 | `crates/notes` | Notas da versão: o formato dos changesets e os changelogs (a página Novidades e o xtask) |
 | `tools/xtask` | Ferramentas de lançamento: changesets, versionamento, empacotamento, publicação |
 
-Por enquanto, o Hay não aceita pull requests, mas relatos de bugs e ideias são muito bem-vindos
+Por enquanto, o H-files não aceita pull requests, mas relatos de bugs e ideias são muito bem-vindos
 como [issues](https://github.com/Koimsurai/Arke/issues). Veja [CONTRIBUTING.md](CONTRIBUTING.md)
 para as convenções e o processo de lançamento.
 
 ## Agradecimentos
 
-O Hay é construído sobre o [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), o
+O H-files é construído sobre o [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), o
 framework de interface do editor Zed, e sobre os crates de código aberto listados em
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). A sintaxe de pesquisa segue o
 [Everything](https://www.voidtools.com/), o visual deve muito ao aplicativo
@@ -484,7 +484,7 @@ framework de interface do editor Zed, e sobre os crates de código aberto listad
 
 Obrigado à comunidade [LINUX DO](https://linux.do).
 
-O nome vem da mitologia grega: Hay é a irmã gêmea de Íris, ambas mensageiras aladas.
+O nome vem da mitologia grega: H-files é a irmã gêmea de Íris, ambas mensageiras aladas.
 
 ## Política de assinatura de código
 
@@ -500,17 +500,17 @@ partir de um commit com tag, e cada versão é aprovada manualmente antes de ser
 
 ## Privacidade
 
-O Hay não coleta nem envia nenhum dado sobre você ou seus arquivos. Ele só se conecta à internet
+O H-files não coleta nem envia nenhum dado sobre você ou seus arquivos. Ele só se conecta à internet
 para consultar o GitHub por uma nova versão (no máximo uma vez por dia, pode ser desativado em
 Configurações › Sobre), para baixar uma quando você escolhe instalá-la e para acessar os
 compartilhamentos de rede e os locais SFTP e WebDAV que você mesmo abre.
 
 Se o GitHub estiver lento ou bloqueado onde você está, Configurações › Sobre › Atualizações › Rota de
 download envia a busca e o download de atualizações por um espelho (um endereço `https://` colocado antes
-do endereço do GitHub) ou um proxy HTTP (`host:porta`) que você escolher. O Hay não inclui nenhum e só
-usa um se você digitar. Quem o opera vê seu endereço IP e qual versão do Hay você consulta ou baixa;
-nada mais passa por ele. Se falhar, o Hay consulta o GitHub diretamente e mostra isso abaixo da
-configuração. O Hay só instala downloads assinados com a própria chave, então um espelho ou proxy não
+do endereço do GitHub) ou um proxy HTTP (`host:porta`) que você escolher. O H-files não inclui nenhum e só
+usa um se você digitar. Quem o opera vê seu endereço IP e qual versão do H-files você consulta ou baixa;
+nada mais passa por ele. Se falhar, o H-files consulta o GitHub diretamente e mostra isso abaixo da
+configuração. O H-files só instala downloads assinados com a própria chave, então um espelho ou proxy não
 consegue empurrar uma versão alterada ou mais antiga.
 
 ## Licença

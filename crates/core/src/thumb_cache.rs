@@ -15,7 +15,7 @@
 //!   when the files are over their cap the oldest segment is deleted, after the thumbnails in it
 //!   that were used since it filled up are appended again (least recently used go first, as a
 //!   clock).
-//! - One Hay at a time uses the folder (a lock file); another one keeps thumbnails in memory.
+//! - One H-files at a time uses the folder (a lock file); another one keeps thumbnails in memory.
 //! - The one-file-per-thumbnail folders of earlier versions are deleted, not read: reading them
 //!   would cost what this saves, and the thumbnails come back as folders are seen.
 //! - Windows' own thumbnail cache isn't used: a hit there costs about as much as decoding a small
@@ -247,7 +247,7 @@ struct Pack {
     next_seq: u32,
     /// Changes since the index was last saved.
     unsaved: usize,
-    /// Held while this Hay uses the folder ([`LOCK_NAME`]).
+    /// Held while this H-files uses the folder ([`LOCK_NAME`]).
     _lock: File,
 }
 
@@ -456,7 +456,7 @@ struct Disk {
     cap: u64,
     /// Bytes a segment grows to before the next one starts.
     segment_max: u64,
-    /// `None` until opened ([`Disk::ready`]), and when the folder can't be used (another Hay has
+    /// `None` until opened ([`Disk::ready`]), and when the folder can't be used (another H-files has
     /// it, or it can't be made).
     pack: RwLock<Option<Pack>>,
     opened: OnceLock<()>,
@@ -514,7 +514,7 @@ impl Disk {
             .open(self.dir.join(LOCK_NAME))
             .ok()?;
         if lock.try_lock().is_err() {
-            log::info!("thumbnail cache in use by another Hay: thumbnails stay in memory");
+            log::info!("thumbnail cache in use by another H-files: thumbnails stay in memory");
             return None;
         }
         self.drop_old_layout();
@@ -768,7 +768,7 @@ impl Disk {
         })
     }
 
-    /// Folders an earlier version's clear moved aside but didn't finish deleting (Hay quit
+    /// Folders an earlier version's clear moved aside but didn't finish deleting (H-files quit
     /// meanwhile).
     fn remove_leftovers(&self) {
         let (Some(parent), Some(name)) = (self.dir.parent(), self.dir.file_name()) else {
@@ -1374,7 +1374,7 @@ mod tests {
         assert!(disk.read(&keys[1]).is_none());
     }
 
-    /// One Hay at a time: a second one keeps thumbnails in memory and leaves the files alone.
+    /// One H-files at a time: a second one keeps thumbnails in memory and leaves the files alone.
     #[test]
     fn a_second_hay_leaves_the_folder_alone() {
         let tmp = TempDir::new("lock");
@@ -1483,7 +1483,7 @@ mod tests {
         assert_eq!(ThumbCache::new(1, None).clear().ok(), Some(()));
     }
 
-    /// What an earlier version's clear left when Hay quit before its background delete ended.
+    /// What an earlier version's clear left when H-files quit before its background delete ended.
     #[test]
     fn a_clear_cut_short_by_an_earlier_version_is_finished() {
         let tmp = TempDir::new("leftover");

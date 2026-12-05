@@ -342,7 +342,7 @@ fn text_run(len: usize, style: Style, weight: FontWeight, tone: Tone) -> TextRun
     }
 }
 
-/// `[x]` / `[ ]` drawn like Hay's check boxes.
+/// `[x]` / `[ ]` drawn like H-files's check boxes.
 fn task_box(done: bool) -> AnyElement {
     div()
         .mt(crate::theme::scaled_px(3.))

@@ -1,8 +1,8 @@
 //! Videos playing in Quick Look (#37) are decoded in a separate process, `hay.exe --video-host`:
 //! the decoders Windows picks may be anyone's (Store codec extensions, codec packs), and they must
-//! never load into Hay. The host runs Media Foundation's media engine (`hay_platform`'s
+//! never load into H-files. The host runs Media Foundation's media engine (`hay_platform`'s
 //! `windows/video.rs`), which decodes on the GPU and plays the sound; each new frame is copied into
-//! a ring of textures shared with Hay, which GPUI draws as a surface (`gpui::SharedTexture`).
+//! a ring of textures shared with H-files, which GPUI draws as a surface (`gpui::SharedTexture`).
 //!
 //! - Each video plays in a host of its own, so two Quick Looks (two panes, two windows) play at
 //!   once, and a decoder that crashes or hangs costs only its own video. A host is started when a
@@ -10,30 +10,30 @@
 //!   host stays as a spare for the next video and exits after [`IDLE`] unused, any other ends. So
 //!   the processes cost memory only while videos are open, and for a minute after.
 //! - A host that crashes, or doesn't answer an open within [`OPEN_TIMEOUT`], ends that video with
-//!   an error: Quick Look falls back to the video's poster frame, and Hay carries on. Quick Look
+//!   an error: Quick Look falls back to the video's poster frame, and H-files carries on. Quick Look
 //!   also gives up on a video that stops making progress while it plays (see
 //!   `explorer/preview/video.rs`), and [`VideoSession::abandon`] then ends its host instead of
 //!   keeping it.
-//! - Hosts belong to a job object that ends them when Hay ends.
+//! - Hosts belong to a job object that ends them when H-files ends.
 //!
 //! # Protocol
 //!
 //! One JSON object per line over the host's stdin and stdout ([`Command`], [`Report`]).
 //!
-//! Hay → host: `open` (path, Hay's adapter LUID and process id, the largest frame worth making),
+//! H-files → host: `open` (path, H-files's adapter LUID and process id, the largest frame worth making),
 //! then `play`, `pause`, `seek` (seconds), `volume` (0 to 1), `mute`, and `close`. Commands after
 //! an `open` are for that video; an `open` replaces whatever was playing.
 //!
-//! Host → Hay, each naming the session its `open` gave: `opened` (frame size, length, whether it
-//! has sound, the ring's texture handles, already duplicated into Hay's process, and the adapter
+//! Host → H-files, each naming the session its `open` gave: `opened` (frame size, length, whether it
+//! has sound, the ring's texture handles, already duplicated into H-files's process, and the adapter
 //! the decoder got), `frame` (which texture of the ring holds the newest frame, and the position in
 //! seconds), `position` (every [`HEARTBEAT`] while playing, so a picture that doesn't change still
 //! shows progress), `resized` (the picture changed size mid-stream: a new ring, new handles),
 //! `state` (playing, paused, ended), `error` (a line for the log; Quick Look shows its own words),
 //! and `closed`.
 //!
-//! The handles in `opened` and `resized` are Hay's to close ([`VideoSession`] does it once the
-//! video, or that ring, is done with), also for one that arrives after Hay moved on.
+//! The handles in `opened` and `resized` are H-files's to close ([`VideoSession`] does it once the
+//! video, or that ring, is done with), also for one that arrives after H-files moved on.
 
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -76,12 +76,12 @@ const HEARTBEAT: Duration = Duration::from_millis(500);
 
 // ───────────────────────── Protocol ─────────────────────────
 
-/// What Hay asks of the host.
+/// What H-files asks of the host.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "cmd", rename_all = "snake_case")]
 pub(crate) enum Command {
     /// Plays `path` (paused until `play`), replacing what was open. `adapter` is the LUID of the
-    /// adapter Hay renders with, `pid` Hay's process; frames are made no larger than
+    /// adapter H-files renders with, `pid` H-files's process; frames are made no larger than
     /// `max_width` × `max_height`.
     Open {
         session: u64,
@@ -117,12 +117,12 @@ pub(crate) enum PlayState {
     Ended,
 }
 
-/// What the host tells Hay, about the session its `open` named.
+/// What the host tells H-files, about the session its `open` named.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "report", rename_all = "snake_case")]
 pub(crate) enum Report {
     /// Ready: the frames' size, the length in seconds (`None`: unknown), whether there's sound,
-    /// the ring's texture handles (valid in Hay's process), and the LUID of the adapter the
+    /// the ring's texture handles (valid in H-files's process), and the LUID of the adapter the
     /// decoder's device is on.
     Opened {
         session: u64,
@@ -181,7 +181,7 @@ impl Report {
         }
     }
 
-    /// The texture handles the report hands over (Hay's to close).
+    /// The texture handles the report hands over (H-files's to close).
     fn handles(&self) -> &[u64] {
         match self {
             Self::Opened { handles, .. } | Self::Resized { handles, .. } => handles,
@@ -250,7 +250,7 @@ impl HostPlayer for crate::platform::sys::VideoPlayer {
     }
 }
 
-/// Entry point of `hay.exe --video-host`: plays what Hay asks until Hay closes its input, or
+/// Entry point of `hay.exe --video-host`: plays what H-files asks until H-files closes its input, or
 /// for [`IDLE`] nothing is open.
 pub(crate) fn run() {
     #[cfg(not(test))]
@@ -293,7 +293,7 @@ fn serve_all<P: HostPlayer>() {
                     break;
                 }
             }
-            // Idle long enough with nothing open, or Hay is gone.
+            // Idle long enough with nothing open, or H-files is gone.
             Err(flume::RecvTimeoutError::Timeout) => {
                 if open.is_none() {
                     break;
@@ -349,13 +349,13 @@ fn serve_all<P: HostPlayer>() {
             reported = Instant::now();
         }
         if !ok {
-            // Hay is gone.
+            // H-files is gone.
             break;
         }
     }
 }
 
-/// Carries out one command; false when Hay can't be told anything any more.
+/// Carries out one command; false when H-files can't be told anything any more.
 fn serve<P: HostPlayer>(
     command: Command,
     open: &mut Option<(u64, P)>,
@@ -418,7 +418,7 @@ fn serve<P: HostPlayer>(
     }
 }
 
-// ───────────────────────── Hay side ─────────────────────────
+// ───────────────────────── H-files side ─────────────────────────
 
 /// A video opened in a host, as Quick Look holds it: commands go in, reports come out (only this
 /// session's). Dropping it closes the video in the host and closes the texture handles it was
@@ -536,7 +536,7 @@ static SPARE: Mutex<Option<Host>> = Mutex::new(None);
 static BLOCKED_UNTIL: Mutex<Option<Instant>> = Mutex::new(None);
 
 /// Opens `path` in a video host, on a thread of its own: the caller gets the session at once and
-/// hears from it through its reports. `adapter` is the LUID of the adapter Hay renders with (0:
+/// hears from it through its reports. `adapter` is the LUID of the adapter H-files renders with (0:
 /// unknown, and the video falls back); `max` the largest frame worth making, in device pixels.
 pub(crate) fn open(path: &Path, adapter: u64, max: (u32, u32)) -> VideoSession {
     let id = NEXT_SESSION.fetch_add(1, Ordering::Relaxed);
@@ -579,7 +579,7 @@ struct Drive {
     commands: flume::Receiver<Command>,
     reports: flume::Sender<Report>,
     abandoned: Arc<AtomicBool>,
-    /// Hay's adapter, to say in the log whether the decoder got it.
+    /// H-files's adapter, to say in the log whether the decoder got it.
     adapter: u64,
     /// The file, for the log.
     shown: String,
@@ -674,7 +674,7 @@ fn drive(d: &Drive) {
 }
 
 /// Logs the host's answer to the open, once per session, so a report says what happened: the
-/// size, the length, whether there's sound and whether the decoder got Hay's adapter, or why it
+/// size, the length, whether there's sound and whether the decoder got H-files's adapter, or why it
 /// can't play. Returns whether `report` is that answer.
 fn log_answer(d: &Drive, report: &Report) -> bool {
     match report {
@@ -689,9 +689,9 @@ fn log_answer(d: &Drive, report: &Report) -> bool {
             let length =
                 duration.map_or_else(|| "length unknown".to_owned(), |s| format!("{s:.1} s"));
             let whose = if *adapter == d.adapter {
-                "Hay's"
+                "H-files's"
             } else {
-                "not Hay's"
+                "not H-files's"
             };
             log::info!(
                 "video {}: opened, {width} x {height}, {length}, sound: {has_audio}, adapter \

@@ -1,4 +1,4 @@
-Hay's changes to src/window.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/window.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/window.rs b/src/window.rs
 index 775021f3d0d9834ee8363d7e7a317af0f8535ddc..1eead965ad8d2642419d0c03259db9c414023ad3 100644
@@ -8,7 +8,7 @@ index 775021f3d0d9834ee8363d7e7a317af0f8535ddc..1eead965ad8d2642419d0c03259db9c4
          self.invalidator.wake_platform();
      }
  
-+    /// Hay: presents the last drawn scene again on the next frame, without rendering any view.
++    /// H-files: presents the last drawn scene again on the next frame, without rendering any view.
 +    /// For content the renderer reads when it presents (a [`crate::SharedTexture`]'s current
 +    /// frame): a video's new frame costs a present, not a render of the window's views.
 +    pub fn request_present(&self) {
@@ -25,7 +25,7 @@ index 775021f3d0d9834ee8363d7e7a317af0f8535ddc..1eead965ad8d2642419d0c03259db9c4
          });
      }
  
-+    /// Hay: paint a frame of a texture ring another process shares (see
++    /// H-files: paint a frame of a texture ring another process shares (see
 +    /// [`crate::SharedTexture`]) into the scene for the next frame at the current z-index.
 +    ///
 +    /// This method should only be called as part of the paint phase of element drawing.

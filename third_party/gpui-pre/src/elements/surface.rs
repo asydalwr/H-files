@@ -16,7 +16,7 @@ pub enum SurfaceSource {
     /// A CoreVideo image buffer
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     Surface(CFRetained<CVPixelBuffer>),
-    /// Hay: a Direct3D 11 texture another process draws into and shares (Windows)
+    /// H-files: a Direct3D 11 texture another process draws into and shares (Windows)
     #[cfg(target_os = "windows")]
     SharedTexture(SharedTexture),
 }
@@ -28,7 +28,7 @@ impl From<CFRetained<CVPixelBuffer>> for SurfaceSource {
     }
 }
 
-/// Hay: a ring of Direct3D 11 textures another process draws into (a video player, say) and
+/// H-files: a ring of Direct3D 11 textures another process draws into (a video player, say) and
 /// shares with this one through NT handles, one of which holds the frame to draw.
 ///
 /// The textures are BGRA (`DXGI_FORMAT_B8G8R8A8_UNORM`), made on the adapter this process renders
@@ -175,7 +175,7 @@ impl Element for Surface {
                 // TODO: Add support for corner_radii
                 window.paint_surface(new_bounds, surface.clone());
             }
-            // Hay: fitted like an image (letterboxed with `ObjectFit::Contain`); an empty ring
+            // H-files: fitted like an image (letterboxed with `ObjectFit::Contain`); an empty ring
             // draws nothing.
             #[cfg(target_os = "windows")]
             SurfaceSource::SharedTexture(texture) => {

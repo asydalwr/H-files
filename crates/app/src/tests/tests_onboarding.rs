@@ -174,8 +174,8 @@ fn folder_handling_waits_for_next(cx: &mut TestAppContext) {
     assert_eq!(step(cx), Some(3));
 }
 
-/// Keep File Explorer: nothing is registered, and keeping Hay in the background can be turned
-/// off; it can't while Hay opens folders.
+/// Keep File Explorer: nothing is registered, and keeping H-files in the background can be turned
+/// off; it can't while H-files opens folders.
 #[gpui::test]
 fn keep_running_can_only_go_off_without_taking_over(cx: &mut TestAppContext) {
     let (_ws, cx) = start(cx);

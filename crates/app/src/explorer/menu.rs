@@ -134,9 +134,9 @@ pub(crate) enum MenuCommand {
     CopyToPeer,
     /// Split view: move the selection to the other pane's folder (Alt+M).
     MoveToPeer,
-    /// Use this image as the Hay background.
+    /// Use this image as the H-files background.
     SetBackground,
-    /// Import this `.json` as an Hay settings backup.
+    /// Import this `.json` as an H-files settings backup.
     ImportSettings,
     /// Path bar: copy the address as plain text, without quotes.
     CopyAddress,
@@ -161,7 +161,7 @@ pub(crate) enum MenuCommand {
     /// Open this folder in a new window.
     OpenInNewWindow,
     /// Windows Properties dialog, opened in the menu process so third-party property sheets stay
-    /// out of Hay.
+    /// out of H-files.
     Properties,
     /// Open with the nth app the user added (see [`open_with_list`]).
     OpenWith(usize),
@@ -226,7 +226,7 @@ pub(crate) fn app_name(exe: &std::path::Path) -> String {
     )
 }
 
-/// Icons for Hay's own commands (every item has one, like the Windows 11 menu).
+/// Icons for H-files's own commands (every item has one, like the Windows 11 menu).
 const fn glyph_for(command: MenuCommand) -> Option<Icon> {
     use MenuCommand as C;
     Some(match command {
@@ -266,7 +266,7 @@ const fn glyph_for(command: MenuCommand) -> Option<Icon> {
     })
 }
 
-/// Adds icons to Hay's own items; items read from Windows bring their own.
+/// Adds icons to H-files's own items; items read from Windows bring their own.
 /// A top-row button whose letter an enabled row of the same menu has keeps no letter: the key only
 /// highlights the row (`access_hit`), so underlining it on the button would promise too much.
 fn drop_shadowed_button_keys(entries: &mut [MenuEntry]) {
@@ -324,7 +324,7 @@ pub(crate) struct MenuItem {
     pub(crate) command: MenuCommand,
     pub(crate) enabled: bool,
     icon: Option<MenuIcon>,
-    /// Hay's own icon (`icon` is the one carried by Windows menu items).
+    /// H-files's own icon (`icon` is the one carried by Windows menu items).
     glyph: Option<Icon>,
     checked: bool,
     /// Default command, drawn bold.
@@ -346,15 +346,15 @@ pub(crate) enum MenuEntry {
         access: Option<Access>,
         enabled: bool,
         icon: Option<MenuIcon>,
-        /// Hay's own icon for its own submenus (`icon` is the one Windows gives its submenus).
+        /// H-files's own icon for its own submenus (`icon` is the one Windows gives its submenus).
         glyph: Option<Icon>,
         children: Vec<Self>,
-        /// "Show more options" and the submenus read from Windows inside it; `false` for Hay's
+        /// "Show more options" and the submenus read from Windows inside it; `false` for H-files's
         /// own View and New submenus.
         shell: bool,
         /// A Windows submenu filled only when it is opened (`explorer/menu/lazy.rs`).
         lazy: Option<lazy::LazySubmenu>,
-        /// Hay's own submenus: which entry of Settings › Context menu it is (`view`, `new`).
+        /// H-files's own submenus: which entry of Settings › Context menu it is (`view`, `new`).
         key: Option<&'static str>,
         /// Windows submenus: key used to pin the whole submenu to the main menu (see
         /// [`pin_key`]), as for an item (#88).
@@ -462,7 +462,7 @@ impl MenuEntry {
     }
 }
 
-/// The text of one of Hay's own menu rows, and which `access.*` letter it takes (none for text that
+/// The text of one of H-files's own menu rows, and which `access.*` letter it takes (none for text that
 /// isn't ours to key, like "Loading…" or an app's name).
 pub(crate) struct Label {
     text: SharedString,
@@ -1446,7 +1446,7 @@ pub(crate) struct ExtractJob {
     claim: Option<(PathBuf, String)>,
 }
 
-/// The file's name says it is an archive Hay extracts.
+/// The file's name says it is an archive H-files extracts.
 fn is_archive(path: &Path) -> bool {
     path.file_name()
         .is_some_and(|name| archive_kind(&name.to_string_lossy()).is_some())
@@ -1499,7 +1499,7 @@ fn report(ops: &crate::shell::OpProgress, p: ExtractProgress) {
     ops.work_total.store(p.total, Ordering::Relaxed);
 }
 
-/// The archive is fine but compressed in a way Hay has no reader for.
+/// The archive is fine but compressed in a way H-files has no reader for.
 const fn can_not_read(e: &archive::ArchiveError) -> bool {
     matches!(
         e,
@@ -2151,7 +2151,7 @@ impl Explorer {
                 C::SetBackground,
             ));
         }
-        // Settings backup. Whether it's really an Hay backup is checked in the background on
+        // Settings backup. Whether it's really an H-files backup is checked in the background on
         // import.
         if single && !*is_dir && name.to_lowercase().ends_with(".json") {
             entries.push(MenuEntry::Separator);
@@ -3372,7 +3372,7 @@ impl Explorer {
         }
     }
 
-    /// Hay's own Properties window for `targets` (full path, whether it is a folder).
+    /// H-files's own Properties window for `targets` (full path, whether it is a folder).
     pub(crate) fn open_properties(&self, targets: Vec<(PathBuf, bool)>, cx: &mut Context<Self>) {
         let services = self.services.clone();
         // Opened once the menu or key press that asked for it is done with this window.
@@ -3499,7 +3499,7 @@ impl Explorer {
                     },
                 );
                 drop(password);
-                // Stopped before writing anything (a password to ask for, a method Hay can't
+                // Stopped before writing anything (a password to ask for, a method H-files can't
                 // read): the new folder goes. Only while it is empty, so nothing extracted is lost.
                 if folder.is_some() && result.is_err() {
                     let _ = std::fs::remove_dir(&dest);
@@ -3768,7 +3768,7 @@ impl Explorer {
         match result {
             Err(e) => {
                 self.error = Some(t!("extract.failed", name = name, error = e).into_owned());
-                // Compressed in a way Hay can't read: the app Windows has for it may (#341).
+                // Compressed in a way H-files can't read: the app Windows has for it may (#341).
                 if can_not_read(&e) {
                     self.error_action = archive.map(super::ErrorAction::OpenDefault);
                 }
@@ -4539,14 +4539,14 @@ fn row_mark(icon: Option<MenuIcon>, glyph: Option<Icon>, checked: bool) -> gpui:
 /// answers "access denied" (#344). Files hides them too.
 const EXPLORER_ONLY_VERBS: &[&str] = &["pintostartscreen", "unpinfromstartscreen"];
 
-/// Drops items from "Show more options" that Hay's menu already has (open, cut, copy, delete,
+/// Drops items from "Show more options" that H-files's menu already has (open, cut, copy, delete,
 /// ...), matched by standard Windows verbs like Files does, and the ones only File Explorer may
 /// run. Only the top level is filtered.
 fn without_duplicates(shell: Vec<ShellMenuEntry>, ours: &[MenuEntry]) -> Vec<ShellMenuEntry> {
     use MenuCommand as C;
     let verbs: Vec<&str> = ours
         .iter()
-        // The icon button row holds Hay commands too.
+        // The icon button row holds H-files commands too.
         .flat_map(|e| match e {
             MenuEntry::Item(i) => vec![i.command],
             MenuEntry::Actions(items) => items.iter().map(|i| i.command).collect(),
@@ -5030,7 +5030,7 @@ mod compress_name_tests {
     }
 }
 
-/// Access keys in Hay's own menus (#422).
+/// Access keys in H-files's own menus (#422).
 #[cfg(test)]
 mod access_tests {
     use super::*;

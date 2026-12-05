@@ -23,7 +23,7 @@ pub enum FailReason {
     /// The item can't go to the Recycle Bin (none on that drive, or too big for it).
     NoRecycleBin,
     /// The item is bigger than its drive's Recycle Bin may hold, so Windows would delete it
-    /// permanently. Hay keeps it and asks.
+    /// permanently. H-files keeps it and asks.
     TooBigForBin,
     /// The item's name (trailing dot or space, a device name like `con`) is one the shell can't
     /// handle, so it can't go to the Recycle Bin. Deleting it permanently works.
@@ -39,12 +39,12 @@ pub enum FailReason {
     /// The drive the item was on is no longer connected (a USB drive pulled out), so nothing of
     /// it could be found to delete.
     DriveGone,
-    /// Something with the item's name appeared where it was going after Hay checked the names
+    /// Something with the item's name appeared where it was going after H-files checked the names
     /// there, so it was left alone rather than replaced.
     NameTaken,
     /// The destination can't keep some of the item's properties (alternate data streams, extended
     /// attributes), as on a FAT or exFAT drive, so the copy engine left it out. File Explorer asks
-    /// whether to go on without them; Hay keeps the item back and asks too.
+    /// whether to go on without them; H-files keeps the item back and asks too.
     PropertiesLost,
     /// Anything else; the system message explains it.
     Other,

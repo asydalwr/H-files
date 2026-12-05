@@ -1,6 +1,6 @@
 //! [`RoutingFs`]: the app's `Fs`. Remote URLs go to [`Remotes`], everything else to the local
 //! file system. Remote folders are not watched (no change notifications over SFTP/WebDAV);
-//! Hay relists them after its own changes and on F5.
+//! H-files relists them after its own changes and on F5.
 
 use std::io;
 use std::path::Path;

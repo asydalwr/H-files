@@ -1,4 +1,4 @@
-Hay's changes to src/platform.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/platform.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/platform.rs b/src/platform.rs
 index 154e5f62471950f0863c1bf8eb6dcc57afbb7c26..4533e08fc6546b3e63f4c1d5e7df6479ce184bbd 100644
@@ -37,7 +37,7 @@ index 154e5f62471950f0863c1bf8eb6dcc57afbb7c26..4533e08fc6546b3e63f4c1d5e7df6479
      MicaBackdrop,
      /// The Mica Alt backdrop material, supported on Windows 11.
      MicaAltBackdrop,
-+    /// Hay: the Acrylic backdrop material (`DWMSBT_TRANSIENTWINDOW`), supported on Windows 11.
++    /// H-files: the Acrylic backdrop material (`DWMSBT_TRANSIENTWINDOW`), supported on Windows 11.
 +    /// It blurs whatever is behind the window, not only the wallpaper.
 +    AcrylicBackdrop,
  }

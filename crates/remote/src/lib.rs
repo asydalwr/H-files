@@ -1,5 +1,5 @@
 //! hay-remote: remote locations (SFTP, WebDAV, and phones over Windows Portable Devices) behind
-//! Hay's [`hay_core::Fs`] trait.
+//! H-files's [`hay_core::Fs`] trait.
 //!
 //! A remote folder is a path holding its URL (see [`hay_core::remote`]). [`RoutingFs`] sends
 //! those to [`Remotes`], which keeps the connections; file operations (copy in and out,

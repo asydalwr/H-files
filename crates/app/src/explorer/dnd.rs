@@ -300,11 +300,11 @@ impl DragPreview {
     /// Other programs get remote items as virtual files, read from the server as they take
     /// them (#529). Their names and sizes are listed first, in the background, and the drag can
     /// leave the window once they are (the drag's data object, on the UI thread, never waits on
-    /// the server). Nothing is downloaded. Drops inside Hay don't wait for this; they transfer
+    /// the server). Nothing is downloaded. Drops inside H-files don't wait for this; they transfer
     /// from the server directly.
     fn stage_remote(paths: Vec<PathBuf>, id: u64, services: &super::Services, cx: &mut App) {
         if !paths.iter().all(|p| hay_core::remote::is_remote(p)) {
-            // Local and remote items in one drag: only Hay takes them.
+            // Local and remote items in one drag: only H-files takes them.
             return;
         }
         let (tx, rx) = flume::bounded(1);
@@ -512,7 +512,7 @@ pub(crate) fn drop_hover_for_test(cx: &App) -> bool {
     cx.has_global::<DropHover>()
 }
 
-/// Called by every visible drop target on each mouse move during a drag (from Hay, or from
+/// Called by every visible drop target on each mouse move during a drag (from H-files, or from
 /// another program through [`report_external_target`]).
 pub(crate) fn report_drop_target<T: 'static>(
     dest: &Path,
@@ -947,7 +947,7 @@ pub(crate) fn drop_external_into(
         }
         return;
     }
-    // Held files are Hay's own copies: moved from where they are held.
+    // Held files are H-files's own copies: moved from where they are held.
     let is_move = held || effect == crate::platform::DropEffect::Move;
     target.update(cx, |e, cx| e.transfer_paths(paths, dest, is_move, cx));
 }

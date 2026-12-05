@@ -1,4 +1,4 @@
-//! Network location dialogs, drawn by Hay in place of the Windows credential prompt and Map
+//! Network location dialogs, drawn by H-files in place of the Windows credential prompt and Map
 //! Network Drive wizard.
 //!
 //! Kinds:
@@ -10,7 +10,7 @@
 //!
 //! The password lives only in this dialog's input and the one call that submits it: never logged,
 //! never in settings, not copyable. With "Remember" checked it goes to Windows Credential Manager
-//! (same as the Windows prompt); Hay stores nothing. Connecting runs in the background and errors
+//! (same as the Windows prompt); H-files stores nothing. Connecting runs in the background and errors
 //! are shown in the dialog for another try. SMB connections last for this sign-in only (no
 //! "reconnect at sign-in"); the dialog can hand off to the Windows dialog for that.
 //!

@@ -4,11 +4,11 @@
 //! (`SHParseDisplayName`), and flush it so all formats were rendered at once. With thousands of
 //! files that takes seconds. Now `CF_HDROP` and `Preferred DropEffect` are put on the clipboard
 //! at once (cheap: one buffer of paths), and `Shell IDList Array` is promised and rendered only
-//! when a program asks for it (`WM_RENDERFORMAT`), so a paste into Explorer, Hay or an editor,
+//! when a program asks for it (`WM_RENDERFORMAT`), so a paste into Explorer, H-files or an editor,
 //! which read `CF_HDROP`, never pays for it.
 //!
 //! The clipboard owner is a hidden window on a thread of its own that keeps pumping messages for
-//! the life of the process, because Windows sends the render requests to it. Before Hay exits,
+//! the life of the process, because Windows sends the render requests to it. Before H-files exits,
 //! [`render_all_now`] renders what was not asked for yet, so the formats outlive the process.
 //! Paths on a network share are rendered at once, as before: parsing them can block, and that
 //! must not happen inside another program's paste.
@@ -595,8 +595,8 @@ pub fn on_owner<T: Send + 'static>(
     })
 }
 
-/// Before Hay exits: renders what no program asked for yet, so every format outlives the process.
-/// Waits at most a few seconds; does nothing if Hay never put files on the clipboard.
+/// Before H-files exits: renders what no program asked for yet, so every format outlives the process.
+/// Waits at most a few seconds; does nothing if H-files never put files on the clipboard.
 pub(super) fn render_all_now() {
     let Some(Some(owner)) = OWNER.get() else {
         return;

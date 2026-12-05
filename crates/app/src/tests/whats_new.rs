@@ -199,7 +199,7 @@ fn opened_urls(cx: &mut VisualTestContext) -> Vec<String> {
     cx.update(|_, cx| crate::workspace::update_page::opened_urls_for_test(cx))
 }
 
-/// Settings › About › "Star Hay on GitHub" only opens the repository in the browser, once:
+/// Settings › About › "Star H-files on GitHub" only opens the repository in the browser, once:
 /// nothing is written to the settings.
 #[gpui::test]
 fn the_about_star_button_only_opens_github(cx: &mut TestAppContext) {
@@ -263,7 +263,7 @@ fn release(version: &str) -> Release {
     }
 }
 
-/// A found update shows a corner notice; What's new opens its notes in Hay (the update first,
+/// A found update shows a corner notice; What's new opens its notes in H-files (the update first,
 /// then this version), and closing the notice hides it until a newer version comes.
 #[gpui::test]
 fn update_notice_shows_the_notes_and_can_be_closed(cx: &mut TestAppContext) {
@@ -460,7 +460,7 @@ fn switching_the_channel_drops_the_old_answer(cx: &mut TestAppContext) {
 }
 
 /// An installer that exits before installing (Windows' approval prompt declined, for an all-users
-/// install) leaves Hay open and saying the update didn't happen, instead of Hay being gone.
+/// install) leaves H-files open and saying the update didn't happen, instead of H-files being gone.
 #[gpui::test]
 fn an_installer_that_stops_early_leaves_hay_open(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -538,7 +538,7 @@ fn a_declined_installer_keeps_the_notice_with_a_retry(cx: &mut TestAppContext) {
 }
 
 /// "Restart now" when the new exe can't start (here: not a program at all; on real PCs often
-/// antivirus): the previous exe goes back in place, so Hay keeps working after it quits, and
+/// antivirus): the previous exe goes back in place, so H-files keeps working after it quits, and
 /// the page says why.
 #[gpui::test]
 fn a_new_version_that_cant_start_is_rolled_back(cx: &mut TestAppContext) {

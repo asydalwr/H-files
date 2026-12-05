@@ -1,4 +1,4 @@
-//! Log file and crash records at `%LOCALAPPDATA%\Hay\hay.log`.
+//! Log file and crash records at `%LOCALAPPDATA%\H-files\hay.log`.
 //!
 //! Release builds have no console, so logs go to a file written by a background
 //! thread; the file restarts once it exceeds 512 KB. Panics are logged with the
@@ -8,7 +8,7 @@
 //!
 //! Before a panic or a hard crash ends the process, the writer thread gets a moment to write
 //! what is still queued: the process used to end with the last lines (the panic itself among
-//! them) still in the queue, and a report showed Hay vanish without a trace (#363).
+//! them) still in the queue, and a report showed H-files vanish without a trace (#363).
 //!
 //! Debug builds log to stderr. `HAY_LOG_STDERR` forces stderr in release too.
 
@@ -271,7 +271,7 @@ mod tests {
             .stderr(std::process::Stdio::null())
             .status()
             .unwrap();
-        let text = std::fs::read_to_string(dir.join("Hay").join("hay.log")).unwrap_or_default();
+        let text = std::fs::read_to_string(dir.join("H-files").join("hay.log")).unwrap_or_default();
         assert!(!status.success(), "the child should end with the panic");
         assert!(
             text.contains("before the panic 1999"),

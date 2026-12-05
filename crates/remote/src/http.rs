@@ -1,4 +1,4 @@
-//! The one WinHTTP layer in Hay: Windows' certificate store and proxy settings apply, and no TLS
+//! The one WinHTTP layer in H-files: Windows' certificate store and proxy settings apply, and no TLS
 //! stack is bundled. Blocking; background threads only.
 //!
 //! [`Session`], [`Exchange`], [`split_url`] and [`error_text`] are what both users build on:
@@ -364,7 +364,7 @@ impl WinHttp {
     /// Opens the session (no network access yet).
     pub fn new() -> RemoteResult<Self> {
         let session =
-            Session::open("Hay", None, 10_000).map_err(|e| RemoteError::Server(error_text(&e)))?;
+            Session::open("H-files", None, 10_000).map_err(|e| RemoteError::Server(error_text(&e)))?;
         Ok(Self { session })
     }
 }

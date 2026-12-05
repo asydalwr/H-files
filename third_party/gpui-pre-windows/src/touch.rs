@@ -1,4 +1,4 @@
-//! Hay: touch screen contacts as GPUI touch events (see third_party/README.md).
+//! H-files: touch screen contacts as GPUI touch events (see third_party/README.md).
 //!
 //! Upstream leaves `WM_POINTER*` to `DefWindowProc`, which turns a finger into a mouse: a drag on
 //! a list made a marquee or dragged files instead of scrolling (#378). GPUI's core already has a

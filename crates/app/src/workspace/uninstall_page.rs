@@ -1,4 +1,4 @@
-//! Settings > About > "Remove Hay from this PC": a danger button and a confirmation dialog that
+//! Settings > About > "Remove H-files from this PC": a danger button and a confirmation dialog that
 //! lists what goes (from `uninstall::plan`, so it matches what runs), with "Keep my settings".
 //!
 //! Confirming starts `hay --uninstall --wait-pid <this process>` and quits; that process removes
@@ -160,7 +160,7 @@ impl Workspace {
         }
     }
 
-    /// "Remove Hay": hands over to `hay --uninstall` and quits.
+    /// "Remove H-files": hands over to `hay --uninstall` and quits.
     fn confirm_uninstall(&mut self, cx: &mut Context<Self>) {
         let Some(ask) = self
             .pages

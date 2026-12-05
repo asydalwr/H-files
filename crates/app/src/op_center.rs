@@ -3,7 +3,7 @@
 //!
 //! The bottom-right toast only says "working" and "just finished"; this keeps the list. Each
 //! running job has progress, speed, time left and cancel; finished jobs keep their result (count,
-//! duration, failure reasons) for later. Memory only, gone when Hay quits.
+//! duration, failure reasons) for later. Memory only, gone when H-files quits.
 
 use std::collections::VecDeque;
 

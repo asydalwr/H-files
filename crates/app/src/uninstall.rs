@@ -1,27 +1,27 @@
-//! Removing Hay from this PC: Settings > About > "Remove Hay from this PC", or
+//! Removing H-files from this PC: Settings > About > "Remove H-files from this PC", or
 //! `hay --uninstall [--keep-settings] [--quiet] [--dry-run]` for package managers and scripts.
 //!
 //! Steps, each reported; a failed step doesn't stop the rest:
 //! 1. Quit the resident process (it holds the log and index files open).
 //! 2. Remove the search service, if installed (administrator approval, `--indexd uninstall`).
 //! 3. Hand folders back to File Explorer (`platform/windows/folder_handler.rs`); a kept settings
-//!    file gets "Open folders in Hay" turned off.
+//!    file gets "Open folders in H-files" turned off.
 //! 4. Delete the Start menu and "Start with Windows" shortcuts.
-//! 5. Delete saved SFTP/WebDAV passwords (Credential Manager, `Hay:<host>`).
+//! 5. Delete saved SFTP/WebDAV passwords (Credential Manager, `H-files:<host>`).
 //! 6. Clear the taskbar jump list.
-//! 7. Delete `%LOCALAPPDATA%\Hay` (index, log, downloaded updates) and, unless settings are
-//!    kept, `%APPDATA%\Hay` (settings, workspaces, trusted host keys).
+//! 7. Delete `%LOCALAPPDATA%\H-files` (index, log, downloaded updates) and, unless settings are
+//!    kept, `%APPDATA%\H-files` (settings, workspaces, trusted host keys).
 //! 8. Delete the exe once this process has exited (a hidden `cmd` that retries until the file is
 //!    free), unless Scoop or winget installed it: then the package manager owns it. A copy the
 //!    installer put in place is left to its uninstaller, which runs this with `--quiet` first and
 //!    then removes the files, the Start menu shortcut and the entry in Settings > Apps; "Remove
-//!    Hay from this PC" starts that uninstaller instead.
+//!    H-files from this PC" starts that uninstaller instead.
 //!
-//! - Another copy of Hay for this user (see [`other_copies`]) shares the search service, the folder
+//! - Another copy of H-files for this user (see [`other_copies`]) shares the search service, the folder
 //!   handler, saved passwords, the jump list and both data folders. While one is left, only this
 //!   copy's exe (and what points at it: the folder handler, the "Start with Windows" shortcut)
 //!   goes, and only a resident process running this exe is asked to quit.
-//! - Only Hay's own folders are deleted: a folder must be exactly `<base>\Hay` under the
+//! - Only H-files's own folders are deleted: a folder must be exactly `<base>\H-files` under the
 //!   expected base and never a drive root or a profile folder, otherwise it is refused.
 //! - The app doesn't remove itself in-process: it starts `hay --uninstall --wait-pid <pid>` and
 //!   quits, so nothing of its own is open while the files go. That process shows the summary.
@@ -90,7 +90,7 @@ pub(crate) struct Machine {
     pub(crate) service: bool,
     /// Only touch the profile folders and the exe (see `HAY_UNINSTALL_SANDBOX`).
     pub(crate) sandbox: bool,
-    /// Other copies of Hay this user keeps ([`other_copies`]).
+    /// Other copies of H-files this user keeps ([`other_copies`]).
     pub(crate) others: Vec<PathBuf>,
     /// What every copy shares but that points at this exe, so it goes with it.
     pub(crate) ours: Ours,
@@ -152,7 +152,7 @@ impl Machine {
 /// The installer's entry in Settings > Apps (`AppId` in `installer/hay.iss`).
 const SETUP_UNINSTALL_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{E693D2FE-0D3B-4EBA-BF04-B72B42F03461}_is1";
 
-/// Other copies of Hay this user has: installed by the installer (for this user or for all
+/// Other copies of H-files this user has: installed by the installer (for this user or for all
 /// users), by winget or by Scoop, in the usual per-user folder, or running now in this session
 /// (a portable copy). They share the search service, the folder handler, saved passwords, the
 /// jump list and the data folders with this one. Only reads.
@@ -167,7 +167,7 @@ pub(crate) fn other_copies(exe: &Path) -> Vec<PathBuf> {
         .map(|dir| PathBuf::from(dir).join("hay.exe"))
         .collect();
     if let Some(local) = env("LOCALAPPDATA") {
-        candidates.push(local.join(r"Programs\Hay\hay.exe"));
+        candidates.push(local.join(r"Programs\H-files\hay.exe"));
         // winget's portable install: Packages\Koimsurai.Hay_<source>\hay.exe
         if let Ok(dirs) = std::fs::read_dir(local.join(r"Microsoft\WinGet\Packages")) {
             candidates.extend(
@@ -209,7 +209,7 @@ fn distinct_others(exe: &Path, candidates: impl IntoIterator<Item = PathBuf>) ->
     out
 }
 
-/// The exes of Hay processes in this session (`hay*.exe`, not the search service, which runs
+/// The exes of H-files processes in this session (`hay*.exe`, not the search service, which runs
 /// in session 0 as `hay-indexd.exe`).
 fn running_copies() -> Vec<PathBuf> {
     use windows::Win32::System::ProcessStatus::EnumProcesses;
@@ -265,19 +265,19 @@ pub(crate) enum Step {
     DeleteShortcut(Shortcut, PathBuf),
     ForgetPasswords,
     ClearJumpList,
-    /// `%LOCALAPPDATA%\Hay`: rebuilt by Hay, nothing of the user's.
+    /// `%LOCALAPPDATA%\H-files`: rebuilt by H-files, nothing of the user's.
     DeleteData(PathBuf),
-    /// `%APPDATA%\Hay`: settings, workspaces, trusted host keys.
+    /// `%APPDATA%\H-files`: settings, workspaces, trusted host keys.
     DeleteSettings(PathBuf),
     KeepSettings(PathBuf),
-    /// `%APPDATA%\Hay` kept although it was to be deleted: handing folders back failed, and the
+    /// `%APPDATA%\H-files` kept although it was to be deleted: handing folders back failed, and the
     /// backup of what to put back is in it. Running the removal again can then finish (#360).
     KeepForRetry(PathBuf),
     DeleteExe(PathBuf),
     KeepExe(PackageManager),
     /// The installer's uninstaller removes the files and the Start menu shortcut.
     LeaveToSetup,
-    /// Another copy of Hay stays, with everything it shares with this one.
+    /// Another copy of H-files stays, with everything it shares with this one.
     KeepShared(PathBuf),
 }
 
@@ -286,7 +286,7 @@ pub(crate) fn plan(m: &Machine, keep_settings: bool) -> Vec<Step> {
     if let Some(other) = m.others.first() {
         return plan_with_other_copy(m, other);
     }
-    let hay = |base: &PathBuf| base.join("Hay");
+    let hay = |base: &PathBuf| base.join("H-files");
     let mut steps = vec![Step::QuitHay];
     if m.service {
         steps.push(Step::RemoveService);
@@ -333,7 +333,7 @@ pub(crate) fn plan(m: &Machine, keep_settings: bool) -> Vec<Step> {
     steps
 }
 
-/// [`plan`] while `other` (another copy of Hay) stays: only this copy and what points at it go.
+/// [`plan`] while `other` (another copy of H-files) stays: only this copy and what points at it go.
 fn plan_with_other_copy(m: &Machine, other: &Path) -> Vec<Step> {
     let mut steps = vec![Step::QuitHay, Step::KeepShared(other.to_path_buf())];
     if m.ours.folder_handler {
@@ -343,7 +343,7 @@ fn plan_with_other_copy(m: &Machine, other: &Path) -> Vec<Step> {
             settings: m
                 .appdata
                 .as_ref()
-                .map(|a| a.join("Hay").join("settings.json")),
+                .map(|a| a.join("H-files").join("settings.json")),
         });
     }
     if let Some(appdata) = &m.appdata {
@@ -372,19 +372,19 @@ fn plan_with_other_copy(m: &Machine, other: &Path) -> Vec<Step> {
 /// Why a path was not deleted.
 #[derive(Debug, PartialEq, Eq, thiserror::Error)]
 pub(crate) enum Refused {
-    /// Not Hay's own folder (or file), so it is never deleted.
+    /// Not H-files's own folder (or file), so it is never deleted.
     #[error("{}", t!("uninstall.refused", path = .0.display().to_string()))]
     NotHay(PathBuf),
 }
 
-/// Checks that `folder` is Hay's own: `<base>\Hay`, where `base` is an absolute folder below a
+/// Checks that `folder` is H-files's own: `<base>\H-files`, where `base` is an absolute folder below a
 /// drive root and not the folder holding user profiles (`C:\Users`).
 pub(crate) fn check_folder(folder: &Path) -> Result<(), Refused> {
     let refuse = || Refused::NotHay(folder.to_path_buf());
     let named_hay = folder
         .file_name()
         .and_then(|n| n.to_str())
-        .is_some_and(|n| n.eq_ignore_ascii_case("Hay"));
+        .is_some_and(|n| n.eq_ignore_ascii_case("H-files"));
     let base = folder.parent().ok_or_else(refuse)?;
     let base_is_root = base.parent().is_none();
     let base_holds_profiles = base
@@ -452,7 +452,7 @@ pub(crate) enum Outcome {
 }
 
 /// Ends every other process running `exe` (this one excepted) and returns how many: what is
-/// left once the resident Hay has quit is context menu helpers finishing a command.
+/// left once the resident H-files has quit is context menu helpers finishing a command.
 fn stop_other_copies(exe: &Path) -> usize {
     use windows::Win32::System::ProcessStatus::EnumProcesses;
     use windows::Win32::System::Threading::{
@@ -557,11 +557,11 @@ fn run_step(step: &Step, exe: &Path) -> Outcome {
         Step::QuitHay => {
             use crate::instance::Quit;
             let quit = crate::instance::quit_resident_of(exe, Duration::from_secs(15));
-            // A context menu helper that just ran a command stays a while after Hay quits
-            // (`shell_host.rs`) and keeps the exe busy; Hay is going, so it goes too.
+            // A context menu helper that just ran a command stays a while after H-files quits
+            // (`shell_host.rs`) and keeps the exe busy; H-files is going, so it goes too.
             let stopped = stop_other_copies(exe);
             if stopped > 0 {
-                log::info!("uninstall: stopped {stopped} leftover Hay processes");
+                log::info!("uninstall: stopped {stopped} leftover H-files processes");
             }
             match quit {
                 Quit::Gone => Outcome::Done(None),
@@ -625,7 +625,7 @@ fn run_step(step: &Step, exe: &Path) -> Outcome {
     }
 }
 
-/// Deletes one of Hay's folders after [`check_folder`].
+/// Deletes one of H-files's folders after [`check_folder`].
 fn delete_folder(folder: &Path) -> Outcome {
     if let Err(refused) = check_folder(folder) {
         return Outcome::Failed(refused.to_string());
@@ -695,7 +695,7 @@ fn message_box(text: &str, ask: bool, warning: bool) -> bool {
     };
     use windows::core::PCWSTR;
     let text = hay_core::wide(text);
-    let title = hay_core::wide("Hay");
+    let title = hay_core::wide("H-files");
     let mut style = MB_SETFOREGROUND;
     style |= if ask { MB_YESNO | MB_DEFBUTTON2 } else { MB_OK };
     style |= if ask || warning {
@@ -781,7 +781,7 @@ pub(crate) fn start_from_app(keep_settings: bool) -> std::io::Result<()> {
     if crate::update::installed_by_setup()
         && let Some(dir) = exe.parent()
     {
-        // The installer's uninstaller: it runs `--uninstall --quiet` for Hay's own changes, then
+        // The installer's uninstaller: it runs `--uninstall --quiet` for H-files's own changes, then
         // removes the files and the entry in Settings > Apps. The user already confirmed here.
         return std::process::Command::new(dir.join(crate::update::SETUP_UNINSTALLER))
             .arg("/SILENT")
@@ -862,19 +862,19 @@ mod tests {
                 Step::DeleteShortcut(
                     Shortcut::StartMenu,
                     PathBuf::from(
-                        r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Hay.lnk"
+                        r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\H-files.lnk"
                     )
                 ),
                 Step::DeleteShortcut(
                     Shortcut::Startup,
                     PathBuf::from(
-                        r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Hay.lnk"
+                        r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\H-files.lnk"
                     )
                 ),
                 Step::ForgetPasswords,
                 Step::ClearJumpList,
-                Step::DeleteData(PathBuf::from(r"C:\Users\me\AppData\Local\Hay")),
-                Step::DeleteSettings(PathBuf::from(r"C:\Users\me\AppData\Roaming\Hay")),
+                Step::DeleteData(PathBuf::from(r"C:\Users\me\AppData\Local\H-files")),
+                Step::DeleteSettings(PathBuf::from(r"C:\Users\me\AppData\Roaming\H-files")),
                 Step::DeleteExe(PathBuf::from(r"C:\Users\me\AppData\Tools\hay.exe")),
             ]
         );
@@ -885,7 +885,7 @@ mod tests {
     #[test]
     fn another_copy_keeps_what_is_shared() {
         let root = Path::new(r"C:\Users\me\AppData");
-        let other = PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Hay\hay.exe");
+        let other = PathBuf::from(r"C:\Users\me\AppData\Local\Programs\H-files\hay.exe");
         let mut m = machine(root);
         m.service = true;
         m.others = vec![other.clone()];
@@ -898,19 +898,19 @@ mod tests {
                     Step::KeepShared(other.clone()),
                     Step::RestoreFolderHandler {
                         settings: Some(PathBuf::from(
-                            r"C:\Users\me\AppData\Roaming\Hay\settings.json"
+                            r"C:\Users\me\AppData\Roaming\H-files\settings.json"
                         )),
                     },
                     Step::DeleteShortcut(
                         Shortcut::StartMenu,
                         PathBuf::from(
-                            r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Hay.lnk"
+                            r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\H-files.lnk"
                         )
                     ),
                     Step::DeleteShortcut(
                         Shortcut::Startup,
                         PathBuf::from(
-                            r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\Hay.lnk"
+                            r"C:\Users\me\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\H-files.lnk"
                         )
                     ),
                     Step::DeleteExe(PathBuf::from(r"C:\Users\me\AppData\Tools\hay.exe")),
@@ -951,17 +951,17 @@ mod tests {
 
     #[test]
     fn matches_its_own_exe_only() {
-        let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\Hay\hay.exe");
+        let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\H-files\hay.exe");
         assert!(crate::instance::same_file(
             Path::new(r"c:\users\ME\appdata\local\programs\hay\HAY.EXE"),
             exe
         ));
         assert!(!crate::instance::same_file(
-            Path::new(r"D:\Hay\hay.exe"),
+            Path::new(r"D:\H-files\hay.exe"),
             exe
         ));
         assert!(!crate::instance::same_file(
-            Path::new(r"C:\Users\me\AppData\Local\Programs\Hay\hay.exe.old"),
+            Path::new(r"C:\Users\me\AppData\Local\Programs\H-files\hay.exe.old"),
             exe
         ));
     }
@@ -970,7 +970,7 @@ mod tests {
     fn leaves_an_installed_copy_to_its_uninstaller() {
         let root = Path::new(r"C:\Users\me\AppData");
         let mut m = machine(root);
-        m.exe = PathBuf::from(r"C:\Users\me\AppData\Local\Programs\Hay\hay.exe");
+        m.exe = PathBuf::from(r"C:\Users\me\AppData\Local\Programs\H-files\hay.exe");
         m.setup = true;
         let steps = plan(&m, false);
         assert_eq!(steps.last(), Some(&Step::LeaveToSetup));
@@ -980,7 +980,7 @@ mod tests {
                 .any(|s| matches!(s, Step::DeleteShortcut(Shortcut::StartMenu, _))),
             "the installer's shortcut goes with its uninstaller"
         );
-        assert!(steps.contains(&Step::DeleteSettings(root.join("Roaming").join("Hay"))));
+        assert!(steps.contains(&Step::DeleteSettings(root.join("Roaming").join("H-files"))));
         assert!(
             steps
                 .iter()
@@ -1001,11 +1001,11 @@ mod tests {
         );
         assert!(steps.contains(&Step::RestoreFolderHandler {
             settings: Some(PathBuf::from(
-                r"C:\Users\me\AppData\Roaming\Hay\settings.json"
+                r"C:\Users\me\AppData\Roaming\H-files\settings.json"
             ))
         }));
         assert!(steps.contains(&Step::KeepSettings(PathBuf::from(
-            r"C:\Users\me\AppData\Roaming\Hay"
+            r"C:\Users\me\AppData\Roaming\H-files"
         ))));
         assert!(
             !steps.iter().any(|s| matches!(s, Step::DeleteSettings(_))),
@@ -1014,7 +1014,7 @@ mod tests {
         // Passwords go even when settings stay.
         assert!(steps.contains(&Step::ForgetPasswords));
         assert_eq!(steps.last(), Some(&Step::KeepExe(PackageManager::Scoop)));
-        // winget's portable folder too; a plain folder is Hay's to delete.
+        // winget's portable folder too; a plain folder is H-files's to delete.
         let winget = PathBuf::from(
             r"C:\Users\me\AppData\Local\Microsoft\WinGet\Packages\Koimsurai.Hay_x\hay.exe",
         );
@@ -1023,7 +1023,7 @@ mod tests {
             plan(&m, false).last(),
             Some(&Step::KeepExe(PackageManager::Winget))
         );
-        m.exe = PathBuf::from(r"D:\Apps\Hay\hay.exe");
+        m.exe = PathBuf::from(r"D:\Apps\H-files\hay.exe");
         m.manager = crate::update::package_manager_for(&m.exe, &[]);
         assert_eq!(
             plan(&m, false).last(),
@@ -1045,22 +1045,22 @@ mod tests {
                 .any(|s| matches!(s, Step::DeleteShortcut(..) | Step::DeleteSettings(_)))
         );
         assert!(steps.contains(&Step::DeleteData(PathBuf::from(
-            r"C:\Temp\hay-test\Local\Hay"
+            r"C:\Temp\hay-test\Local\H-files"
         ))));
     }
 
     #[test]
     fn refuses_folders_that_are_not_hays_own() {
-        assert!(check_folder(Path::new(r"C:\Users\me\AppData\Roaming\Hay")).is_ok());
+        assert!(check_folder(Path::new(r"C:\Users\me\AppData\Roaming\H-files")).is_ok());
         assert!(check_folder(Path::new(r"C:\Users\me\AppData\Local\hay")).is_ok());
         for bad in [
-            r"C:\Hay",
+            r"C:\H-files",
             r"C:\",
             r"C:\Users\me\AppData\Roaming",
-            r"C:\Users\Hay",
-            r"Hay",
-            r"AppData\Hay",
-            r"C:\Users\me\AppData\Roaming\Hay\..",
+            r"C:\Users\H-files",
+            r"H-files",
+            r"AppData\H-files",
+            r"C:\Users\me\AppData\Roaming\H-files\..",
             r"C:\Users\me\AppData\Roaming\Hayey",
         ] {
             assert!(check_folder(Path::new(bad)).is_err(), "{bad}");
@@ -1072,7 +1072,7 @@ mod tests {
         let tmp_dir = tempfile::tempdir().unwrap();
         let root = tmp_dir.path().to_path_buf();
         let roaming = root.join("Roaming");
-        let hay = roaming.join("Hay");
+        let hay = roaming.join("H-files");
         std::fs::create_dir_all(hay.join("sub")).unwrap();
         std::fs::write(hay.join("settings.json"), b"{}").unwrap();
         std::fs::write(hay.join("sub").join("x.json"), b"{}").unwrap();
@@ -1128,7 +1128,7 @@ mod tests {
     /// as planned, and nothing else changes.
     #[test]
     fn the_settings_stay_when_folders_were_not_handed_back() {
-        let settings = PathBuf::from(r"C:\Users\me\AppData\Roaming\Hay");
+        let settings = PathBuf::from(r"C:\Users\me\AppData\Roaming\H-files");
         assert_eq!(
             after_restore(Step::DeleteSettings(settings.clone()), true),
             Step::KeepForRetry(settings.clone())
@@ -1137,12 +1137,12 @@ mod tests {
             after_restore(Step::DeleteSettings(settings.clone()), false),
             Step::DeleteSettings(settings.clone())
         );
-        let data = PathBuf::from(r"C:\Users\me\AppData\Local\Hay");
+        let data = PathBuf::from(r"C:\Users\me\AppData\Local\H-files");
         assert_eq!(
             after_restore(Step::DeleteData(data.clone()), true),
             Step::DeleteData(data)
         );
-        assert!(label(&Step::KeepForRetry(settings.clone())).contains(r"Roaming\Hay"));
+        assert!(label(&Step::KeepForRetry(settings.clone())).contains(r"Roaming\H-files"));
         assert!(matches!(
             run_step(&Step::KeepForRetry(settings), Path::new(r"C:\x\hay.exe")),
             Outcome::Skipped(_)

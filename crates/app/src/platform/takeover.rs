@@ -1,5 +1,5 @@
-//! "Open folders in Hay": Hay stands in for the system's file manager, so folders other
-//! programs open (and their "Show in folder") show in Hay.
+//! "Open folders in H-files": H-files stands in for the system's file manager, so folders other
+//! programs open (and their "Show in folder") show in H-files.
 //!
 //! What shared code needs of it: [`OpenRequest`], a folder the system's file manager would have
 //! shown, and the entry points main.rs starts, follows the setting with and stops. On Windows
@@ -21,22 +21,22 @@ pub(crate) use super::windows::e_hook::{
     Hook as KeyHook, direct_launch_active as key_skips_handler,
 };
 
-// The system calling the resident Hay to open folders (Windows: the folder verbs' COM class):
-// answering while resident, passing calls on when started for them while another Hay is
-// resident, and the argument the system starts Hay with for that.
+// The system calling the resident H-files to open folders (Windows: the folder verbs' COM class):
+// answering while resident, passing calls on when started for them while another H-files is
+// resident, and the argument the system starts H-files with for that.
 #[cfg(windows)]
 pub(crate) use super::windows::folder_com::{
     forward_until_idle, is_embedding_arg as is_server_start_arg, serve,
 };
 
-// "Show in folder" while Hay is the folder handler: what the caller selects, collected for the
-// running Hay.
+// "Show in folder" while H-files is the folder handler: what the caller selects, collected for the
+// running H-files.
 #[cfg(windows)]
 pub(crate) use super::windows::openinfolder::{
     Linger as ShowInFolder, start as catch_show_in_folder,
 };
 
-// The registration that makes Hay the file manager: whether this process may touch it, keeping
+// The registration that makes H-files the file manager: whether this process may touch it, keeping
 // it in step with the setting, `--restore-explorer`, and what it is now (for a bug report).
 #[cfg(windows)]
 pub(crate) use super::windows::folder_handler::{

@@ -93,7 +93,7 @@ fn a_submenu_filled_when_opened_lists_and_runs_its_items(cx: &mut TestAppContext
     wait_until(cx, &view, "load", loaded(r"C:\p"));
 
     let session = into_more_options(&view, cx);
-    // Empty space: Hay's menu has no Open or Copy, so Windows' stay.
+    // Empty space: H-files's menu has no Open or Copy, so Windows' stay.
     let more_options = vec![
         "Open".to_owned(),
         "—".to_owned(),

@@ -420,7 +420,7 @@ impl Portable for CountingPhone {
 }
 
 /// Copying a phone's folder puts it on the clipboard (as virtual files, for other programs)
-/// without reading a byte from the phone or staging anything (#529); pasting it in Hay copies
+/// without reading a byte from the phone or staging anything (#529); pasting it in H-files copies
 /// the originals straight from the phone, with progress in bytes.
 #[test]
 #[expect(
@@ -540,7 +540,7 @@ fn copying_from_a_phone_downloads_nothing_and_pasting_downloads_with_progress() 
 }
 
 /// A program moved cut remote items out of a folder (#529): every pane showing that folder
-/// relists, the way panes do after Hay's own operations on a server (which sends no change
+/// relists, the way panes do after H-files's own operations on a server (which sends no change
 /// notifications). The folder is a fake local one here; the relist only compares paths.
 #[gpui::test]
 fn a_folder_changed_outside_hay_is_relisted_where_it_shows(cx: &mut TestAppContext) {

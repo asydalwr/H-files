@@ -2,13 +2,13 @@
 //! with" program, settings import).
 //!
 //! `IFileOpenDialog` loads third-party shell extensions (namespace extensions, thumbnail and
-//! preview handlers, icon overlays) into the process that shows it, and Hay never loads those
+//! preview handlers, icon overlays) into the process that shows it, and H-files never loads those
 //! itself (see `shell_host.rs`). So the dialog runs in a short-lived child, `hay.exe
-//! --pick-file`: Hay writes one JSON request line to its stdin, the child shows the dialog
-//! owned by Hay's window (modal to it, as an in-process dialog would be) and writes one JSON
+//! --pick-file`: H-files writes one JSON request line to its stdin, the child shows the dialog
+//! owned by H-files's window (modal to it, as an in-process dialog would be) and writes one JSON
 //! reply line with the chosen path, then exits.
 //!
-//! Hay waits for the reply on a background thread; the UI thread never blocks on the dialog.
+//! H-files waits for the reply on a background thread; the UI thread never blocks on the dialog.
 
 use std::io::{BufRead, BufReader, Write};
 use std::os::windows::ffi::OsStringExt;
@@ -40,7 +40,7 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 #[derive(Debug, Serialize, Deserialize)]
 struct Request {
-    /// Hay's window, which owns the dialog.
+    /// H-files's window, which owns the dialog.
     owner: Option<WindowRef>,
     pick: PickRequest,
 }
@@ -139,7 +139,7 @@ fn show(pick: &PickRequest, owner: Option<WindowRef>) -> Result<Option<PathBuf>,
     Ok(Some(path))
 }
 
-// ───────────────────────── Hay side ─────────────────────────
+// ───────────────────────── H-files side ─────────────────────────
 
 /// Shows the dialog in a child process owned by `owner` and returns the chosen file, or `None`
 /// on cancel. Blocks until the dialog closes; background thread.
@@ -160,8 +160,8 @@ pub fn pick(
         .stderr(Stdio::null())
         .creation_flags(CREATE_NO_WINDOW)
         .spawn()?;
-    // Hay has the foreground; let the child bring its dialog to the front. Ignored: when
-    // refused, the dialog opens behind Hay's window, and there is nothing else to try.
+    // H-files has the foreground; let the child bring its dialog to the front. Ignored: when
+    // refused, the dialog opens behind H-files's window, and there is nothing else to try.
     // SAFETY: plain Win32 call taking the child's PID.
     let _ = unsafe { AllowSetForegroundWindow(child.id()) };
     let mut line = String::new();
@@ -176,13 +176,13 @@ pub fn pick(
     })();
     let _ = child.wait();
     // A modal dialog disables its owner and enables it again when it closes. If the child died
-    // with the dialog open that never happened; don't leave Hay's window disabled.
+    // with the dialog open that never happened; don't leave H-files's window disabled.
     if let Some(owner) = owner {
         let hwnd = HWND(owner.raw() as *mut core::ffi::c_void);
-        // SAFETY: plain Win32 call on Hay's own window handle.
+        // SAFETY: plain Win32 call on H-files's own window handle.
         if !unsafe { IsWindowEnabled(hwnd) }.as_bool() {
             // Its result (whether the window was disabled before) says nothing we need.
-            // SAFETY: plain Win32 call on Hay's own window handle.
+            // SAFETY: plain Win32 call on H-files's own window handle.
             let _ = unsafe { EnableWindow(hwnd, true) };
         }
     }

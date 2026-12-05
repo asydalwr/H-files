@@ -616,7 +616,7 @@ fn letter_is_right_to_left(c: char) -> Option<bool> {
 /// removed text was. When the affix follows a right-to-left letter (precedes one, when
 /// truncating from the start) and the removed text has no left-to-right letter next to
 /// it, a right-to-left mark on its far side makes it right to left too. Otherwise, and
-/// for left-to-right text, the affix is unchanged. Hay (#277).
+/// for left-to-right text, the affix is unchanged. H-files (#277).
 fn directional_affix<'a>(
     kept: &str,
     removed: &str,

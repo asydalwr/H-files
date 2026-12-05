@@ -3,8 +3,8 @@
 //!
 //! - Channels: stable sees stable only; RC sees RC and stable; nightly sees everything. Versions
 //!   compare by SemVer (`0.2.0-nightly.20261110` < `0.2.0-rc.1` < `0.2.0`).
-//! - Downloads go to `%LOCALAPPDATA%\Hay\updates` and are installed only with a valid signature
-//!   from Hay's update key (`update_sig.rs`); the notes shown about an update are signed too.
+//! - Downloads go to `%LOCALAPPDATA%\H-files\updates` and are installed only with a valid signature
+//!   from H-files's update key (`update_sig.rs`); the notes shown about an update are signed too.
 //! - Swap: a running exe can be renamed on Windows, so `hay.exe` -> `hay.exe.old` and the new one
 //!   becomes `hay.exe`, rolled back on failure. Then start the new one
 //!   (`--after-update <old pid>`, which waits for this process to exit before taking over
@@ -122,7 +122,7 @@ pub(crate) enum UpdateError {
     /// The download does not match its published SHA-256.
     #[error("{}", t!("update.bad_hash"))]
     BadHash,
-    /// The download has no signature from Hay's update key, or one for another file or version
+    /// The download has no signature from H-files's update key, or one for another file or version
     /// (`update_sig.rs`): not installed.
     #[error("{}", t!("update.bad_signature"))]
     BadSignature,
@@ -277,7 +277,7 @@ pub(crate) fn check(channel: Channel) -> Result<Option<Release>, UpdateError> {
     Ok(found.map(|release| with_signed_notes(release, repo)))
 }
 
-/// Release asset name of the notes Hay shows about `version` (`cargo xtask publish` signs it).
+/// Release asset name of the notes H-files shows about `version` (`cargo xtask publish` signs it).
 fn notes_asset(version: &str) -> String {
     format!("hay-{version}-notes.md")
 }
@@ -504,7 +504,7 @@ pub(crate) fn download_to(
                 })?;
             }
         }
-        // Nothing is installed without Hay's signature for this very file and version.
+        // Nothing is installed without H-files's signature for this very file and version.
         let signature = if direct {
             signature_direct(&release.sig_url)?
         } else {
@@ -558,7 +558,7 @@ pub(crate) fn install(new_exe: &Path) -> Result<PathBuf, UpdateError> {
 
 /// Puts `new_exe` where `exe` is, keeping the old one as `.old`. The slow copy goes to a file next
 /// to it first, so what's left between the two renames is a moment, not the copy: this also runs
-/// while Windows shuts down, which may end Hay at any point.
+/// while Windows shuts down, which may end H-files at any point.
 fn swap_in(new_exe: &Path, exe: &Path) -> Result<(), UpdateError> {
     let mut staged = exe.as_os_str().to_owned();
     staged.push(".new");
@@ -698,7 +698,7 @@ pub(crate) fn wait_for_previous(args: &[String]) {
 
 // ───────────────────────── Package managers ─────────────────────────
 
-/// Package manager that installed this copy. It owns the exe, so Hay must not replace it.
+/// Package manager that installed this copy. It owns the exe, so H-files must not replace it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum PackageManager {
     Scoop,
@@ -713,19 +713,19 @@ impl PackageManager {
         }
     }
 
-    /// Command that updates Hay through this package manager.
+    /// Command that updates H-files through this package manager.
     pub(crate) const fn update_command(self) -> &'static str {
         match self {
             Self::Scoop => "scoop update hay",
-            Self::Winget => "winget upgrade Koimsurai.Hay",
+            Self::Winget => "winget upgrade Koimsurai.H-files",
         }
     }
 
-    /// Command that removes Hay through this package manager.
+    /// Command that removes H-files through this package manager.
     pub(crate) const fn uninstall_command(self) -> &'static str {
         match self {
             Self::Scoop => "scoop uninstall hay",
-            Self::Winget => "winget uninstall Koimsurai.Hay",
+            Self::Winget => "winget uninstall Koimsurai.H-files",
         }
     }
 }
@@ -933,7 +933,7 @@ pub(crate) fn restart(exe: &Path, cx: &mut App) {
         .spawn();
     match spawned {
         Ok(_) => crate::update_quiet::quit(crate::update_quiet::QuitReason::Update, cx),
-        // The exe was already swapped: put the old one back, or Hay's next start (or the next
+        // The exe was already swapped: put the old one back, or H-files's next start (or the next
         // folder opened) would run what can't start.
         Err(e) => {
             let message = match roll_back(exe) {
@@ -960,11 +960,11 @@ pub(crate) fn release_setup() {
     SETUP_RUNNING.store(false, std::sync::atomic::Ordering::SeqCst);
 }
 
-/// Run the installer without its wizard. Hay stays open: the installer closes it once it starts
+/// Run the installer without its wizard. H-files stays open: the installer closes it once it starts
 /// installing (`hay --quit`, then Windows) and starts the new version when done. Windows first
-/// asks for approval when Hay is installed for all users; if that's declined the installer exits
-/// without changing anything, and Hay, still open, says the update didn't happen. Quitting right
-/// away would leave the user with no Hay and nothing to say why.
+/// asks for approval when H-files is installed for all users; if that's declined the installer exits
+/// without changing anything, and H-files, still open, says the update didn't happen. Quitting right
+/// away would leave the user with no H-files and nothing to say why.
 fn run_setup(exe: &Path, cx: &mut App) {
     use crate::update_quiet::Host as _;
     use std::sync::atomic::Ordering;
@@ -988,14 +988,14 @@ fn run_setup(exe: &Path, cx: &mut App) {
 /// The installer's flags for an update: no wizard, no questions (`installer/hay.iss`).
 pub(crate) const SETUP_SILENT: [&str; 3] = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"];
 /// With [`SETUP_SILENT`] for a per-user install: no RedirectionGuard. Inno Setup would pass it on
-/// to the Hay it starts, which then couldn't open junctions a standard user made (#406), and a
+/// to the H-files it starts, which then couldn't open junctions a standard user made (#406), and a
 /// Setup that runs as the user without approval has nothing for it to guard. An all-users install's
-/// Setup runs elevated and keeps it (Inno Setup 6.7.4 doesn't pass it on to the Hay it starts as
+/// Setup runs elevated and keeps it (Inno Setup 6.7.4 doesn't pass it on to the H-files it starts as
 /// the user).
 pub(crate) const SETUP_NO_REDIRECTION_GUARD: &str = "/NOREDIRECTIONGUARD";
 
 /// What [`run_setup`] and a background update pass the installer: [`SETUP_SILENT`], and
-/// [`SETUP_NO_REDIRECTION_GUARD`] when Hay is installed for this user (`per_user`).
+/// [`SETUP_NO_REDIRECTION_GUARD`] when H-files is installed for this user (`per_user`).
 pub(crate) fn setup_flags(per_user: bool) -> Vec<&'static str> {
     let mut flags = SETUP_SILENT.to_vec();
     if per_user {
@@ -1003,7 +1003,7 @@ pub(crate) fn setup_flags(per_user: bool) -> Vec<&'static str> {
     }
     flags
 }
-/// The installer starts Hay again when it is done, with the tabs that were open.
+/// The installer starts H-files again when it is done, with the tabs that were open.
 pub(crate) const SETUP_LAUNCH: &str = "/LAUNCH";
 /// With [`SETUP_LAUNCH`]: in the background instead, no window (`--background`).
 pub(crate) const SETUP_BACKGROUND: &str = "/BACKGROUND";
@@ -1117,7 +1117,7 @@ pub(crate) fn channel_changed(channel: Channel, cx: &mut App) {
 }
 
 /// Least time between two automatic checks. A release can follow another within hours (0.10.0
-/// and 0.10.1 came out the same day), so Hay looks about once an hour, as VS Code does; just
+/// and 0.10.1 came out the same day), so H-files looks about once an hour, as VS Code does; just
 /// under the hour, so the hourly timer in `lib.rs` isn't skipped by a few seconds' drift. When
 /// many people share one address the API limit falls back to the releases feed (`check`).
 const CHECK_EVERY_SECS: u64 = 50 * 60;
@@ -1277,7 +1277,7 @@ mod tests {
             format!(
                 "<entry>\n<id>tag:github.com,2008:Repository/1/{tag}</id>\n\
                  <link rel=\"alternate\" type=\"text/html\" \
-                 href=\"https://github.com/o/r/releases/tag/{tag}\"/>\n<title>Hay {tag}</title>\n\
+                 href=\"https://github.com/o/r/releases/tag/{tag}\"/>\n<title>H-files {tag}</title>\n\
                  <content type=\"html\">{content}</content>\n</entry>\n"
             )
         };
@@ -1381,12 +1381,12 @@ mod tests {
     #[ignore = "network"]
     fn live_channels() {
         let json = crate::platform::http::get_text(
-            "https://api.github.com/repos/asydalwr/Hay/releases?per_page=30",
+            "https://api.github.com/repos/asydalwr/H-files/releases?per_page=30",
             &["Accept: application/vnd.github+json"],
         )
         .unwrap();
         let feed =
-            crate::platform::http::get_text("https://github.com/asydalwr/Hay/releases.atom", &[])
+            crate::platform::http::get_text("https://github.com/asydalwr/H-files/releases.atom", &[])
                 .unwrap();
         for (current, channel) in [
             (v("0.3.0"), Channel::Stable),
@@ -1395,7 +1395,7 @@ mod tests {
         ] {
             let api = pick_for(&json, channel, &current, "-setup").unwrap();
             let from_feed =
-                pick_from_feed_for(&feed, "asydalwr/Hay", channel, &current, "-setup").unwrap();
+                pick_from_feed_for(&feed, "asydalwr/H-files", channel, &current, "-setup").unwrap();
             assert_eq!(
                 (&from_feed.version, &from_feed.exe_url, &from_feed.sha_url),
                 (&api.version, &api.exe_url, &api.sha_url),
@@ -1405,7 +1405,7 @@ mod tests {
         }
         assert!(pick(&json, Channel::Stable, &v("0.3.0")).is_none_or(|r| !r.version.contains('-')));
         let latest =
-            pick_from_feed_for(&feed, "asydalwr/Hay", Channel::Stable, &v("0.5.2"), "").unwrap();
+            pick_from_feed_for(&feed, "asydalwr/H-files", Channel::Stable, &v("0.5.2"), "").unwrap();
         let sha = crate::platform::http::get_text(latest.sha_url.as_deref().unwrap(), &[]).unwrap();
         assert_eq!(sha.split_whitespace().next().map(str::len), Some(64));
         assert!(latest.notes.starts_with("### ") && latest.notes.contains("\n\n### "));
@@ -1419,7 +1419,7 @@ mod tests {
     fn live_download_through_a_proxy() {
         let proxy = std::env::var("HAY_TEST_PROXY").expect("HAY_TEST_PROXY=host:port");
         crate::update_route::set(&proxy);
-        let url = "https://github.com/asydalwr/Hay/releases/download/v0.8.1/hay-0.8.1-setup.exe";
+        let url = "https://github.com/asydalwr/H-files/releases/download/v0.8.1/hay-0.8.1-setup.exe";
         let tmp_dir = tempfile::tempdir().unwrap();
         let path = tmp_dir.path().join("hay-live-route.exe");
         let mut file = std::fs::OpenOptions::new()

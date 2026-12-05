@@ -2,7 +2,7 @@
 //! Details pane shows them: frame size, length and bitrate.
 //!
 //! The property system loads the property handler registered for the file type, which may be a
-//! third party's, and media parsers can hang or crash on a damaged file: Hay calls this only in
+//! third party's, and media parsers can hang or crash on a damaged file: H-files calls this only in
 //! its thumbnail host process (`thumb_host.rs`), like video thumbnails.
 
 use std::path::Path;

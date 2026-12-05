@@ -100,7 +100,7 @@ enum Menu {
 #[derive(Clone, Debug, PartialEq, Eq)]
 enum Go {
     Folder(PathBuf),
-    /// Hay's Home page (the workspace opens it).
+    /// H-files's Home page (the workspace opens it).
     Home,
 }
 

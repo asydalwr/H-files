@@ -1,6 +1,6 @@
 [package]
 name = "hay-app"
-description = "Hay: a fast file explorer for Windows (GPUI app and Windows integration)"
+description = "H-files: a fast file explorer for Windows (GPUI app and Windows integration)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -42,7 +42,7 @@ parking_lot.workspace = true
 percent-encoding.workspace = true
 thiserror.workspace = true
 
-# Hay is Windows-only for now; on other targets build.rs stops with a clear message instead of
+# H-files is Windows-only for now; on other targets build.rs stops with a clear message instead of
 # these failing to build (#57).
 [target.'cfg(windows)'.dependencies]
 hay-indexd.workspace = true
@@ -73,7 +73,7 @@ features = [
     "Win32_System_Memory",
     "Win32_System_Ole",
     "Win32_System_Pipes",
-    # The uninstaller finds Hay's other processes (EnumProcesses)
+    # The uninstaller finds H-files's other processes (EnumProcesses)
     "Win32_System_ProcessStatus",
     # The HKEY field in SHELLEXECUTEINFOW, and the folder handler registration (folder_handler.rs)
     "Win32_System_Registry",

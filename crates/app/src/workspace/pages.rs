@@ -481,12 +481,12 @@ impl Workspace {
             })
             .map(|(title, _)| title);
         if let Some(page) = page {
-            return format!("{page} - Hay");
+            return format!("{page} - H-files");
         }
         let explorer = view.read(cx);
         match explorer.display_path() {
-            Some(_) => format!("{} - Hay", explorer.tab_title()),
-            None => "Hay".into(),
+            Some(_) => format!("{} - H-files", explorer.tab_title()),
+            None => "H-files".into(),
         }
     }
 

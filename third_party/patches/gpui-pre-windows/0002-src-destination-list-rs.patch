@@ -1,4 +1,4 @@
-Hay's changes to src/destination_list.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/destination_list.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/destination_list.rs b/src/destination_list.rs
 index d6967c01d2410fa5cfa6a5ed7b255a6a6872238f..9ba33ec3159c358890887e2d4802a76e6403ba11 100644
@@ -18,7 +18,7 @@ index d6967c01d2410fa5cfa6a5ed7b255a6a6872238f..9ba33ec3159c358890887e2d4802a76e
              unsafe { shell_link.GetDescription(&mut buffer)? };
 -            let len = unsafe { u_strlen(buffer.as_ptr()) };
 -            String::from_utf16_lossy(&buffer[..len as usize])
-+            // Hay: not ICU's `u_strlen`, so icuuc.dll isn't needed (it is missing on some stripped
++            // H-files: not ICU's `u_strlen`, so icuuc.dll isn't needed (it is missing on some stripped
 +            // Windows installs). See third_party/README.md.
 +            let len = buffer.iter().position(|&c| c == 0).unwrap_or(buffer.len());
 +            String::from_utf16_lossy(&buffer[..len])

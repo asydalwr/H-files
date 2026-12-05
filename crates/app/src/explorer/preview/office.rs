@@ -1,11 +1,11 @@
 //! Office Open XML previews (`.docx`, `.xlsx`, `.pptx`) for the preview pane and Quick Look.
 //!
-//! Parsing is Hay's own (`hay_core::office`, zip + XML) and runs on the preview thread; Office,
-//! COM and shell preview handlers are never involved, so no third-party code runs in Hay's
+//! Parsing is H-files's own (`hay_core::office`, zip + XML) and runs on the preview thread; Office,
+//! COM and shell preview handlers are never involved, so no third-party code runs in H-files's
 //! process. Documents show their text with basic structure, workbooks one sheet as a grid (Quick
 //! Look has sheet tabs; other sheets load on demand), presentations their slides as text cards:
 //! scrolled through in the pane (the embedded thumbnail standing in for the first), turned with
-//! the PDF page keys in Quick Look. Hay has no slide renderer; the thumbnail is the only picture.
+//! the PDF page keys in Quick Look. H-files has no slide renderer; the thumbnail is the only picture.
 //!
 //! The old binary formats (`.doc`, `.xls`, `.ppt`) are deliberately not parsed: OLE binary
 //! formats are large to support for little gain, so they keep the kind icon like other files.

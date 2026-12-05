@@ -1,6 +1,6 @@
 //! Command line for the background service: `hay-indexd.exe <command>`, or
 //! `hay.exe --indexd <command>` in the single-exe build. Reads the NTFS USN journal and hands
-//! changes to Hay as paths. Installing it is opt-in.
+//! changes to H-files as paths. Installing it is opt-in.
 //!
 //! ```text
 //! hay-indexd install --user <SID>   install, or add a user (admin)
@@ -120,7 +120,7 @@ pub fn run(args: Vec<String>, prefix: Option<&'static str>) -> ExitCode {
     }
 }
 
-/// Reads the MFT once, builds the listing with Hay's rules and prints stats only (writes nothing).
+/// Reads the MFT once, builds the listing with H-files's rules and prints stats only (writes nothing).
 fn mft_probe(args: &[String]) -> ExitCode {
     let root = args.get(1).filter(|a| !a.starts_with("--"));
     let root = PathBuf::from(root.map_or(r"C:\", String::as_str));

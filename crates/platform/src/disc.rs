@@ -3,7 +3,7 @@
 //! The facts are read by the system's own module (`windows::optical`); the decision is here so it
 //! is the same on every system and a test can feed it facts without a drive.
 
-/// What a drive's disc is, as far as Hay can tell without reading it.
+/// What a drive's disc is, as far as H-files can tell without reading it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum DiscMedia {
     /// Not an optical drive (or not a local drive at all).

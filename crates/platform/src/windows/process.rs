@@ -1,5 +1,5 @@
-//! Hay's own processes: their priority and memory while they wait in the background (the
-//! resident Hay, the context menu host), and how the helper processes Hay starts are started.
+//! H-files's own processes: their priority and memory while they wait in the background (the
+//! resident H-files, the context menu host), and how the helper processes H-files starts are started.
 
 use std::os::windows::io::AsRawHandle as _;
 use std::os::windows::process::CommandExt as _;
@@ -24,7 +24,7 @@ const BELOW_NORMAL_PRIORITY_CLASS: u32 = 0x0000_4000;
 /// No console at all for the new process, not even an inherited one.
 const DETACHED_PROCESS: u32 = 0x0000_0008;
 
-/// `command` starts its process without a console window (a debug build of Hay is a console
+/// `command` starts its process without a console window (a debug build of H-files is a console
 /// program).
 pub fn without_console(command: &mut Command) -> &mut Command {
     command.creation_flags(CREATE_NO_WINDOW)
@@ -42,9 +42,9 @@ pub fn as_background_helper(command: &mut Command) -> &mut Command {
     command.creation_flags(CREATE_NO_WINDOW | BELOW_NORMAL_PRIORITY_CLASS)
 }
 
-/// Lets the process `pid` bring its windows to the front while Hay owns the foreground.
+/// Lets the process `pid` bring its windows to the front while H-files owns the foreground.
 pub fn allow_foreground(pid: u32) {
-    // Ignored: only a hint to Windows. When it is refused, the helper's window opens behind Hay's
+    // Ignored: only a hint to Windows. When it is refused, the helper's window opens behind H-files's
     // instead of in front, and there is nothing else to try.
     // SAFETY: plain Win32 call taking the process's PID.
     let _ = unsafe { AllowSetForegroundWindow(pid) };
@@ -185,13 +185,13 @@ pub fn set_memory_priority_low(low: bool) {
     }
 }
 
-/// The job helper processes run in, created once and kept open until Hay exits (as a raw value:
+/// The job helper processes run in, created once and kept open until H-files exits (as a raw value:
 /// handles aren't Send).
 static JOB: OnceLock<Option<isize>> = OnceLock::new();
 
-/// Puts a helper process (the thumbnail host) in a job object that ends its processes when Hay's
-/// last handle to it closes, which happens when Hay exits however it exits. Without it a
-/// thumbnail host stuck in a decoder would outlive Hay.
+/// Puts a helper process (the thumbnail host) in a job object that ends its processes when H-files's
+/// last handle to it closes, which happens when H-files exits however it exits. Without it a
+/// thumbnail host stuck in a decoder would outlive H-files.
 pub fn end_with_hay(child: &Child) {
     use windows::Win32::Foundation::HANDLE;
     use windows::Win32::System::JobObjects::{
@@ -218,7 +218,7 @@ pub fn end_with_hay(child: &Child) {
         }
         .ok()?;
         let raw = (*job).0 as isize;
-        // Deliberately kept open for the process's lifetime: closing Hay's last handle to the job
+        // Deliberately kept open for the process's lifetime: closing H-files's last handle to the job
         // is what ends the helpers.
         std::mem::forget(job);
         Some(raw)
@@ -229,7 +229,7 @@ pub fn end_with_hay(child: &Child) {
             AssignProcessToJobObject(HANDLE(job as *mut _), HANDLE(child.as_raw_handle().cast()))
         };
         if let Err(err) = assigned {
-            log::info!("thumbnail host: not in a job ({err}); it may outlive Hay if stuck");
+            log::info!("thumbnail host: not in a job ({err}); it may outlive H-files if stuck");
         }
     }
 }

@@ -6,8 +6,8 @@
 //!   Only resource checks are skipped: the app defers a rebuild in battery saver, which would make
 //!   the benchmark wait forever.
 //! - The index is written to a fresh folder under `%TEMP%` that is deleted afterwards. The user's
-//!   real index, settings and logs (`%APPDATA%\Hay`, `%LOCALAPPDATA%\Hay`) are never touched.
-//! - Headless: no window, tray or single-instance pipe, so a running Hay is left alone. Logging
+//!   real index, settings and logs (`%APPDATA%\H-files`, `%LOCALAPPDATA%\H-files`) are never touched.
+//! - Headless: no window, tray or single-instance pipe, so a running H-files is left alone. Logging
 //!   is off unless `RUST_LOG` is set, then it goes to stderr.
 //! - Release builds are GUI programs without a console, so the report goes to the console of the
 //!   terminal that launched it (`AttachConsole`), and to `--bench-out` (appended) when given. cmd
@@ -361,7 +361,7 @@ struct Report {
 }
 
 fn header(version: &str) -> String {
-    format!("Hay {version} index benchmark\n")
+    format!("H-files {version} index benchmark\n")
 }
 
 impl Report {
@@ -497,7 +497,7 @@ mod tests {
         };
         assert_eq!(
             format!("{}{}", header("0.1.0"), report.body()),
-            "Hay 0.1.0 index benchmark\n\
+            "H-files 0.1.0 index benchmark\n\
              \x20 C:\\  NTFS master file table (search service)\n\
              \x20 D:\\  directory walk (not NTFS, or the search service didn't answer)\n\
              \x20 items      3,992,215\n\
@@ -545,7 +545,7 @@ mod tests {
         assert_eq!(leftover_pid(name), Some(4242));
         assert_eq!(leftover_pid("hay-bench-index-"), None);
         assert_eq!(leftover_pid("hay-bench-index-x1"), None);
-        assert_eq!(leftover_pid("Hay"), None);
+        assert_eq!(leftover_pid("H-files"), None);
     }
 
     #[test]

@@ -1,4 +1,4 @@
-//! GPUI tests: dragging and dropping, inside Hay and out to Windows.
+//! GPUI tests: dragging and dropping, inside H-files and out to Windows.
 
 use super::*;
 
@@ -25,7 +25,7 @@ fn dragging_files_out_of_the_window_hands_them_to_windows(cx: &mut TestAppContex
     cx.run_until_parked();
     assert!(
         shell.dragged_out.lock().is_empty(),
-        "still inside the window: Hay's own drag"
+        "still inside the window: H-files's own drag"
     );
     // The drag image is built in the background.
     wait_for_drag_image(cx);
@@ -44,11 +44,11 @@ fn dragging_files_out_of_the_window_hands_them_to_windows(cx: &mut TestAppContex
         [Some((PathBuf::from(r"C:\o\b.txt"), 1))],
         "image should show the item under the cursor"
     );
-    cx.update(|_, cx| assert!(!cx.has_active_drag(), "Hay's own drag should have ended"));
+    cx.update(|_, cx| assert!(!cx.has_active_drag(), "H-files's own drag should have ended"));
 }
 
-/// A drag over another program's window on top of Hay (a launcher toolbar, an always-on-top
-/// window) goes to Windows drag and drop even inside Hay's bounds, so the drop lands there
+/// A drag over another program's window on top of H-files (a launcher toolbar, an always-on-top
+/// window) goes to Windows drag and drop even inside H-files's bounds, so the drop lands there
 /// instead of moving the files into the pane underneath (#128).
 #[gpui::test]
 fn dragging_over_a_window_on_top_of_hay_hands_off_to_windows(cx: &mut TestAppContext) {
@@ -83,14 +83,14 @@ fn dragging_over_a_window_on_top_of_hay_hands_off_to_windows(cx: &mut TestAppCon
         *shell.dragged_out.lock(),
         [vec![PathBuf::from(r"C:\o\b.txt")]]
     );
-    cx.update(|_, cx| assert!(!cx.has_active_drag(), "Hay's own drag should have ended"));
-    assert!(shell.ops().is_empty(), "nothing moved inside Hay");
+    cx.update(|_, cx| assert!(!cx.has_active_drag(), "H-files's own drag should have ended"));
+    assert!(shell.ops().is_empty(), "nothing moved inside H-files");
 }
 
 /// #326: Alt+Tab in the middle of a drag. Another program takes the mouse, and the window is told
 /// the press is over (our GPUI patch sends a release far outside): the files go to Windows drag
 /// and drop, which goes on across the switch. It is marked as handed over after a lost press, so
-/// it drops only once Windows has seen the button down (Hay can't tell from the background).
+/// it drops only once Windows has seen the button down (H-files can't tell from the background).
 /// A press lost before any drag started hands nothing over.
 #[gpui::test]
 fn alt_tab_mid_drag_hands_the_files_to_windows(cx: &mut TestAppContext) {
@@ -139,10 +139,10 @@ fn alt_tab_mid_drag_hands_the_files_to_windows(cx: &mut TestAppContext) {
         assert!(!cx.has_active_drag());
         assert!(!cx.has_global::<crate::explorer::DraggingOutside>());
     });
-    assert!(shell.ops().is_empty(), "nothing moved inside Hay");
+    assert!(shell.ops().is_empty(), "nothing moved inside H-files");
 }
 
-/// Dragging out and back in: Windows drag is cancelled and Hay's own drag resumes. Dropping on a
+/// Dragging out and back in: Windows drag is cancelled and H-files's own drag resumes. Dropping on a
 /// folder still moves (not the copy GPUI always reports), and dragging out again hands off to
 /// Windows again.
 #[gpui::test]
@@ -179,7 +179,7 @@ fn dragging_back_into_the_window_resumes_hays_own_drag(cx: &mut TestAppContext) 
     cx.update(|_, cx| {
         assert!(
             cx.has_active_drag(),
-            "dragged back in: Hay's own drag should continue"
+            "dragged back in: H-files's own drag should continue"
         );
         assert!(
             cx.has_global::<crate::explorer::PendingDragOut>(),
@@ -571,7 +571,7 @@ fn right_button_drag_asks_what_to_do_on_drop(cx: &mut TestAppContext) {
     );
     cx.run_until_parked();
     cx.update(|_, cx| {
-        assert!(cx.has_active_drag(), "the right button started Hay's drag");
+        assert!(cx.has_active_drag(), "the right button started H-files's drag");
         assert!(cx.has_global::<crate::explorer::RightDrag>());
     });
     cx.simulate_mouse_move(on_sub, Some(MouseButton::Right), Modifiers::none());

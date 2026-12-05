@@ -204,7 +204,7 @@ pub(super) enum SidebarAction {
     DisconnectDrive(PathBuf),
     /// Eject a removable drive.
     EjectDrive(PathBuf),
-    /// Rename a mapped drive or network place in place (the name is Hay's own).
+    /// Rename a mapped drive or network place in place (the name is H-files's own).
     RenamePlace(PathBuf),
     /// Give a favorite a name of its own, shown on its tile or row (#259).
     RenameFavorite(PathBuf),
@@ -277,7 +277,7 @@ pub(super) enum MenuFor {
     HomeFavorite,
 }
 
-/// The icon on the left of a menu row, as the file list's menu has one on each of Hay's own
+/// The icon on the left of a menu row, as the file list's menu has one on each of H-files's own
 /// rows. `None`: the row keeps the icon's room empty.
 const fn menu_glyph(action: &SidebarAction) -> Option<Icon> {
     use SidebarAction as A;
@@ -418,7 +418,7 @@ fn is_system_drive(path: &Path) -> bool {
     })
 }
 
-/// The menu of a recent file on Home. "Open file location" goes to it in Hay, as the same row
+/// The menu of a recent file on Home. "Open file location" goes to it in H-files, as the same row
 /// does for a shortcut in the file list (File Explorer's rows say "Windows File Explorer").
 pub(super) fn file_menu(path: &Path) -> Vec<SidebarRow> {
     let path = path.to_path_buf();
@@ -1322,7 +1322,7 @@ pub(super) fn place_default_name(
         .then(|| remote_label(path))
 }
 
-/// Button next to the Network header: opens Hay's "Add network location" dialog.
+/// Button next to the Network header: opens H-files's "Add network location" dialog.
 fn map_drive_button(cx: &mut Context<Workspace>) -> impl IntoElement + use<> {
     div()
         .id("map-network-drive")
@@ -1361,7 +1361,7 @@ fn loading_row(indent: Pixels) -> AnyElement {
         .into_any_element()
 }
 
-/// Lets sidebar items accept dropped files, from Hay or from Windows Explorer.
+/// Lets sidebar items accept dropped files, from H-files or from Windows Explorer.
 trait FileDropTarget: Sized {
     fn with_file_drop(self, dest: Rc<Path>, cx: &mut Context<Workspace>) -> Self;
 }
@@ -3868,7 +3868,7 @@ impl Workspace {
 
     // --- Renaming favorites (#259) ---
 
-    /// Starts renaming a favorite in its tile or row. The name is Hay's own and shows only for
+    /// Starts renaming a favorite in its tile or row. The name is H-files's own and shows only for
     /// the favorite; the folder keeps its name everywhere else.
     fn start_favorite_rename(&mut self, path: &Path, window: &mut Window, cx: &mut Context<Self>) {
         let places = Arc::clone(&self.active_view().read(cx).places);
@@ -4310,8 +4310,8 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Moves every tab showing a folder on `drive` to the user folder, so nothing in Hay keeps
-    /// the drive busy. Used by Hay's own eject and when Windows asks to remove the drive.
+    /// Moves every tab showing a folder on `drive` to the user folder, so nothing in H-files keeps
+    /// the drive busy. Used by H-files's own eject and when Windows asks to remove the drive.
     pub(crate) fn leave_drive(&mut self, drive: &Path, cx: &mut Context<Self>) {
         let home = super::home();
         let views: Vec<_> = self
@@ -4341,7 +4341,7 @@ impl Workspace {
         }
     }
 
-    /// Moves tabs on this drive to the user folder first (Hay's own watchers must not block the eject),
+    /// Moves tabs on this drive to the user folder first (H-files's own watchers must not block the eject),
     /// then asks Windows to eject. Reports who holds the drive if it is in use.
     fn eject_drive(&mut self, drive: PathBuf, cx: &mut Context<Self>) {
         self.leave_drive(&drive, cx);
@@ -4415,7 +4415,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Windows' own map/disconnect network drive dialog, used when chosen from Hay's dialog.
+    /// Windows' own map/disconnect network drive dialog, used when chosen from H-files's dialog.
     /// It has "Reconnect at sign-in", which is left for the user to decide there.
     pub(super) fn system_drive_dialog(
         &mut self,
@@ -4657,7 +4657,7 @@ impl Workspace {
         )
     }
 
-    /// Right click on the draggable title bar area: Hay's window menu instead of the Windows system menu.
+    /// Right click on the draggable title bar area: H-files's window menu instead of the Windows system menu.
     pub(crate) fn open_window_menu(
         &mut self,
         position: Point<Pixels>,
@@ -5426,7 +5426,7 @@ pub(crate) fn reload_places_everywhere(cx: &mut App) {
     }
 }
 
-/// A remote folder changed outside Hay's own operations (a program moved cut items out of it,
+/// A remote folder changed outside H-files's own operations (a program moved cut items out of it,
 /// #529): the panes showing it, in every window, relist.
 pub(crate) fn reload_remote_everywhere(folder: &Path, cx: &mut App) {
     for window in cx.windows() {

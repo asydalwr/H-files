@@ -2,7 +2,7 @@
 //! whose `desktop.ini` names it, such as the user folder's Desktop, Documents and Downloads in a
 //! language other than English (`LocalizedResourceName=@%SystemRoot%\system32\shell32.dll,-21769`),
 //! or gives it an icon (`IconResource=cover.ico,0`). Windows reads `desktop.ini` only for folders
-//! with the read-only or system attribute, and so does Hay. Icons are only read: Hay never
+//! with the read-only or system attribute, and so does H-files. Icons are only read: H-files never
 //! writes a `desktop.ini` for one.
 
 use std::path::{Path, PathBuf};
@@ -58,7 +58,7 @@ pub(crate) fn icon_file(dir: &Path, spec_file: &str, expand: impl Fn(&str) -> St
 
 /// Whether `file` and `index` are an icon Windows itself gives the folders it makes (Documents,
 /// Downloads, Music...: a resource id, negative, in a library under the Windows folder `windows`).
-/// Those keep Hay's own icons; an icon the user picked, even from a Windows library (a positive
+/// Those keep H-files's own icons; an icon the user picked, even from a Windows library (a positive
 /// index, as the Change Icon dialog writes it), is shown.
 pub(crate) fn is_windows_default(file: &Path, index: i32, windows: &Path) -> bool {
     let windows = windows

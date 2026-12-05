@@ -6,7 +6,7 @@
 //! - **Changes**: one recursive watch per root. Changed paths accumulate briefly, then get `stat`ed
 //!   in the background (attributes only, no open, so cloud placeholders aren't downloaded) and
 //!   recorded in the [`Overlay`], which checkpoints save (also when quitting), so a restart that
-//!   loads the saved index as is still has what was seen while Hay ran.
+//!   loads the saved index as is still has what was seen while H-files ran.
 //! - **Merge**: when the overlay grows too large, it is folded into a new saved index
 //!   ([`Index::merged`]) without walking again.
 //! - **Rebuild**: when too many changes arrive at once or watch events are lost (buffer overflow);
@@ -237,7 +237,7 @@ pub enum Rebuild {
     /// The saved index was built with other roots, build-folder or exclusion settings.
     SettingsChanged,
     /// Older than [`IndexOptions::refresh_after`] (volumes without the journal miss changes
-    /// made while Hay was closed).
+    /// made while H-files was closed).
     Stale,
     /// The saved journal position doesn't connect to the journal on disk (recreated, wrapped).
     JournalMismatch,
@@ -565,7 +565,7 @@ impl IndexService {
                     Start::Resume(_) => shared.build(Rebuild::Stale),
                     Start::Build(reason) => shared.build(reason),
                     Start::NoJournal if shared.is_stale() => shared.build(shared.stale_reason()),
-                    // Cheap to rewalk (only changed folders): catch up on what changed while Hay
+                    // Cheap to rewalk (only changed folders): catch up on what changed while H-files
                     // was closed, so the index is current again.
                     Start::NoJournal
                         if shared.opts.incremental && shared.index.read().is_some() =>
@@ -1667,7 +1667,7 @@ impl Shared {
     /// Whether the index is known to hold what's on disk now: every journaled root is caught
     /// up, and the others were walked in this run while the folder watcher was working, which
     /// it still is. Not so for a saved index of a share loaded at startup (changes made while
-    /// Hay was closed aren't in it), or once the watcher failed or lost events (until a walk
+    /// H-files was closed aren't in it), or once the watcher failed or lost events (until a walk
     /// after watching again).
     fn is_current(&self) -> bool {
         let journaled = self.journaled.lock().clone();
@@ -3030,7 +3030,7 @@ mod tests {
         assert!(found(&svc, "$R1").is_empty());
     }
 
-    /// Without the journal, what the watcher saw while Hay ran is saved with the index: a file
+    /// Without the journal, what the watcher saw while H-files ran is saved with the index: a file
     /// added then is found after a restart that loads the saved index as is (fresh enough, no
     /// walk), whether a periodic checkpoint or the one at quit (`save_changes`) has it.
     #[test]
@@ -3413,7 +3413,7 @@ mod tests {
             wait("journal caught up", || svc.status().live);
             assert_eq!(fs.watcher_count(Path::new(r"C:\")), 0, "journal, no watch");
         }
-        // While Hay is closed: add one, delete one, move a folder in.
+        // While H-files is closed: add one, delete one, move a folder in.
         fs.add_file(me, "new-report.md", 1);
         journal.push(me.join("new-report.md"), false);
         fs.remove(me, "report.docx");
@@ -3482,7 +3482,7 @@ mod tests {
             wait("journal caught up", || svc.status().live);
             assert_eq!(found(&svc, "report").len(), 3);
         }
-        // While Hay is closed: `build` is deleted and made again, `app` is swapped for a new
+        // While H-files is closed: `build` is deleted and made again, `app` is swapped for a new
         // folder moved in under the same name.
         fs.remove_dir(&build);
         journal.push(&build, false);

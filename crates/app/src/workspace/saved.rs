@@ -113,7 +113,7 @@ impl Workspace {
         let Some(pane) = tab.panes.get_mut(pane_ix) else {
             return;
         };
-        // The mark of "Open folders in Hay" (#285) holds only while this side stays on its folder.
+        // The mark of "Open folders in H-files" (#285) holds only while this side stays on its folder.
         if pane
             .early
             .as_ref()

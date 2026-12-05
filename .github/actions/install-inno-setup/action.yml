@@ -1,7 +1,7 @@
 # Installs the Inno Setup that builds installer/hay.iss and points ISCC at it (xtask reads ISCC
 # first, so a different Inno Setup on the runner image isn't used).
 #
-# 6.7.4 or later: 6.7.0 to 6.7.3 pass Windows' RedirectionGuard on to the Hay that Setup starts,
+# 6.7.4 or later: 6.7.0 to 6.7.3 pass Windows' RedirectionGuard on to the H-files that Setup starts,
 # which then can't open junctions such as Scoop's `current` (#406). Chocolatey only has 6.7.1, so
 # it comes from the project's own release, checked against its SHA-256 (the release asset's
 # `digest`). Update the version and the hash together.

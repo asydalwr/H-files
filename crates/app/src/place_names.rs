@@ -1,7 +1,7 @@
 //! Custom names for mapped network drives, network places and saved remote locations, and the
 //! names given to favorites (#259).
 //!
-//! Kept in Hay's settings only: Windows' own drive label, its registry and `MountPoints2` are never
+//! Kept in H-files's settings only: Windows' own drive label, its registry and `MountPoints2` are never
 //! touched. An empty name (or the default one) removes the entry and brings the default name back.
 
 use std::collections::BTreeMap;

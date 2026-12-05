@@ -9,7 +9,7 @@ use std::borrow::Cow;
 
 use gpui::{AssetSource, Result, SharedString};
 
-/// GPUI's asset source for Hay: the icons (`icons/<name>.svg`) and the progress ring's arcs
+/// GPUI's asset source for H-files: the icons (`icons/<name>.svg`) and the progress ring's arcs
 /// (`ring/...`).
 pub struct Assets;
 

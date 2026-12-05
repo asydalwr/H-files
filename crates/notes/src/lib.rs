@@ -1,5 +1,5 @@
 //! hay-notes: release notes in English, Traditional and Simplified Chinese, the changeset format
-//! and the `CHANGELOG*.md` files. Shared by xtask (which writes them) and Hay's What's new page
+//! and the `CHANGELOG*.md` files. Shared by xtask (which writes them) and H-files's What's new page
 //! (`crates/app/src/whats_new.rs`, which reads them), so both agree on the format.
 //!
 //! A changeset is English first, then a block per translation:

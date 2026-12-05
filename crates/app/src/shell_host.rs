@@ -1,7 +1,7 @@
 //! The Windows context menu ("More options") is read and invoked in a separate
 //! process, `hay.exe --shell-host`.
 //!
-//! Hay never loads third-party shell extensions in its own process, so a crashing or
+//! H-files never loads third-party shell extensions in its own process, so a crashing or
 //! hung extension can't take it down. Reading the menu always loads them, hence:
 //!
 //! - A standby host starts in the background and reads one menu up front, so slow
@@ -9,7 +9,7 @@
 //! - The host is asked to read as soon as the context menu opens (`platform/src/windows/menu.rs`
 //!   runs inside it), so the menu is usually ready by the time "More options" is reached.
 //! - A read past the timeout means the host is stuck: kill it and start a new one later.
-//!   A crash looks the same to Hay: the read just fails.
+//!   A crash looks the same to H-files: the read just fails.
 //! - An invoked item runs in the host that read it (some commands open dialogs or keep
 //!   working in the background). That host then retires: it takes no new requests and
 //!   exits once its windows have been closed for a while. A spare takes its place at once.
@@ -17,7 +17,7 @@
 //!   (EcoQoS, low memory priority), then gives its memory back to Windows until it takes over:
 //!   about 0 MB in use instead of about 10 MB, and its first read is only a few ms slower than a
 //!   warm host's, against about 1.2 s for a host started then (#278).
-//! - A host that only read menus exits as soon as Hay closes it (Hay quitting, the installer
+//! - A host that only read menus exits as soon as H-files closes it (H-files quitting, the installer
 //!   replacing the exe): nothing of the user's is running in it.
 //! - A host is replaced after [`RECYCLE_AFTER`] menus: some Windows extensions leave a thread
 //!   behind every time they are loaded (Work Folders, `WorkfoldersShell.dll`, on a PC where it
@@ -30,7 +30,7 @@
 //! - A submenu filled only when opened (`platform::context_menu::fill_submenu`) is filled in the
 //!   host that read its menu, answered the same way.
 //!
-//! Transport is one JSON message per line over stdin/stdout. Hay reads and writes on
+//! Transport is one JSON message per line over stdin/stdout. H-files reads and writes on
 //! dedicated threads; the UI thread never waits on the host.
 
 use std::collections::HashMap;
@@ -97,7 +97,7 @@ enum HostRequest {
         #[serde(default)]
         extended: bool,
         handler: MenuHandler,
-        /// Hay's menu asking; older menus' extension menus are released.
+        /// H-files's menu asking; older menus' extension menus are released.
         group: u64,
     },
     /// A submenu its extension fills only when opened (answered when ready, beside a whole menu
@@ -154,7 +154,7 @@ struct HostReply {
 
 // ───────────────────────── Host side ─────────────────────────
 
-/// Entry point of `hay.exe --shell-host`. Serves requests from stdin until Hay closes it.
+/// Entry point of `hay.exe --shell-host`. Serves requests from stdin until H-files closes it.
 pub(crate) fn run() {
     if std::env::args_os().nth(2).is_some_and(|a| a == SPARE_ARG) {
         spare::begin();
@@ -412,7 +412,7 @@ fn warm_up() {
     {
         crate::platform::context_menu::release(menu.session);
     }
-    // Send To, which Hay lists itself (#278).
+    // Send To, which H-files lists itself (#278).
     crate::platform::context_menu::warm_send_to(&exe);
 }
 
@@ -656,7 +656,7 @@ mod idle {
 
 /// A spare host, one waiting to take over, until it is asked anything: it warms up at low
 /// priority (EcoQoS, low memory priority), then gives its memory back to Windows and stays under
-/// [`CAP`] until it takes over. Unlike Hay itself (`resident.rs`), a spare may never be used, and
+/// [`CAP`] until it takes over. Unlike H-files itself (`resident.rs`), a spare may never be used, and
 /// its next read pays only a few ms for it.
 mod spare {
     use std::time::Duration;
@@ -736,7 +736,7 @@ mod spare {
     }
 }
 
-// ───────────────────────── Hay side ─────────────────────────
+// ───────────────────────── H-files side ─────────────────────────
 
 /// Requests awaiting a reply. `None` once the host has exited, so later requests fail
 /// instead of waiting forever.
@@ -772,15 +772,15 @@ const RETIRED_LINGER: Duration = Duration::from_secs(60);
 /// When the host last failed to start (antivirus or group policy blocking child
 /// processes). Retries are suppressed for a while and [`ShellError::HostBlocked`] is reported.
 ///
-/// There is deliberately no fallback to reading in Hay's own process: that loads
-/// third-party shell extensions into Hay and has crashed it in practice.
+/// There is deliberately no fallback to reading in H-files's own process: that loads
+/// third-party shell extensions into H-files and has crashed it in practice.
 static SPAWN_FAILED: Mutex<Option<std::time::Instant>> = Mutex::new(None);
 const SPAWN_RETRY_AFTER: Duration = Duration::from_secs(30);
-/// High 32 bits of the session for menus read inside Hay's process.
+/// High 32 bits of the session for menus read inside H-files's process.
 const IN_PROCESS: u64 = 0;
 
 /// Whether menus are read in the host process. Only `HAY_NO_SHELL_HOST` turns this off,
-/// for development and debugging; extensions then load into Hay and "More options" is
+/// for development and debugging; extensions then load into H-files and "More options" is
 /// read only when opened.
 pub(crate) fn isolated() -> bool {
     static FORCED_OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
@@ -796,7 +796,7 @@ enum SpawnError {
     /// `HAY_TEST_HOST_BLOCKED` is set (simulates a machine that blocks child processes).
     #[error("{}", t!("menu.host_start_failed", error = "HAY_TEST_HOST_BLOCKED"))]
     TestBlocked,
-    /// Hay's own exe path is unknown.
+    /// H-files's own exe path is unknown.
     #[error("{0}")]
     Exe(#[source] std::io::Error),
     /// The child process could not be started.
@@ -1090,7 +1090,7 @@ pub(crate) fn menu_handlers(
 }
 
 /// One extension's menu, read in the host on a thread of its own, and how long that took.
-/// `group` is Hay's menu asking. A hung extension isn't killed here: the whole menu read beside
+/// `group` is H-files's menu asking. A hung extension isn't killed here: the whole menu read beside
 /// it hangs on it too, and that one restarts the host. Call from a background thread.
 pub(crate) fn query_handler(
     paths: &[PathBuf],
@@ -1176,7 +1176,7 @@ pub(crate) fn invoke(
         .take_if(|h| h.generation == generation)
         .or_else(|| RETIRED.lock().take_if(|h| h.generation == generation))
         .ok_or(ShellError::MenuExpired)?;
-    // Hay owns the foreground; let the host bring any dialog the command opens to the front.
+    // H-files owns the foreground; let the host bring any dialog the command opens to the front.
     crate::platform::sys::allow_foreground(host.child.id());
     let wait = submit(&host, |id| HostRequest::Invoke {
         id,
@@ -1391,7 +1391,7 @@ mod tests {
         match &second.result {
             Ok(Reply::Menu(menu)) => {
                 assert!(count(&menu.entries) > 3, "{menu:?}");
-                // Built-in items carry canonical verbs, which Hay uses to drop duplicates.
+                // Built-in items carry canonical verbs, which H-files uses to drop duplicates.
                 assert!(
                     menu.entries.iter().any(|e| matches!(
                         e,
@@ -1458,7 +1458,7 @@ mod tests {
         host.join().unwrap();
     }
 
-    /// A host that only read menus doesn't linger once Hay closes it, so quitting Hay (or the
+    /// A host that only read menus doesn't linger once H-files closes it, so quitting H-files (or the
     /// installer replacing the exe) isn't held up by it.
     #[test]
     fn a_host_without_commands_exits_when_closed() {

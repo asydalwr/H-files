@@ -1,5 +1,5 @@
 //! WebDAV client (RFC 4918 subset): PROPFIND depth 1 for listing, GET, PUT, MKCOL, MOVE and
-//! DELETE. HTTP itself goes through a [`Transport`] (WinHTTP in Hay, so Windows' certificate
+//! DELETE. HTTP itself goes through a [`Transport`] (WinHTTP in H-files, so Windows' certificate
 //! store and proxy settings apply).
 //!
 //! Only Basic authentication, and only over HTTPS (or to this computer): Basic sends the password

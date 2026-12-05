@@ -13,7 +13,7 @@ use windows::Win32::{
             D3D11_FEATURE_D3D10_X_HARDWARE_OPTIONS, D3D11_FEATURE_DATA_D3D10_X_HARDWARE_OPTIONS,
             D3D11_SDK_VERSION, D3D11CreateDevice, ID3D11Device, ID3D11DeviceContext,
         },
-        // Hay: `IDXGIDevice3` for `release_idle_memory`.
+        // H-files: `IDXGIDevice3` for `release_idle_memory`.
         Dxgi::{
             CreateDXGIFactory2, DXGI_CREATE_FACTORY_DEBUG, DXGI_CREATE_FACTORY_FLAGS,
             IDXGIAdapter1, IDXGIDevice3, IDXGIFactory6,
@@ -22,7 +22,7 @@ use windows::Win32::{
 };
 use windows::core::Interface;
 
-// Hay: for `PendingDevices` and the per-device `ShaderCache`.
+// H-files: for `PendingDevices` and the per-device `ShaderCache`.
 use std::{
     sync::{Arc, mpsc},
     time::Instant,
@@ -44,11 +44,11 @@ pub(crate) fn try_to_recover_from_device_lost<T>(mut f: impl FnMut() -> Result<T
         .context("DirectXRenderer failed to recover from lost device after multiple attempts")
 }
 
-/// Hay: the LUID of the adapter the devices were last made on (0 until then), high part over
+/// H-files: the LUID of the adapter the devices were last made on (0 until then), high part over
 /// low part.
 static ADAPTER_LUID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
-/// Hay: the LUID of the graphics adapter windows render with (`LUID::HighPart` in the upper 32
+/// H-files: the LUID of the graphics adapter windows render with (`LUID::HighPart` in the upper 32
 /// bits), so another process can make textures this one can open (see `gpui::SharedTexture`);
 /// `None` before the devices are made. It changes when they are made again after a device lost.
 pub fn adapter_luid() -> Option<u64> {
@@ -62,7 +62,7 @@ pub(crate) struct DirectXDevices {
     pub(crate) dxgi_factory: IDXGIFactory6,
     pub(crate) device: ID3D11Device,
     pub(crate) device_context: ID3D11DeviceContext,
-    /// Hay: the renderer's shaders for `device`, shared by every window (see [`ShaderCache`]).
+    /// H-files: the renderer's shaders for `device`, shared by every window (see [`ShaderCache`]).
     pub(crate) shaders: Arc<ShaderCache>,
 }
 
@@ -85,7 +85,7 @@ impl DirectXDevices {
             }
             _ => unreachable!(),
         }
-        // Hay: which adapter renders, for processes that share textures with this one.
+        // H-files: which adapter renders, for processes that share textures with this one.
         if let Ok(desc) = unsafe { adapter.GetDesc1() } {
             let luid = desc.AdapterLuid;
             ADAPTER_LUID.store(
@@ -103,7 +103,7 @@ impl DirectXDevices {
         })
     }
 
-    /// Hay: gives back the memory the driver still holds for windows that are gone, keeping the
+    /// H-files: gives back the memory the driver still holds for windows that are gone, keeping the
     /// device. Only for when no window is open: it unbinds everything from the immediate context,
     /// and a window's renderer binds what it draws with again (its rasterizer state when it is
     /// made, the rest every frame).
@@ -125,7 +125,7 @@ impl DirectXDevices {
     }
 }
 
-/// Hay: DirectX devices being made on a thread of their own.
+/// H-files: DirectX devices being made on a thread of their own.
 ///
 /// Making the devices loads the graphics driver, and with the renderer's shaders that took about
 /// 220 ms of a 370 ms cold start on the UI thread, before the app could do anything else. The
@@ -341,7 +341,7 @@ mod tests {
         Ok(())
     }
 
-    /// Hay: what the last window left behind is given back, and the device goes on working for
+    /// H-files: what the last window left behind is given back, and the device goes on working for
     /// the next window.
     #[test]
     fn releasing_idle_memory_keeps_the_device() -> Result<()> {

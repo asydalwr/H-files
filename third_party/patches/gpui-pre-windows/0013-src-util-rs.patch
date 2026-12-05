@@ -1,4 +1,4 @@
-Hay's changes to src/util.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/util.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/util.rs b/src/util.rs
 index b3badd84d104b123ab7e6cdb3129034641ead4f7..7633b5451e08735cf30dfba287da65aefc1b5cc1 100644

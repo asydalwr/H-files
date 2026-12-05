@@ -1,6 +1,6 @@
 name: uia-scan
 
-# Starts Hay on a Windows runner and reads its UI Automation tree the way a screen reader does:
+# Starts H-files on a Windows runner and reads its UI Automation tree the way a screen reader does:
 # controls without names, buttons that cannot be invoked, focusable elements missing from the tree,
 # and a Tab walk that must move focus and come back round (no keyboard trap), on a folder page and
 # on Home. Findings are annotated and listed in the job summary. Run by hand they fail the job

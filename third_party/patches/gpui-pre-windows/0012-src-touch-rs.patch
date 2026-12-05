@@ -1,4 +1,4 @@
-Hay's changes to src/touch.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/touch.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/touch.rs b/src/touch.rs
 new file mode 100644
@@ -6,7 +6,7 @@ index 0000000000000000000000000000000000000000..722f1b9747f0dce4f849f92be1c0f435
 --- /dev/null
 +++ b/src/touch.rs
 @@ -0,0 +1,186 @@
-+//! Hay: touch screen contacts as GPUI touch events (see third_party/README.md).
++//! H-files: touch screen contacts as GPUI touch events (see third_party/README.md).
 +//!
 +//! Upstream leaves `WM_POINTER*` to `DefWindowProc`, which turns a finger into a mouse: a drag on
 +//! a list made a marquee or dragged files instead of scrolling (#378). GPUI's core already has a

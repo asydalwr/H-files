@@ -16,11 +16,11 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Eng. Hayder Fuad"
       VALUE "LegalCopyright", "(C) Eng. Hayder Fuad - Phone/WhatsApp: +967776797221 - Email: asydalwr@gmail.com"
-      VALUE "FileDescription", "Hay"
+      VALUE "FileDescription", "H-files"
       VALUE "FileVersion", "@VERSION@"
       VALUE "InternalName", "hay"
       VALUE "OriginalFilename", "hay.exe"
-      VALUE "ProductName", "Hay"
+      VALUE "ProductName", "H-files"
       VALUE "ProductVersion", "@VERSION@"
     END
   END

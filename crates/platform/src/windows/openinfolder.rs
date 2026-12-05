@@ -1,4 +1,4 @@
-//! "Show in folder" while Hay is the folder handler: a stand-in for the Explorer window the caller
+//! "Show in folder" while H-files is the folder handler: a stand-in for the Explorer window the caller
 //! is waiting for.
 //!
 //! `SHOpenFolderAndSelectItems` (browsers' "Show in folder", VS Code's reveal, ...) starts the
@@ -7,7 +7,7 @@
 //! select. Without a window to find it waits 20 s and gives up (`E_ABORT`), selecting nothing;
 //! Chromium runs these one after another, so the next "Show in folder" waits behind it.
 //!
-//! While Hay handles a folder, this module registers a small invisible shell window for that
+//! While H-files handles a folder, this module registers a small invisible shell window for that
 //! folder (`RegisterPending` + `Register`, like the Files app's launcher, `OpenInFolder.cpp`,
 //! including its use of the desktop folder's `ParseDisplayName`; see [`folder_locations`]), answers the
 //! caller's `SelectItem` calls and hands the collected items back. The window lives for a few
@@ -188,7 +188,7 @@ mod com {
             Ok(VARIANT_TRUE)
         }
         fn Type(&self) -> Res<BSTR> {
-            Ok(BSTR::from("Hay"))
+            Ok(BSTR::from("H-files"))
         }
         fn Left(&self) -> Res<i32> {
             Ok(0)
@@ -239,7 +239,7 @@ mod com {
             Err(E_NOTIMPL.into())
         }
         fn Name(&self) -> Res<BSTR> {
-            Ok(BSTR::from("Hay"))
+            Ok(BSTR::from("H-files"))
         }
         fn HWND(&self) -> Res<SHANDLE_PTR> {
             Ok(SHANDLE_PTR(self.hwnd.0 as isize))
@@ -636,7 +636,7 @@ fn register(
         CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WINDOW_EX_STYLE(0),
             class,
-            windows::core::w!("Hay"),
+            windows::core::w!("H-files"),
             WINDOW_STYLE(0),
             0,
             0,

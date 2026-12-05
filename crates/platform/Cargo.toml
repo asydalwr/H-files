@@ -1,6 +1,6 @@
 [package]
 name = "hay-platform"
-description = "Hay's operating system layer: what the app asks of the system (file operations, the shell's menus, drives, the Recycle Bin, ...), behind neutral types"
+description = "H-files's operating system layer: what the app asks of the system (file operations, the shell's menus, drives, the Recycle Bin, ...), behind neutral types"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -46,7 +46,7 @@ features = [
     "Win32_Devices_DeviceAndDriverInstallation",
     "Win32_Foundation",
     "Win32_Globalization",
-    # Video in Quick Look: the video host's device on Hay's adapter and the textures it shares
+    # Video in Quick Look: the video host's device on H-files's adapter and the textures it shares
     # (windows/video.rs)
     "Win32_Graphics_Direct3D",
     "Win32_Graphics_Direct3D11",
@@ -110,13 +110,13 @@ features = [
     "Wdk_Storage_FileSystem",
     # RtlGetVersion, to detect Windows 11 for Mica
     "Wdk_System_SystemServices",
-    # Launcher command lines and parents for "Open folders in Hay" (NtQueryInformationProcess)
+    # Launcher command lines and parents for "Open folders in H-files" (NtQueryInformationProcess)
     "Wdk_System_Threading",
-    # New windows of File Explorer's launcher, for "Open folders in Hay" (SetWinEventHook)
+    # New windows of File Explorer's launcher, for "Open folders in H-files" (SetWinEventHook)
     "Win32_UI_Accessibility",
     # System image list (IImageList) for drag images
     "Win32_UI_Controls",
-    # Re-enable Hay's window if the file dialog process dies while modal (EnableWindow)
+    # Re-enable H-files's window if the file dialog process dies while modal (EnableWindow)
     "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_Shell",
     "Win32_UI_Shell_Common",

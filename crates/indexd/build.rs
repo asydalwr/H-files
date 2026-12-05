@@ -5,7 +5,7 @@ fn main() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         println!(
             "cargo::error=hay-indexd is Windows-only (it reads the NTFS master file table). \
-             Hay builds for Windows only for now: https://github.com/asydalwr/Hay#faq"
+             H-files builds for Windows only for now: https://github.com/asydalwr/H-files#faq"
         );
     }
 }

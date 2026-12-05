@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest something Hay should do.
+description: Suggest something H-files should do.
 labels: [enhancement]
 body:
   - type: markdown
@@ -7,7 +7,7 @@ body:
       value: |
         **One request per issue.** Got several ideas? Open an issue for each, so each one can be discussed, planned and closed on its own.
 
-        **Interface or design idea?** Please read [About UI and design suggestions](https://github.com/asydalwr/Hay/discussions/620) first.
+        **Interface or design idea?** Please read [About UI and design suggestions](https://github.com/asydalwr/H-files/discussions/620) first.
   - type: textarea
     id: problem
     attributes:
@@ -18,7 +18,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: How could Hay help?
+      label: How could H-files help?
   - type: textarea
     id: elsewhere
     attributes:

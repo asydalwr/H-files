@@ -117,7 +117,7 @@ fn home_lists_the_ten_most_recent_files(cx: &mut TestAppContext) {
     assert_eq!(listed[9], PathBuf::from(r"C:\docs\file9.txt"));
 }
 
-/// #330: a drive plugged in while Hay runs shows in the sidebar of every window right away,
+/// #330: a drive plugged in while H-files runs shows in the sidebar of every window right away,
 /// not only after a restart, and goes away when pulled out.
 #[gpui::test]
 fn a_drive_plugged_in_shows_in_the_sidebar(cx: &mut TestAppContext) {

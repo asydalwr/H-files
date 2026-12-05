@@ -2,14 +2,14 @@
 blank_issues_enabled: true
 contact_links:
   - name: Question or how-to
-    url: https://github.com/asydalwr/Hay/discussions/categories/q-a
-    about: Ask how to do something in Hay. Answers stay searchable for others.
+    url: https://github.com/asydalwr/H-files/discussions/categories/q-a
+    about: Ask how to do something in H-files. Answers stay searchable for others.
   - name: Interface and design ideas
-    url: https://github.com/asydalwr/Hay/discussions/620
-    about: How suggestions about Hay's interface are weighed. Worth a read before suggesting a design change.
+    url: https://github.com/asydalwr/H-files/discussions/620
+    about: How suggestions about H-files's interface are weighed. Worth a read before suggesting a design change.
   - name: Scripts and integrations
-    url: https://github.com/asydalwr/Hay/discussions/categories/show-and-tell
-    about: Share or find scripts that work with Hay (AutoHotkey, launchers, the --api interface).
+    url: https://github.com/asydalwr/H-files/discussions/categories/show-and-tell
+    about: Share or find scripts that work with H-files (AutoHotkey, launchers, the --api interface).
   - name: Security vulnerability
-    url: https://github.com/asydalwr/Hay/security/advisories/new
+    url: https://github.com/asydalwr/H-files/security/advisories/new
     about: Please report security issues privately, not in a public issue.

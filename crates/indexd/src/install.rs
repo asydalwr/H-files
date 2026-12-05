@@ -1,7 +1,7 @@
-//! Installs and removes the service. Needs admin; Hay launches it through a UAC prompt.
+//! Installs and removes the service. Needs admin; H-files launches it through a UAC prompt.
 //!
 //! Safeguards:
-//! - The binary is copied to `%ProgramFiles%\Hay` (admin-writable only) and the service points
+//! - The binary is copied to `%ProgramFiles%\H-files` (admin-writable only) and the service points
 //!   at that copy. A SYSTEM service running from a user-writable path could be swapped out for
 //!   privilege escalation.
 //! - Demand start only (not at boot); it exits on its own when idle.
@@ -33,10 +33,10 @@ use windows::Win32::System::Threading::{OpenProcess, PROCESS_SYNCHRONIZE, WaitFo
 use windows::Win32::UI::Shell::{FOLDERID_ProgramFiles, KNOWN_FOLDER_FLAG, SHGetKnownFolderPath};
 use windows::core::{Owned, PCWSTR, PWSTR};
 
-const DISPLAY_NAME: &str = "Hay Index";
-const DESCRIPTION: &str = "Lets Hay see file changes on NTFS drives instantly, including \
-    changes made while Hay was closed (reads the change journal; never reads file contents). \
-    Installed only when you choose it in Hay; remove it there.";
+const DISPLAY_NAME: &str = "H-files Index";
+const DESCRIPTION: &str = "Lets H-files see file changes on NTFS drives instantly, including \
+    changes made while H-files was closed (reads the change journal; never reads file contents). \
+    Installed only when you choose it in H-files; remove it there.";
 
 /// A service or service control manager handle, closed when dropped.
 struct Handle(Owned<SC_HANDLE>);
@@ -180,7 +180,7 @@ pub(crate) enum InstallError {
     },
 }
 
-/// `%ProgramFiles%\Hay\hay-indexd.exe`. The location comes from the system, not environment
+/// `%ProgramFiles%\H-files\hay-indexd.exe`. The location comes from the system, not environment
 /// variables: users can change those and point a SYSTEM service at their own folder.
 pub(crate) fn install_path() -> Option<PathBuf> {
     // SAFETY: the string is allocated by the system and freed with CoTaskMemFree below.
@@ -190,7 +190,7 @@ pub(crate) fn install_path() -> Option<PathBuf> {
     let dir = unsafe { raw.to_string() }.ok();
     // SAFETY: raw was allocated by SHGetKnownFolderPath.
     unsafe { CoTaskMemFree(Some(raw.0.cast())) };
-    Some(PathBuf::from(dir?).join("Hay").join("hay-indexd.exe"))
+    Some(PathBuf::from(dir?).join("H-files").join("hay-indexd.exe"))
 }
 
 fn manager(access: u32) -> Result<Handle, InstallError> {
@@ -573,11 +573,11 @@ mod tests {
 
     #[test]
     fn command_line_round_trips_the_allowed_users() {
-        let exe = Path::new(r"C:\Program Files\Hay\hay-indexd.exe");
+        let exe = Path::new(r"C:\Program Files\H-files\hay-indexd.exe");
         let cmd = command_line(exe, &[ME.into(), YOU.into()]);
         assert_eq!(
             cmd,
-            format!(r#""C:\Program Files\Hay\hay-indexd.exe" run --allow {ME} --allow {YOU}"#)
+            format!(r#""C:\Program Files\H-files\hay-indexd.exe" run --allow {ME} --allow {YOU}"#)
         );
         assert_eq!(parse_allowed(&cmd), [ME, YOU]);
         assert_eq!(
@@ -599,7 +599,7 @@ mod tests {
     #[test]
     fn installs_under_program_files() {
         let p = install_path().unwrap();
-        assert!(p.ends_with(r"Hay\hay-indexd.exe"));
+        assert!(p.ends_with(r"H-files\hay-indexd.exe"));
         assert!(p.starts_with(std::env::var("ProgramFiles").unwrap()));
     }
 }

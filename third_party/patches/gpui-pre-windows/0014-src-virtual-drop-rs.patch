@@ -1,4 +1,4 @@
-Hay's changes to src/virtual_drop.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/virtual_drop.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/virtual_drop.rs b/src/virtual_drop.rs
 new file mode 100644
@@ -6,7 +6,7 @@ index 0000000000000000000000000000000000000000..3b125348f8aa90eeb255f14bb91e5b77
 --- /dev/null
 +++ b/src/virtual_drop.rs
 @@ -0,0 +1,215 @@
-+//! Hay: drops of virtual files.
++//! H-files: drops of virtual files.
 +//!
 +//! Some sources don't list files on disk (`CF_HDROP`). They describe each item with
 +//! `FileGroupDescriptorW` (or the ANSI `FileGroupDescriptor`) and hand over its bytes through

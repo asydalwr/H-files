@@ -1,12 +1,12 @@
 # Integration API
 
 Launchers, dialog helpers and scripts (ALTRun, Listary, AutoHotkey, PowerShell...) can read what
-Hay shows and ask it to open a folder or run a command. This page is the whole interface: one
+H-files shows and ask it to open a folder or run a command. This page is the whole interface: one
 JSON format, reachable two ways.
 
 ## Principles
 
-- There is only this one interface. Hay has no code for any single tool.
+- There is only this one interface. H-files has no code for any single tool.
 - Two things are guaranteed: the JSON format (version 1) and the command ids, which are the same
   ids Settings › Keyboard shortcuts stores, so they don't change anyway.
 - Additions only: later versions add fields, location kinds, commands and error codes, never
@@ -15,28 +15,28 @@ JSON format, reachable two ways.
 - Nothing that changes files is available: no delete, move, paste, new folder, undo or redo.
 - Local only: no network, no settings to turn it on.
 
-## Finding Hay's windows
+## Finding H-files's windows
 
-- Every Hay window has the window class `HayWindow`. Menus, tooltips and other popups have a
+- Every H-files window has the window class `HayWindow`. Menus, tooltips and other popups have a
   different class (`HayWindow.Popup`), so a search for `HayWindow` never finds one.
-- Windows are in Windows' Z-order. The Hay window used last is the frontmost `HayWindow`
+- Windows are in Windows' Z-order. The H-files window used last is the frontmost `HayWindow`
   (`WinExist("ahk_class HayWindow")` in AutoHotkey, `FindWindow(L"HayWindow", NULL)` in C).
 
 ## Two channels, the same JSON
 
 ### 1. `WM_COPYDATA` (fast, for dialog jumps and hotkeys)
 
-- Request: send `WM_COPYDATA` to an Hay window, with `wParam` = your own window and
+- Request: send `WM_COPYDATA` to an H-files window, with `wParam` = your own window and
   `COPYDATASTRUCT`:
   - `dwData` = `0x454B5241` ("HAY")
   - `lpData` / `cbData` = the request, UTF-8 JSON (a terminating NUL is optional)
-- Reply: while it handles the message, Hay sends a `WM_COPYDATA` back to your window (the
+- Reply: while it handles the message, H-files sends a `WM_COPYDATA` back to your window (the
   `wParam` you passed), with `dwData` = `0x454B5241` and the UTF-8 JSON reply (no terminating
   NUL), then returns `TRUE`. It is the way Total Commander answers; no process is started.
-- Use `SendMessageTimeout` with `SMTO_ABORTIFHUNG`, so a busy Hay never holds you up.
+- Use `SendMessageTimeout` with `SMTO_ABORTIFHUNG`, so a busy H-files never holds you up.
 - `WM_COPYDATA` with any other `dwData` is not answered (the message returns `FALSE`).
 - `open` and `run` act on the window the message was sent to. A message sent to a window that
-  isn't one of Hay's main windows (Properties) acts on the window used last.
+  isn't one of H-files's main windows (Properties) acts on the window used last.
 - Windows doesn't let a program send `WM_COPYDATA` to a program running as administrator unless
   it runs as administrator too.
 
@@ -51,16 +51,16 @@ echo {"v":1,"cmd":"state"} | hay.exe --api -
   on the command line.
 - The reply is printed to standard output as one line of UTF-8 JSON. The exit code is 0, or 1
   for an error reply.
-- When Hay is already running, the command asks it through Hay's single instance pipe.
-- When no Hay is running, `state` replies `{"v":1,"windows":[]}` and `commands` is answered
-  without starting Hay. `open` and `run` start Hay in the background first, and then do what
+- When H-files is already running, the command asks it through H-files's single instance pipe.
+- When no H-files is running, `state` replies `{"v":1,"windows":[]}` and `commands` is answered
+  without starting H-files. `open` and `run` start H-files in the background first, and then do what
   was asked.
-- `open` and `run` act on the Hay window used last.
+- `open` and `run` act on the H-files window used last.
 - A relative `path` is taken from the folder the command runs in.
 - `hay.exe "D:\Folder"` keeps working as before (in single window mode it opens a tab in the
   window used last).
 - `hay.exe --search "text"` opens a new window that searches the whole computer for `text`
-  (the same as Ctrl+K and typing it). It starts Hay when none is running.
+  (the same as Ctrl+K and typing it). It starts H-files when none is running.
 
 ## Requests
 
@@ -77,7 +77,7 @@ ignored.
 `open` details:
 
 - `path` is a full path: a folder, a drive (`D:\`), a share (`\\server\share`) or a server
-  location Hay can open (`sftp://...`).
+  location H-files can open (`sftp://...`).
 - A file's path opens its folder with the file selected.
 - `select` holds names of items in that folder (`"report.docx"`); a full path counts as its name.
 - With no window open (only the notification area icon), a window opens on `path`.
@@ -121,7 +121,7 @@ ignored.
 }
 ```
 
-- The structure is Hay's own: windows, their tabs, and each tab's panes (two in split view).
+- The structure is H-files's own: windows, their tabs, and each tab's panes (two in split view).
 - Each level has exactly one `active: true`. `windows` are front to back (Z-order), so the first,
   active window is the one used last.
 - `hwnd` is the window's handle in hex, for sending it `WM_COPYDATA` or activating it.
@@ -129,7 +129,7 @@ ignored.
   result under the cursor, also as a full path.
 - With `"selection": false` in the request the panes have no `selection` field. A tool that only
   needs the folders (dialog jumps, a folder list) should ask this way: with thousands of items
-  selected the full reply runs to megabytes, built while Hay's window waits.
+  selected the full reply runs to megabytes, built while H-files's window waits.
 - Keys may come in any order.
 
 `location.kind` (more kinds may be added):
@@ -154,7 +154,7 @@ its `kind` is `folder` and treats every other kind as no folder.
 
 `ok` means the request was accepted: the path exists (or couldn't be checked in time, a share
 that doesn't answer, say) and the command is known and allowed. Opening and running then happen
-right after the reply. A `run` of a command that moves keyboard focus into Hay (the command
+right after the reply. A `run` of a command that moves keyboard focus into H-files (the command
 palette, the path bar, the search boxes, Settings...) also brings the window to the front; other
 commands leave the foreground alone.
 
@@ -164,7 +164,7 @@ commands leave the foreground alone.
 { "v": 1, "commands": [ { "id": "new_tab", "name": "New tab" }, { "id": "refresh", "name": "Refresh" } ] }
 ```
 
-`name` is in Hay's interface language.
+`name` is in H-files's interface language.
 
 ### Errors
 
@@ -179,7 +179,7 @@ commands leave the foreground alone.
 | `unsupported_version` | `v` is not `1` |
 | `not_allowed` | `run` of a command that changes files |
 | `not_found` | `open` of a path that doesn't exist |
-| `unavailable` | Command line only: Hay is running but didn't answer in time |
+| `unavailable` | Command line only: H-files is running but didn't answer in time |
 
 `message` is English text for people; tools should look at `code`.
 
@@ -193,7 +193,7 @@ them. Commands added later that change files are left out the same way.
 
 ### AutoHotkey v2
 
-The current folder of the Hay window used last (`JSON.Load` is from any JSON library for
+The current folder of the H-files window used last (`JSON.Load` is from any JSON library for
 AutoHotkey v2):
 
 ```ahk
@@ -240,7 +240,7 @@ HayReply(wParam, lParam, msg, hwnd) {
 }
 ```
 
-Open a folder in Hay with two files selected:
+Open a folder in H-files with two files selected:
 
 ```ahk
 HayAsk(WinExist("ahk_class HayWindow")
@@ -250,7 +250,7 @@ HayAsk(WinExist("ahk_class HayWindow")
 ### PowerShell
 
 Write the JSON as it is, in Windows PowerShell 5.1 and PowerShell 7 alike. (5.1 drops the
-quotes inside an argument it passes to a program; Hay then reads the request from its raw
+quotes inside an argument it passes to a program; H-files then reads the request from its raw
 command line, where it is intact.)
 
 The folders of every tab:

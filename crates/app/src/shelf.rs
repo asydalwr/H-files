@@ -5,7 +5,7 @@
 //! - Items that no longer exist stay listed as missing until removed. Existence is rechecked on a
 //!   background thread (on activation, after file operations, when the shelf opens).
 //! - Items moved out of the shelf leave it once the move is done; copies stay.
-//! - Kept across restarts in `%APPDATA%\Hay\shelf.json`, read and written on background threads
+//! - Kept across restarts in `%APPDATA%\H-files\shelf.json`, read and written on background threads
 //!   only (like the folder views; see `folder_views.rs` for why it isn't in `settings.json`).
 
 use std::collections::HashSet;
@@ -227,7 +227,7 @@ fn save(path: &Path, items: Vec<ShelfItem>) -> Result<(), ShelfError> {
     hay_core::fs::replace_file(path, &tmp, json).map_err(write_err)
 }
 
-/// `%APPDATA%\Hay\shelf.json`, next to the settings.
+/// `%APPDATA%\H-files\shelf.json`, next to the settings.
 pub(crate) fn default_path() -> Option<PathBuf> {
     crate::paths::roaming_file("shelf.json")
 }

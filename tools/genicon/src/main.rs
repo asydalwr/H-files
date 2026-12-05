@@ -1,4 +1,4 @@
-//! Generates Hay's icons:
+//! Generates H-files's icons:
 //!
 //!   cargo run -p genicon
 //!

@@ -1,6 +1,6 @@
 # Patched upstream crates
 
-Copies of crates.io packages with Hay's fixes on top. `[patch.crates-io]` in the workspace
+Copies of crates.io packages with H-files's fixes on top. `[patch.crates-io]` in the workspace
 `Cargo.toml` uses them instead of the published version. They keep their own license
 (`LICENSE-APACHE`) and are listed in `THIRD_PARTY_LICENSES.md` like any other dependency.
 
@@ -97,17 +97,17 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   changes nothing; `is_opaque_rectangle` is the shader's test of the same name (a quad it missed
   would not be drawn, `opaque_rectangles_match_the_shader`). `RUST_LOG=gpui_windows=debug` logs
   each time the buffer is made or dropped. Per window pixel: the swap chain's 3 buffers take 12
-  bytes. 0.3.11 added 20 for the path intermediate textures (one of them 4x MSAA), which Hay
+  bytes. 0.3.11 added 20 for the path intermediate textures (one of them 4x MSAA), which H-files
   made only while paths were drawn; 0.3.14 draws paths in tiles without them (that half of this
   patch is gone), and adds the 4 of the depth buffer. So a window now takes 12 bytes per pixel
   on frames without opaque rectangles and 16 with them (upstream: 16 always). A window that
-  draws an opaque rectangle costs 4 bytes per pixel more than with 0.3.11 and Hay's patch, about
+  draws an opaque rectangle costs 4 bytes per pixel more than with 0.3.11 and H-files's patch, about
   21 MB for a maximized window on a 2880x1800 screen. On GPUs that share system memory
   (integrated graphics), that memory counts as the process's private bytes. (#95)
 - Idle vsync (`src/frame_gate.rs`, new; `src/platform.rs` `begin_vsync_thread`; `src/window.rs`
   `frame_waker`, `schedule_frame` and `draw`; `src/events.rs` `draw_window`, `report_visibility`,
   and the resize failure path). Upstream, the `VSyncProvider` thread invalidates every window on
-  every vblank, so an idle Hay woke its UI thread about twice per refresh (about 1,300 context
+  every vblank, so an idle H-files woke its UI thread about twice per refresh (about 1,300 context
   switches a second at 164 Hz), minimized, or with no window at all in the tray. GPUI's core
   already calls a window's `frame_waker` and `schedule_frame` whenever it needs a frame, and
   macOS uses that to pause its display link; Windows returned no waker. With this change:
@@ -133,7 +133,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
 - `src/window.rs` `PlatformWindow::start_window_move` (upstream's Windows window leaves the
   default, which does nothing): posts `WM_NCLBUTTONDOWN` with `HTCAPTION` at the cursor after
   `ReleaseCapture`, so the system's move loop takes over as if the title bar had been pressed.
-  Hay uses it when the search box is dragged.
+  H-files uses it when the search box is dragged.
 - `src/window.rs` `impl Drop for WindowsWindow`: a window closed from its title bar has already
   been destroyed by Windows when GPUI drops it, so hiding it, revoking its drop target and
   destroying it again each failed and logged an "invalid window handle" error (four per closed
@@ -149,13 +149,13 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   (Outlook attachments, browser images, zip folders, phones). Upstream accepts only `CF_HDROP`, so
   these were refused (#206). Such a drop lists one marker path (`VIRTUAL_DROP_ROOT`), and while it
   is dispatched the app takes the data object with `take_dropped_data_object` to read the files
-  (Hay's `platform/windows/virtual_drop.rs`). `CF_HDROP` still wins when a source offers both. A drag offering
+  (H-files's `platform/windows/virtual_drop.rs`). `CF_HDROP` still wins when a source offers both. A drag offering
   neither logs its formats, so a report says what the source offered.
 - `src/virtual_drop.rs` and `src/window.rs` `dropped_paths` and `Drop`: a source whose `CF_HDROP`
   names no files (Bandizip's "fast drag and drop", which extracts straight into the folder its
   shell drag-and-drop handler is told about) lists the marker `SHELL_DROP_ROOT`, and its data
-  object is taken the same way, for Hay to hand to the folder's drop target in the shell (#553;
-  Hay's `platform/windows/shell_drop.rs`). Upstream entered such a drag with no paths, so the
+  object is taken the same way, for H-files to hand to the folder's drop target in the shell (#553;
+  H-files's `platform/windows/shell_drop.rs`). Upstream entered such a drag with no paths, so the
   drop did nothing.
 - `src/drop_effect.rs` (new) and `src/window.rs` `WindowsDragDropHandler` (`report_keys`,
   `DragEnter`, `DragOver`, `DragLeave`, `Drop`): drags from other programs follow the keys held
@@ -168,7 +168,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   that effect, if the source allows it (else the first it allows of copy, move and link), goes
   back to OLE and the cursor; nothing said is a copy, as before. `drop_allows` tells the app what
   the source allows while its drag is dispatched. The drop itself still reports a copy to the
-  source, since Hay moves the files itself and a source told "moved" may delete them.
+  source, since H-files moves the files itself and a source told "moved" may delete them.
 - `src/window.rs` `listed_paths`: a source that answers `QueryGetData` for `CF_HDROP` but refuses
   `GetData` with `DV_E_FORMATETC` while the drag passes over (WeChat hands it over only on the drop)
   is logged at debug level, not as an error (#482).
@@ -176,7 +176,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   `handle_mouse_down_msg`, `handle_mouse_up_msg`) and `src/window.rs` `activate_on_release`: a left
   press in the client area of an inactive window answers `MA_NOACTIVATE`, and the window is
   activated when that button is released over it. Upstream activates on every press, so dragging a
-  file from a maximized Hay behind a chat window brought Hay to the front, covering the window
+  file from a maximized H-files behind a chat window brought H-files to the front, covering the window
   the file was meant for. File Explorer stays behind in the same case. Title bar, caption buttons,
   borders and the other buttons still activate at once. That press is reported with `first_mouse`
   set.
@@ -189,7 +189,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   `WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW` (no taskbar button, no Alt+Tab entry). It is made at the
   `anchor` point of `anchor_rect` plus `offset`, extending toward `gravity`, sized from
   `window_bounds` at that monitor's scale, so it gets that monitor's DPI from the start.
-  `constraint_adjustment` and `grab` are not applied: Hay places its menus itself against the
+  `constraint_adjustment` and `grab` are not applied: H-files places its menus itself against the
   monitor's work area and moves them with `SetWindowPos` (`crates/ui/src/popup.rs`). A popup is
   never activated: `WM_MOUSEACTIVATE` answers `MA_NOACTIVATE`, and `activate` only shows it, so
   focus and the keyboard stay in the parent. It is all client area to hit testing, or
@@ -203,33 +203,33 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   when the release went to another window: after a double-click opened a file in a program that
   came up under the cursor, the next move with no button down dragged the file and the next
   click dropped it. Capture moving to a window of the same thread (menus, OLE drag and drop, the
-  move loop) is left alone. Hay's `crates/app/src/press_guard.rs` sends the same release when a
+  move loop) is left alone. H-files's `crates/app/src/press_guard.rs` sends the same release when a
   move or press shows a button is up, and treats `click_count` 0 as "cancelled".
 - Window classes and the integration API (`src/window.rs` `WINDOW_CLASS_NAME`, `POPUP_CLASS_NAME`,
   `window_class_for`, `register_window_class`, `set_copydata_handler`, `answer_copydata`,
   `window_procedure`; `src/gpui_windows.rs` exports). Upstream registers every window as
-  `Zed::Window`. Normal windows are now `HayWindow`, the class other programs find Hay by
+  `Zed::Window`. Normal windows are now `HayWindow`, the class other programs find H-files by
   (`ahk_class HayWindow`), and every other kind (menus, tooltips, dialogs) is
   `HayWindow.Popup`, so such a search never lands on a menu. The window procedure answers
   `WM_COPYDATA` tagged `COPYDATA_ID` ("HAY") through the handler the app sets: it gets the
   request bytes, and its reply goes straight back to the sender's window (`wParam`) as a
-  `WM_COPYDATA` with the same tag (`SendMessageTimeoutW`, so a hung sender can't hang Hay)
+  `WM_COPYDATA` with the same tag (`SendMessageTimeoutW`, so a hung sender can't hang H-files)
   before the message returns `TRUE`. This runs before the window state is looked at, and the
-  handler must not touch GPUI (Hay answers from a snapshot, see `crates/app/src/api.rs` and
+  handler must not touch GPUI (H-files answers from a snapshot, see `crates/app/src/api.rs` and
   `docs/integration.md`). Other `WM_COPYDATA` messages get the default handling. (#193)
 - `src/window.rs` `set_destroy_handler`, `window_procedure`; `src/gpui_windows.rs` export: the
   app can set a handler that runs with each window's HWND on `WM_DESTROY`, before GPUI handles the
   message, without looking at the window state (the same rules as the `WM_COPYDATA` handler).
-  Hay takes the taskbar's AppUserModel properties off its windows there, as Windows requires
+  H-files takes the taskbar's AppUserModel properties off its windows there, as Windows requires
   before a window is gone (`crates/platform/src/windows/app_id.rs`). (#589)
 - `src/direct_write.rs` `get_name`: a font with no name in the UI locale or in en-us (a Chinese
   font named only in zh-TW, on a zh-CN system) takes its first name instead of failing, so it is
   no longer left out of the font list with a "No localised string" error per font. (#343)
 - `src/window.rs` `begin_modal_drag`, `DispatchingInput` and `on_input`, and `src/events.rs`
-  `handle_hit_test_msg`: while an input callback runs (the app is borrowed then) or while Hay runs
+  `handle_hit_test_msg`: while an input callback runs (the app is borrowed then) or while H-files runs
   Windows' modal drag loop, `WM_NCHITTEST` doesn't ask the app where the window controls are.
-  Asking could only fail: during a drag out of Hay it logged a "RefCell already borrowed" error on
-  every mouse move. Hay's `crates/app/src/platform/windows/fileops.rs` `drag_out` holds the drag guard; the
+  Asking could only fail: during a drag out of H-files it logged a "RefCell already borrowed" error on
+  every mouse move. H-files's `crates/app/src/platform/windows/fileops.rs` `drag_out` holds the drag guard; the
   input count is kept by the wrapper `on_input` puts around the callback. (#338, #343)
 - `src/window.rs` `a11y_init`: the accessibility adapter starts out knowing the window is focused
   when it is the active window (`GetActiveWindow`, what `WM_ACTIVATE` reports), not only when it
@@ -238,7 +238,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   `WM_ACTIVATE` follows. The adapter then thought the window never had focus, so screen readers
   were given no focused element: NVDA read nothing in the main window or Settings. (#322)
 - `src/window.rs` `a11y_init` (second change) and `src/destination_list.rs`: some stripped
-  Windows installs lack DLLs that Hay delay-loads, and a failed delayed load ends the process.
+  Windows installs lack DLLs that H-files delay-loads, and a failed delayed load ends the process.
   `a11y_init` returns without making the adapter when `uiautomationcore.dll` can't be mapped from
   the system folder, so there is no screen reader support but also no crash (every other a11y
   path does nothing without an adapter). `create_destination_list` counts the description's
@@ -255,11 +255,11 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   row, so DWM draws the active border there; while the window is inactive, a DirectComposition
   visual (one premultiplied pixel, `[43, 43, 43, 128]`, stretched to the window's width) draws it
   instead. These windows ask DWM for a dark frame in either theme, or the border is drawn white.
-  None of it runs on Windows 11 except the root visual the scene now hangs off. Hay's own
+  None of it runs on Windows 11 except the root visual the scene now hangs off. H-files's own
   change to it: anchored popups (menus) are left out, since they have no frame and are never
   active. The composition target keeps upstream's `CreateTargetForHwnd(hwnd, false)` (0.3.14,
   zed#66368, so child windows such as a WebView2 show above the scene; the PR was written
-  against `true`): it only orders the tree against child windows, which Hay's windows don't
+  against `true`): it only orders the tree against child windows, which H-files's windows don't
   have, and the border visual is in the same tree as the scene. Re-apply on every GPUI upgrade
   until upstream has it, then take upstream's version. (#420)
 - DirectX devices made ahead on another thread (`src/directx_devices.rs` `PendingDevices`;
@@ -300,7 +300,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   instead of always the user's (`GetUserDefaultLocaleName`, which `None` restores). DirectWrite's
   system font fallback picks fonts for characters missing from the UI font by that locale, so Han
   characters shared by Chinese, Japanese and Korean get the shapes of the app's UI language
-  rather than the system's. This replaced Hay's hard-coded fallback list (YaHei, JhengHei, Yu
+  rather than the system's. This replaced H-files's hard-coded fallback list (YaHei, JhengHei, Yu
   Gothic in an order per UI language), which covered no other language. Font names are still read in the user's locale, and no font cache depends on the layout
   locale. The user locale is kept without the buffer's trailing NULs, so it compares equal to the
   same name passed in. Worth offering upstream with the gpui-pre half.
@@ -312,7 +312,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   them. Upstream left them to `DefWindowProc`, which turns a finger into the mouse: a drag on the
   file list drew a marquee or dragged files instead of scrolling (#378). GPUI's own recognizer
   then turns taps into clicks and drags into scroll events (`ScrollSource::Touch`) that glide on
-  after a flick, and offers long presses, which Hay claims (`crates/app/src/touch_hold.rs`). Pen
+  after a flick, and offers long presses, which H-files claims (`crates/app/src/touch_hold.rs`). Pen
   and touchpad pointers, the mouse, and touches on the title bar or other non-client parts
   (`WM_NCPOINTER*`) are unchanged. Windows reuses pointer ids, so each contact gets a new
   `TouchId`, and updates of a finger held still are left out. A contact that starts while GPUI
@@ -336,7 +336,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   so it is called through the vtable and its code compared. Which texture of the ring to draw is
   read when the scene is presented (`SharedTexture::current_index`), so a new frame needs only
   gpui-pre's `Window::request_present`. `adapter_luid` says which adapter the devices were made
-  on, so the producer (Hay's video host) makes its textures there. Hay plays Quick Look's
+  on, so the producer (H-files's video host) makes its textures there. H-files plays Quick Look's
   videos with it (#37).
 - `src/window.rs` `toggle_fullscreen` and `WindowsWindowState::fullscreen_placement`: going
   fullscreen saves the window's whole placement (`GetWindowPlacement`: maximized or not, and the
@@ -347,7 +347,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
 - `src/window.rs` `set_background_appearance`: `WindowBackgroundAppearance::AcrylicBackdrop` (see
   gpui-pre below) sets `DWMWA_SYSTEMBACKDROP_TYPE` to `DWMSBT_TRANSIENTWINDOW` (3), through the
   same `dwm_set_window_composition_attribute` as Mica and Mica Alt, so it needs the same Windows 11
-  build (22621) and does nothing before it. Hay's "Acrylic" background material.
+  build (22621) and does nothing before it. H-files's "Acrylic" background material.
 - GPU memory after the last window (`src/platform.rs` `schedule_idle_gpu_release`,
   `release_idle_gpu`, `IDLE_GPU_TIMER_ID`, `IDLE_GPU_DELAY_MS`,
   `WindowsPlatformState::idle_gpu_release`, the `WM_TIMER` arm of `handle_msg`,
@@ -355,7 +355,7 @@ Zed's Windows platform crate (Apache-2.0), unchanged except for:
   `src/directx_devices.rs` `DirectXDevices::release_idle_memory`). Direct3D 11 destroys released
   objects only when the immediate context is flushed, and with no window left nothing draws, so
   upstream kept the closed windows' swap chain buffers, atlas textures and instance buffers, plus
-  the driver's internal buffers, until the next window drew (Hay stays running in the tray). Two
+  the driver's internal buffers, until the next window drew (H-files stays running in the tray). Two
   seconds after the last window closes (counted from the last close; a window opened meanwhile
   cancels it before it is made), the platform window's timer calls `ClearState` and `Flush` on
   the shared immediate context and `IDXGIDevice3::Trim`. The device, the shaders and vsync stay:
@@ -384,7 +384,7 @@ Zed's GPUI (Apache-2.0), unchanged except for:
   unchanged; it doesn't shape again. Left-to-right text keeps the old path. Chosen over
   zed-industries/zed#67098, which does the same for every wrapped line (left-to-right too, with
   a sort and a new layout each time) and conflicts with upstream; #67197 applies on top of
-  #67281 as is. Hay's additions: a line that fits is left alone before its glyphs are looked
+  #67281 as is. H-files's additions: a line that fits is left alone before its glyphs are looked
   at, so text that doesn't wrap costs nothing more, and the whitespace a wrapped line ends with
   takes no room, since the fitting doesn't count it (otherwise a centered first line could
   overflow its tile by a space); the PR's tests, which come along, expect that. Hit testing of
@@ -406,7 +406,7 @@ Zed's GPUI (Apache-2.0), unchanged except for:
   (#277)
 - `Cargo.toml` `image` features: only `bmp`, `gif`, `jpeg`, `png`, `rayon`, `tiff` and `webp`.
   Upstream also enables `dds`, `exr`, `ff`, `hdr`, `ico`, `pnm`, `qoi` and `tga`, which compiled
-  decoders (`exr` and `qoi` with their own crates) that Hay never reaches: its thumbnails,
+  decoders (`exr` and `qoi` with their own crates) that H-files never reaches: its thumbnails,
   previews and backdrop are offered for the extensions of the formats in the workspace `image`
   entry, and GPUI's Windows clipboard yields PNG, JPEG, GIF, SVG or BMP. `ico` is enabled by that workspace entry instead;
   the variants GPUI names (`image::ImageFormat::Pnm`, `Ico`) exist without their feature, a
@@ -417,11 +417,11 @@ Zed's GPUI (Apache-2.0), unchanged except for:
   `src/platform/test/platform.rs`, `src/app/test_context.rs` (`TestAppContext::set_drag_threshold`):
   how far the pointer must move before `on_drag` starts is asked of the platform, per axis (a
   rectangle centered on the press, like Windows' `SM_CXDRAG`/`SM_CYDRAG`), instead of the fixed 2 px
-  radius. Other platforms keep 2 px. Hay's own thresholds (marquee, right-button drag) use the same
+  radius. Other platforms keep 2 px. H-files's own thresholds (marquee, right-button drag) use the same
   value. Worth offering upstream.
 - `src/elements/div.rs` `InteractiveElement::on_focused_bounds` (`Interactivity::focused_bounds_listener`,
   called in `Interactivity::prepaint`): a listener given the element's bounds each time it is
-  prepainted while it has the focus. Hay's Settings scroll the control Tab moved to into view with
+  prepainted while it has the focus. H-files's Settings scroll the control Tab moved to into view with
   it (`crates/ui/src/keynav.rs`); upstream has no way to learn where an implicitly focusable element
   is. (#322)
 - `src/elements/div.rs` `a11y_click_listeners` and the accessibility block of `Interactivity::paint`:
@@ -435,7 +435,7 @@ Zed's GPUI (Apache-2.0), unchanged except for:
   accessibility block of `Interactivity::prepaint`) and `src/window/a11y.rs` `A11yNodeBuilder`
   `name_current`, `move_current_under` and `apply_moves` (run in `finalize`): an element's node
   can be put under a node named earlier in the frame instead of its nearest ancestor's, like
-  `aria-owns`. Hay's sidebar draws its folder tree as a flat list of rows, so every row was a
+  `aria-owns`. H-files's sidebar draws its folder tree as a flat list of rows, so every row was a
   sibling of the others under the tree, and NVDA, which counts a tree item's level from the tree
   items above it rather than reading its level, read every folder as "level 1". Each row now goes
   under its parent folder's row (`crates/ui/src/a11y.rs` `a11y_tree_row`), with no change to
@@ -447,7 +447,7 @@ Zed's GPUI (Apache-2.0), unchanged except for:
   language differs from it can't get its language's glyphs without naming fallback fonts. On a
   change, cached line layouts are dropped (the font generation `add_fonts` also bumps) and the
   line wrappers' char width caches are emptied (the pool's entries stay, since handles out of it
-  put their cache back under the same key). Hay calls it with `win::text_locale` when the UI
+  put their cache back under the same key). H-files calls it with `win::text_locale` when the UI
   language is applied (`crates/app/src/lib.rs` `apply_language`).
 - `src/elements/surface.rs` `SurfaceSource::SharedTexture`, `SharedTexture` and `surface` (now
   also on Windows), `src/scene.rs` `PaintSurface::texture` and `src/window.rs`
@@ -460,7 +460,7 @@ Zed's GPUI (Apache-2.0), unchanged except for:
   `Window::request_present` (new) presents the last drawn scene again on the next frame without
   rendering any view (`needs_present`, as after a draw, and the platform's frame source woken as
   for a next-frame callback): a video's new frame costs a present, not a render of the window's
-  views. gpui-pre-windows draws it (see there). Hay plays Quick Look's videos with it (#37).
+  views. gpui-pre-windows draws it (see there). H-files plays Quick Look's videos with it (#37).
 - `src/app.rs` `App::hide_cursor_until_mouse_moves`: the platform's own call (GPUI uses it while
   typing), for the app. Quick Look's video in fullscreen hides the pointer with its controls
   (#37).

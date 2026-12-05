@@ -1,4 +1,4 @@
-//! GPUI tests for items too big for the Recycle Bin: the recycle keeps them back, and Hay asks
+//! GPUI tests for items too big for the Recycle Bin: the recycle keeps them back, and H-files asks
 //! whether to delete them permanently, instead of Windows asking behind the window.
 
 use super::*;
@@ -10,7 +10,7 @@ fn big() -> PathBuf {
 }
 
 /// Lists `C:\tb` (`a.txt`, `big.iso`, `locked.docx`) and recycles all of it; `big.iso` is too big
-/// for the Recycle Bin. Returns once the recycle is over, `left` is what is still listed, and Hay
+/// for the Recycle Bin. Returns once the recycle is over, `left` is what is still listed, and H-files
 /// asks.
 fn recycle_all<'a>(
     cx: &'a mut TestAppContext,
@@ -33,7 +33,7 @@ fn recycle_all<'a>(
     wait_watcher(&fs, dir);
 
     cx.simulate_keystrokes("ctrl-a delete");
-    wait_until(cx, &view, "recycled, and Hay asks", |v| {
+    wait_until(cx, &view, "recycled, and H-files asks", |v| {
         v.running.count() == 0 && v.confirm_title().is_some() && names(v) == left
     });
     let ops = shell.ops();
@@ -44,7 +44,7 @@ fn recycle_all<'a>(
     (view, cx)
 }
 
-/// What Hay deletes permanently once the user agrees: exactly the item that was too big.
+/// What H-files deletes permanently once the user agrees: exactly the item that was too big.
 fn purge_big() -> FileOp {
     FileOp::Delete {
         paths: vec![big()],
@@ -53,7 +53,7 @@ fn purge_big() -> FileOp {
 }
 
 /// The rest goes to the Recycle Bin right away; the big item stays, and instead of an error
-/// toast Hay asks once. Delete removes just that item, permanently, with no second question.
+/// toast H-files asks once. Delete removes just that item, permanently, with no second question.
 #[gpui::test]
 fn too_big_for_the_bin_asks_then_deletes_just_that_permanently(cx: &mut TestAppContext) {
     let shell = Arc::new(FakeShell::default());
@@ -101,7 +101,7 @@ fn cancelling_the_too_big_question_keeps_the_item(cx: &mut TestAppContext) {
     });
 }
 
-/// Too big and in use in the same recycle: Hay asks about the big one, and the in-use one still
+/// Too big and in use in the same recycle: H-files asks about the big one, and the in-use one still
 /// gets its error toast with Retry (for it alone).
 #[gpui::test]
 fn too_big_and_in_use_ask_for_one_and_report_the_other(cx: &mut TestAppContext) {

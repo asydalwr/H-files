@@ -1,9 +1,9 @@
 //! The integration API: one JSON interface for launchers and scripts (ALTRun, Listary, AutoHotkey,
-//! PowerShell) to read what Hay shows and ask it to open a folder or run a command. The format is
-//! documented in `docs/integration.md`; Hay has no code for any single tool.
+//! PowerShell) to read what H-files shows and ask it to open a folder or run a command. The format is
+//! documented in `docs/integration.md`; H-files has no code for any single tool.
 //!
 //! Two channels carry the same JSON:
-//! - A message sent to one of Hay's windows (Windows: `WM_COPYDATA` to an `HayWindow`, see
+//! - A message sent to one of H-files's windows (Windows: `WM_COPYDATA` to an `HayWindow`, see
 //!   `platform::sys::serve_window_requests`). It is answered inside the window procedure, where
 //!   GPUI may be in the middle of anything.
 //! - `hay.exe --api <json>`, through the single instance pipe (`instance.rs`), answered on the
@@ -123,7 +123,7 @@ pub(crate) enum ErrorCode {
     NotAllowed,
     /// `open` of a path that doesn't exist
     NotFound,
-    /// `hay.exe --api` only: Hay is running but didn't answer in time
+    /// `hay.exe --api` only: H-files is running but didn't answer in time
     Unavailable,
 }
 
@@ -246,7 +246,7 @@ fn parse_open(object: &Map<String, Value>) -> Result<Request, ApiError> {
     })
 }
 
-/// A request as JSON again, to pass on to the resident Hay.
+/// A request as JSON again, to pass on to the resident H-files.
 pub(crate) fn encode_request(request: &Request) -> String {
     let value = match request {
         Request::State { selection: true } => json!({ "v": VERSION, "cmd": "state" }),
@@ -271,7 +271,7 @@ pub(crate) fn encode_request(request: &Request) -> String {
 }
 
 /// A request from the command line with its relative path made absolute: it means the folder the
-/// command runs in, not the resident Hay's.
+/// command runs in, not the resident H-files's.
 pub(crate) fn absolute(request: Request) -> Request {
     match request {
         Request::Open {
@@ -530,7 +530,7 @@ impl Env for Live {
     }
 }
 
-/// No Hay is running (`hay.exe --api` answering by itself): no windows.
+/// No H-files is running (`hay.exe --api` answering by itself): no windows.
 pub(crate) struct NotRunning;
 
 impl Env for NotRunning {
@@ -549,7 +549,7 @@ pub(crate) fn serve(request: &[u8], target: Target, queue: &flume::Sender<Action
     if let Some(action) = answer.action
         && queue.send(action).is_err()
     {
-        return error_reply(&ApiError::new(ErrorCode::Unavailable, "Hay is quitting"));
+        return error_reply(&ApiError::new(ErrorCode::Unavailable, "H-files is quitting"));
     }
     answer.reply
 }
@@ -989,7 +989,7 @@ mod tests {
         let json = r#"{"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request(json, "ignored"), json);
         // Windows PowerShell 5.1: the quotes are gone from the argument, not from the line.
-        let raw = r#""C:\Program Files\Hay\hay.exe" --api {"v":1,"cmd":"state"}"#;
+        let raw = r#""C:\Program Files\H-files\hay.exe" --api {"v":1,"cmd":"state"}"#;
         assert_eq!(command_line_request("{v:1,cmd:state}", raw), json);
         // ... and with a space in it, the whole request is wrapped in one more pair.
         let open = r#"{"v":1,"cmd":"open","path":"S:\\Studio\\Client work","new_tab":true}"#;

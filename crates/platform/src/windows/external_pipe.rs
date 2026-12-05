@@ -5,7 +5,7 @@
 //! Connecting never waits for a pipe that isn't there (`ERROR_FILE_NOT_FOUND` comes back at once,
 //! reported as [`io::ErrorKind::NotFound`]); a pipe that is busy with another client is waited for
 //! at most the time given. The pipe is opened for writing only, with the lowest impersonation
-//! level, so the server learns nothing about Hay and can't act as this user.
+//! level, so the server learns nothing about H-files and can't act as this user.
 
 use std::io::{self, Write as _};
 use std::os::windows::fs::OpenOptionsExt as _;

@@ -1,4 +1,4 @@
-//! Hay release tool: `cargo xtask <command>`.
+//! H-files release tool: `cargo xtask <command>`.
 //!
 //! ```text
 //! cargo xtask change <patch|minor|major> <text> --zh-TW <text> --zh-CN <text>
@@ -19,10 +19,10 @@
 //!                                                 build (or with --prebuilt take what is in dist/),
 //!                                                 then upload to GitHub Releases (repo from
 //!                                                 release.toml; needs GITHUB_TOKEN; curl), each
-//!                                                 file Hay downloads signed with
+//!                                                 file H-files downloads signed with
 //!                                                 MINISIGN_SECRET_KEY (.minisig)
 //! cargo xtask sign-check                          check that MINISIGN_SECRET_KEY is the key whose
-//!                                                 public half Hay has, without releasing
+//!                                                 public half H-files has, without releasing
 //! cargo xtask gpui-patches <export|apply|check> ...
 //!                                                 keep the GPUI changes in third_party as patch
 //!                                                 files against the crates.io packages
@@ -31,7 +31,7 @@
 //!
 //! Both architectures are built unless `--arch` picks one: `hay-<version>.exe` (x64) and
 //! `hay-<version>-arm64.exe`, and with Inno Setup 6.7.4+ installed (or `ISCC` pointing at
-//! `ISCC.exe`) their installers `hay-<version>[-arm64]-setup.exe` (`installer/hay.iss`).
+//! `ISCC.exe`) their installers `h-files-<version>[-arm64]-setup.exe` (`installer/hay.iss`).
 //! `HAY_REQUIRE_SETUP` makes a missing Inno Setup an error, as the release workflow wants. ARM64 needs the MSVC ARM64 build tools (Visual Studio component
 //! "MSVC ARM64/ARM64EC build tools") and `rustup target add aarch64-pc-windows-msvc`.
 //!
@@ -397,7 +397,7 @@ fn cmd_version() -> Result<()> {
     let missing = untranslated(&changes);
     ensure!(
         missing.is_empty(),
-        "every changeset needs its zh-TW and zh-CN text (Hay shows the notes in the user's \
+        "every changeset needs its zh-TW and zh-CN text (H-files shows the notes in the user's \
          language); missing:\n  {}",
         missing.join("\n  ")
     );
@@ -454,7 +454,7 @@ fn with_entry(changelog: &str, entry: &str, lang: &str) -> String {
     format!("{}\n\n{entry}{rest}", head.trim_end())
 }
 
-/// A Windows architecture Hay ships for.
+/// A Windows architecture H-files ships for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 struct Arch {
     /// `--arch` value
@@ -499,7 +499,7 @@ fn exe_name(version: &str, arch: Arch) -> String {
 
 /// Release asset name of the installer for `arch`.
 fn setup_name(version: &str, arch: Arch) -> String {
-    format!("hay-{version}{}-setup.exe", arch.suffix)
+    format!("h-files-{version}{}-setup.exe", arch.suffix)
 }
 
 /// Inno Setup's compiler: `ISCC`, or where its installer puts it.
@@ -542,12 +542,12 @@ fn write_sha256(file: &Path) -> Result<(String, u64)> {
 
 /// The update signing key from `MINISIGN_SECRET_KEY` (an unencrypted minisign secret key, as
 /// `minisign -G -W` writes it; the release workflow passes the repository secret). The public half
-/// is built into Hay (`update_sig.rs`).
+/// is built into H-files (`update_sig.rs`).
 fn signing_key() -> Result<minisign::SecretKey> {
     let text = std::env::var("MINISIGN_SECRET_KEY")
         .ok()
         .filter(|t| !t.trim().is_empty())
-        .context("MINISIGN_SECRET_KEY must be set: Hay only installs signed updates")?;
+        .context("MINISIGN_SECRET_KEY must be set: H-files only installs signed updates")?;
     secret_key_from(&text)
 }
 
@@ -585,7 +585,7 @@ fn sign(file: &Path, asset: &str, version: &str, key: &minisign::SecretKey) -> R
         Some("hay update signature"),
     )
     .map_err(|e| anyhow!("signing {}: {e}", file.display()))?;
-    // A key that isn't the one built into Hay would publish a release no Hay can update to.
+    // A key that isn't the one built into H-files would publish a release no H-files can update to.
     let keys = hay_keys()?;
     let checks = keys.iter().any(|key| {
         std::fs::File::open(file)
@@ -601,7 +601,7 @@ fn sign(file: &Path, asset: &str, version: &str, key: &minisign::SecretKey) -> R
     Ok(path)
 }
 
-/// Whether `key` signs what Hay's update keys accept: signs a few bytes in memory and checks
+/// Whether `key` signs what H-files's update keys accept: signs a few bytes in memory and checks
 /// them. The release checks every file it signs too ([`sign`]); this answers before a release.
 fn check_key(key: &minisign::SecretKey) -> Result<()> {
     const PROBE: &[u8] = b"hay update key check";
@@ -631,17 +631,17 @@ fn check_key(key: &minisign::SecretKey) -> Result<()> {
     Ok(())
 }
 
-/// `cargo xtask sign-check`: the CI secret against the keys built into Hay.
+/// `cargo xtask sign-check`: the CI secret against the keys built into H-files.
 fn cmd_sign_check() -> Result<()> {
     check_key(&signing_key()?)?;
-    println!("MINISIGN_SECRET_KEY matches the update key built into Hay");
+    println!("MINISIGN_SECRET_KEY matches the update key built into H-files");
     Ok(())
 }
 
-/// Where Hay's update public keys are (`KEYS`).
+/// Where H-files's update public keys are (`KEYS`).
 const UPDATE_KEYS_FILE: &str = "crates/app/src/update_sig.rs";
 
-/// The update public keys built into Hay, read from its source.
+/// The update public keys built into H-files, read from its source.
 fn hay_keys() -> Result<Vec<minisign::PublicKey>> {
     let source = std::fs::read_to_string(root().join(UPDATE_KEYS_FILE))
         .with_context(|| format!("reading {UPDATE_KEYS_FILE}"))?;
@@ -658,7 +658,7 @@ fn hay_keys() -> Result<Vec<minisign::PublicKey>> {
 }
 
 /// Release asset name of the notes in `lang`: the English release notes, or the changelog in
-/// another language (Hay shows the new version's part of it before updating).
+/// another language (H-files shows the new version's part of it before updating).
 fn notes_asset(version: &str, lang: &str) -> String {
     if lang == "en" {
         format!("hay-{version}-notes.md")
@@ -693,7 +693,7 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     cmd_licenses()?;
     let commit = git(&["rev-parse", "--short=8", "HEAD"]).unwrap_or_default();
     let repo = releases_repo();
-    println!("building Hay {version} ({channel})...");
+    println!("building H-files {version} ({channel})...");
     let arches = arches(args)?;
     let target_dir = root().join("target").join("dist");
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".into());
@@ -819,7 +819,7 @@ fn cmd_publish(args: &[String]) -> Result<()> {
         let _ = std::fs::write(&notes_path, &notes);
         notes
     });
-    // Every file Hay downloads, with its name on the release and its signature.
+    // Every file H-files downloads, with its name on the release and its signature.
     let mut uploads: Vec<(PathBuf, String)> = Vec::new();
     for file in &packaged {
         let name = file
@@ -845,7 +845,7 @@ fn cmd_publish(args: &[String]) -> Result<()> {
     uploads.push((root().join("dist").join(LICENSES), LICENSES.to_owned()));
     let body = serde_json::json!({
         "tag_name": format!("v{version}"),
-        "name": format!("Hay {version}"),
+        "name": format!("H-files {version}"),
         "body": notes,
         "prerelease": channel != "stable",
     });
@@ -1015,7 +1015,7 @@ mod tests {
         assert_eq!(hay_keys().unwrap().len(), 1);
     }
 
-    /// A key Hay doesn't know stops the release before anything is uploaded.
+    /// A key H-files doesn't know stops the release before anything is uploaded.
     #[test]
     fn signing_with_another_key_stops_the_release() {
         let pair = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
@@ -1052,7 +1052,7 @@ mod tests {
         }
     }
 
-    /// The check before a release tells a key Hay doesn't know from one it does.
+    /// The check before a release tells a key H-files doesn't know from one it does.
     #[test]
     fn key_check_needs_the_key_hay_has() {
         let pair = minisign::KeyPair::generate_unencrypted_keypair().unwrap();

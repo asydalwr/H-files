@@ -3,7 +3,7 @@
 //!
 //! [`LineIndex::build`] scans the bytes once, without decoding them. Lines end at the hard breaks
 //! the preview splits decoded text at: LF, CR, CRLF, VT and FF, plus NEL, LINE SEPARATOR and
-//! PARAGRAPH SEPARATOR in UTF-8 and UTF-16. The legacy code pages Hay decodes (Big5, GBK,
+//! PARAGRAPH SEPARATOR in UTF-8 and UTF-16. The legacy code pages H-files decodes (Big5, GBK,
 //! Shift-JIS, the Korean and the single-byte ones) never use the bytes 0x0A-0x0D inside a
 //! character, so a byte scan finds their breaks too.
 //!

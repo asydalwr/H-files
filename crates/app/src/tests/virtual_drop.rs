@@ -27,7 +27,7 @@ fn drop_virtual(
     cx.simulate_event(FileDropEvent::Submit { position: at });
 }
 
-/// Dropped virtual files are written to a folder of Hay's own, then moved into the folder
+/// Dropped virtual files are written to a folder of H-files's own, then moved into the folder
 /// they were dropped on (so conflicts ask like any copy); undo removes them like a copy.
 #[gpui::test]
 fn virtual_files_dropped_on_a_folder_land_there(cx: &mut TestAppContext) {
@@ -79,7 +79,7 @@ fn virtual_files_dropped_on_a_folder_land_there(cx: &mut TestAppContext) {
     assert_eq!(names, ["report.txt", "photos"]);
     let held = sources[0].parent().unwrap();
     assert!(
-        held.starts_with(std::env::temp_dir().join("Hay drops")),
+        held.starts_with(std::env::temp_dir().join("H-files drops")),
         "{held:?}"
     );
     assert_eq!(
@@ -105,7 +105,7 @@ fn virtual_files_dropped_on_a_folder_land_there(cx: &mut TestAppContext) {
     view.update(cx, |v, _| assert_eq!(v.error, None));
 }
 
-/// One file dropped is one item done, though it is written to Hay's folder first and then
+/// One file dropped is one item done, though it is written to H-files's folder first and then
 /// moved, and the move counts it too (#456).
 #[gpui::test]
 fn one_virtual_file_dropped_is_one_item_done(cx: &mut TestAppContext) {
@@ -156,7 +156,7 @@ fn a_virtual_drop_with_nothing_in_it_says_so(cx: &mut TestAppContext) {
 }
 
 /// Virtual files on the clipboard (a Remote Desktop copy, an Outlook attachment) paste like a
-/// drop: written to a folder of Hay's own, moved into the current folder, listed as a copy (#221).
+/// drop: written to a folder of H-files's own, moved into the current folder, listed as a copy (#221).
 #[gpui::test]
 fn virtual_files_on_the_clipboard_are_pasted(cx: &mut TestAppContext) {
     let fs = FakeFs::new();
@@ -292,7 +292,7 @@ fn files_on_disk_win_over_virtual_ones() {
 }
 
 /// Live: the data object File Explorer itself makes for items inside a zip folder (what a drag
-/// out of a zip hands over), read on a single-threaded apartment like Hay's window thread,
+/// out of a zip hands over), read on a single-threaded apartment like H-files's window thread,
 /// which keeps handling messages while the worker reads through it; and the one a paste of them
 /// reads, made again from their shell items (the clipboard's copy refuses their contents). Only
 /// this test's own temp folder is touched.
@@ -368,7 +368,7 @@ fn zip_folder_items_are_taken_like_a_drop() {
                     drop.extract(&stage, &progress)
                 })
             };
-            // Keep handling messages, as Hay's window thread does, while the worker calls back
+            // Keep handling messages, as H-files's window thread does, while the worker calls back
             // into this apartment.
             while !worker.is_finished() {
                 let mut msg = MSG::default();

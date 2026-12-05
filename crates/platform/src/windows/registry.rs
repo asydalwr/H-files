@@ -2,7 +2,7 @@
 //!
 //! Only `HKEY_CURRENT_USER` is ever opened, and every call is refused for keys outside
 //! `Software\Classes` (the registration logic checks too; this is the second lock). Nothing here
-//! runs unless the user turned on "Open folders in Hay" or ran `hay --restore-explorer`.
+//! runs unless the user turned on "Open folders in H-files" or ran `hay --restore-explorer`.
 
 use hay_core::folder_handler::{CLASSES, Error, RegValue, Registry};
 use hay_core::wide;

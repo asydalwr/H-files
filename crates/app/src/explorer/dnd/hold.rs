@@ -3,11 +3,11 @@
 //! An archive manager (7-Zip, NanaZip and others built on 7-Zip; WinRAR) can't know where a drop
 //! lands, so it extracts what was dragged to a temp folder and lists those files. 7-Zip deletes
 //! that folder as soon as the drop returns; it doesn't support a drop finishing later
-//! (`IDataObjectAsyncCapability`). Hay's transfers run in the background after the drop, so
+//! (`IDataObjectAsyncCapability`). H-files's transfers run in the background after the drop, so
 //! they found the files gone.
 //!
-//! So dropped files under the temp folder are hard-linked into a folder of Hay's own,
-//! `%TEMP%\Hay drops\<n>`, before the drop returns: the same drive, so nothing is copied and
+//! So dropped files under the temp folder are hard-linked into a folder of H-files's own,
+//! `%TEMP%\H-files drops\<n>`, before the drop returns: the same drive, so nothing is copied and
 //! it's instant whatever the size. The transfer then moves them from there, and the source can
 //! delete its own copies whenever it likes. Where links aren't possible (a drive without them),
 //! the file is copied instead. Files elsewhere are left as they are.
@@ -32,12 +32,12 @@ pub(crate) fn hold_temp_drop(paths: Vec<PathBuf>) -> (Vec<PathBuf>, bool) {
     hold_in(paths, &temp, &drops_root(&temp))
 }
 
-/// `%TEMP%\Hay drops`.
+/// `%TEMP%\H-files drops`.
 fn drops_root(temp: &Path) -> PathBuf {
-    temp.join("Hay drops")
+    temp.join("H-files drops")
 }
 
-/// A new, empty folder of Hay's own in the temp folder to hold a drop in. Clears the ones
+/// A new, empty folder of H-files's own in the temp folder to hold a drop in. Clears the ones
 /// finished transfers emptied.
 pub(crate) fn new_drop_folder() -> std::io::Result<PathBuf> {
     let root = drops_root(&std::env::temp_dir());
@@ -130,7 +130,7 @@ fn remove_tree(path: &Path) -> std::io::Result<()> {
 }
 
 /// How long another process's empty held-drop folder is left alone: it may be about to be
-/// filled (a drop in another Hay, or a test run beside this one).
+/// filled (a drop in another H-files, or a test run beside this one).
 const OTHERS_GRACE: std::time::Duration = std::time::Duration::from_secs(600);
 
 /// Removes held-drop folders that finished transfers left empty (with empty folders inside).
@@ -188,7 +188,7 @@ mod tests {
     fn temp_files_are_held_and_others_left() {
         let (base, _guard) = scratch("held");
         let temp = base.join("temp");
-        let root = temp.join("Hay drops");
+        let root = temp.join("H-files drops");
         let extracted = temp.join("7zE1234");
         std::fs::create_dir_all(extracted.join("folder").join("deep")).unwrap();
         std::fs::write(extracted.join("a.txt"), b"alpha").unwrap();
@@ -227,12 +227,12 @@ mod tests {
         assert!(again[0].exists());
     }
 
-    /// Nothing in the temp folder: nothing happens, not even the folder of Hay's own.
+    /// Nothing in the temp folder: nothing happens, not even the folder of H-files's own.
     #[test]
     fn drops_from_elsewhere_are_untouched() {
         let (base, _guard) = scratch("elsewhere");
         let temp = base.join("temp");
-        let root = temp.join("Hay drops");
+        let root = temp.join("H-files drops");
         let file = base.join("e.txt");
         std::fs::write(&file, b"x").unwrap();
         let (paths, any) = hold_in(vec![file.clone()], &temp, &root);

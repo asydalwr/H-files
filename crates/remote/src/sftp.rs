@@ -1,5 +1,5 @@
 //! SFTP over SSH (russh). Connects with a timeout at every step, checks the host key against
-//! Hay's known_hosts, and signs in with a key file, a password or a running SSH agent
+//! H-files's known_hosts, and signs in with a key file, a password or a running SSH agent
 //! (Windows OpenSSH agent or Pageant).
 
 use std::path::PathBuf;

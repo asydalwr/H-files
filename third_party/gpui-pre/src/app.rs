@@ -1385,7 +1385,7 @@ impl App {
         self.platform.graphical_environment()
     }
 
-    /// Hay: hides the mouse cursor until it moves over one of the app's windows again (a video
+    /// H-files: hides the mouse cursor until it moves over one of the app's windows again (a video
     /// player's controls fading out in fullscreen take the pointer with them).
     pub fn hide_cursor_until_mouse_moves(&self) {
         self.platform.hide_cursor_until_mouse_moves();

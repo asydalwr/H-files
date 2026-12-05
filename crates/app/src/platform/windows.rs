@@ -135,16 +135,16 @@ fn start_menu_programs(appdata: &std::path::Path) -> PathBuf {
         .join("Programs")
 }
 
-/// Path of Hay's shortcut in the Startup folder ("Start when I sign in to Windows").
+/// Path of H-files's shortcut in the Startup folder ("Start when I sign in to Windows").
 pub(crate) fn autostart_shortcut(appdata: &std::path::Path) -> PathBuf {
     start_menu_programs(appdata)
         .join("Startup")
-        .join("Hay.lnk")
+        .join("H-files.lnk")
 }
 
-/// Path of Hay's Start menu shortcut.
+/// Path of H-files's Start menu shortcut.
 pub(crate) fn start_menu_shortcut(appdata: &std::path::Path) -> PathBuf {
-    start_menu_programs(appdata).join("Hay.lnk")
+    start_menu_programs(appdata).join("H-files.lnk")
 }
 
 fn appdata() -> Result<PathBuf, ShellError> {
@@ -197,13 +197,13 @@ fn set_shortcut(path: &std::path::Path, on: bool, args: &str) -> Result<(), Shel
     // SAFETY: as above, with args_w.
     unsafe { link.SetArguments(PCWSTR(args_w.as_ptr())) }?;
     if let Some(dir) = &dir_w {
-        // Ignored: a shortcut without a working directory still starts Hay, which doesn't
+        // Ignored: a shortcut without a working directory still starts H-files, which doesn't
         // depend on it.
         // SAFETY: as above, with dir.
         let _ = unsafe { link.SetWorkingDirectory(PCWSTR(dir.as_ptr())) };
     }
-    // Pinned from the Start menu, it shares the taskbar button of Hay's windows (#589). Logged:
-    // without it, the shortcut still starts Hay.
+    // Pinned from the Start menu, it shares the taskbar button of H-files's windows (#589). Logged:
+    // without it, the shortcut still starts H-files.
     if let Err(err) = app_id::set_for_link(&link, taskbar_identity().0) {
         log::info!("{} has no AppUserModelID: {err}", path.display());
     }
@@ -212,7 +212,7 @@ fn set_shortcut(path: &std::path::Path, on: bool, args: &str) -> Result<(), Shel
     Ok(unsafe { file.Save(PCWSTR(path_w.as_ptr()), true) }?)
 }
 
-/// Hay's AppUserModelID (`platform/src/windows/app_id.rs`: the installer's for the copy it put
+/// H-files's AppUserModelID (`platform/src/windows/app_id.rs`: the installer's for the copy it put
 /// here, else one from where the exe is) and the exe. Read once.
 fn taskbar_identity() -> (&'static str, &'static Path) {
     static IDENTITY: std::sync::OnceLock<(String, PathBuf)> = std::sync::OnceLock::new();
@@ -226,9 +226,9 @@ fn taskbar_identity() -> (&'static str, &'static Path) {
     (id.as_str(), exe.as_path())
 }
 
-/// Gives the user's pinned shortcuts to this exe Hay's AppUserModelID (#589,
+/// Gives the user's pinned shortcuts to this exe H-files's AppUserModelID (#589,
 /// `platform/src/windows/app_id.rs`): the taskbar's pins, the shortcuts Windows made for pins, and
-/// Hay's Start menu shortcut. Follows `%APPDATA%`, so a test profile stays in its temp folder.
+/// H-files's Start menu shortcut. Follows `%APPDATA%`, so a test profile stays in its temp folder.
 /// Background thread.
 fn update_pinned_shortcuts() -> Result<usize, ShellError> {
     let appdata = appdata()?;
@@ -251,8 +251,8 @@ fn update_pinned_shortcuts() -> Result<usize, ShellError> {
     Ok(done.updated.len())
 }
 
-/// Whether a pinned shortcut's arguments `args` are only flags of one of Hay's own processes,
-/// which a pin of a window took along before #589: `--background` (it started Hay with no
+/// Whether a pinned shortcut's arguments `args` are only flags of one of H-files's own processes,
+/// which a pin of a window took along before #589: `--background` (it started H-files with no
 /// window), the flags of a copy started again or after an update, COM's start. Never a folder.
 fn only_process_flags(args: &str) -> bool {
     let mut words = args
@@ -275,12 +275,12 @@ fn only_process_flags(args: &str) -> bool {
     any
 }
 
-/// Hay's AppUserModelID ([`taskbar_identity`]), for the uninstaller's jump list step.
+/// H-files's AppUserModelID ([`taskbar_identity`]), for the uninstaller's jump list step.
 pub(crate) fn taskbar_app_id() -> &'static str {
     taskbar_identity().0
 }
 
-/// Hay's identity on the taskbar for this process (#589): its windows and jump list go by Hay's
+/// H-files's identity on the taskbar for this process (#589): its windows and jump list go by H-files's
 /// AppUserModelID, and each window takes its taskbar properties off as it is destroyed. Before the
 /// first window and the jump list.
 pub(crate) fn take_taskbar_identity() {
@@ -288,7 +288,7 @@ pub(crate) fn take_taskbar_identity() {
     gpui_windows::set_destroy_handler(app_id::forget_window);
 }
 
-/// Marks `window` as Hay's on the taskbar, so that pinned it starts a plain `hay.exe` (#589),
+/// Marks `window` as H-files's on the taskbar, so that pinned it starts a plain `hay.exe` (#589),
 /// whatever the process that opened it was started with (`--background`). UI thread, as the window
 /// opens. Not in tests, whose windows aren't the system's.
 pub(crate) fn label_app_window(window: WindowRef) {
@@ -431,7 +431,7 @@ pub(crate) fn clipboard_thread() -> virtual_drop::ComThread {
 
 /// The one-shot helper commands of hay.exe that only Windows has, run before anything else:
 /// `--pick-file`, a Browse button's file dialog in its own process (`picker.rs`), and
-/// `--com-check`, whether the shell reaches Hay's folder-open COM class (`folder_com.rs`). `None`
+/// `--com-check`, whether the shell reaches H-files's folder-open COM class (`folder_com.rs`). `None`
 /// for any other command line.
 pub(crate) fn run_helper(args: &[String]) -> Option<std::process::ExitCode> {
     match args.get(1).map(String::as_str) {
@@ -444,13 +444,13 @@ pub(crate) fn run_helper(args: &[String]) -> Option<std::process::ExitCode> {
     }
 }
 
-/// What Windows needs before Hay's process ends: Hay's windows leave the shell's window
+/// What Windows needs before H-files's process ends: H-files's windows leave the shell's window
 /// list (#319), and clipboard formats nobody asked for yet are made now, or they die with
-/// Hay.
+/// H-files.
 pub(crate) fn before_quit() {
     folder_visit::end_all();
     fileops::render_clipboard_on_quit();
-    // Remote items (virtual files) can't be read without Hay, so they are taken off instead.
+    // Remote items (virtual files) can't be read without H-files, so they are taken off instead.
     remote_clip::clear_on_quit();
 }
 
@@ -928,7 +928,7 @@ impl Shell for WinShell {
     }
 
     fn can_elevate(&self, paths: &[PathBuf]) -> bool {
-        // An Hay already running as administrator (UAC off, the built-in Administrator) has
+        // An H-files already running as administrator (UAC off, the built-in Administrator) has
         // nothing more to ask for.
         static UNELEVATED: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
         *UNELEVATED.get_or_init(|| !elevation::is_elevated())
@@ -1347,7 +1347,7 @@ impl Shell for WinShell {
             .ok_or(ShellError::Unsupported)?;
         let drive = u32::from(letter.to_ascii_uppercase()) - u32::from('A');
         let owner = windows::Win32::Foundation::HWND(owner.map_or(0, WindowRef::raw) as *mut _);
-        // SAFETY: shows Windows' modal Format dialog for the drive; owner is Hay's window or null.
+        // SAFETY: shows Windows' modal Format dialog for the drive; owner is H-files's window or null.
         let code = unsafe { SHFormatDrive(owner, drive, SHFMT_ID_DEFAULT, SHFMT_OPT_NONE) };
         format_drive_result(code)
     }
@@ -1408,7 +1408,7 @@ impl Shell for WinShell {
 
     fn open_terminal(&self, dir: &Path) -> Result<(), ShellError> {
         use std::os::windows::process::CommandExt;
-        // Console programs get their own window (debug builds of Hay have a console).
+        // Console programs get their own window (debug builds of H-files have a console).
         const CREATE_NEW_CONSOLE: u32 = 0x0000_0010;
         debug_assert!(
             !hay_core::fs::is_ui_thread(),
@@ -1944,11 +1944,11 @@ pub(crate) fn restore_window(window: WindowRef) {
     let hwnd = window.raw();
     // Ignored: the answer only says whether the request was queued; a window that isn't restored
     // stays as it was, and there is nothing else to try.
-    // SAFETY: hwnd is Hay's own live window.
+    // SAFETY: hwnd is H-files's own live window.
     let _ = unsafe { ShowWindowAsync(HWND(hwnd as *mut _), SW_RESTORE) };
 }
 
-/// Starts `explorer.exe` with `target` (a path or `shell:::{CLSID}`) for something Hay can't show.
+/// Starts `explorer.exe` with `target` (a path or `shell:::{CLSID}`) for something H-files can't show.
 /// Launching explorer.exe directly never goes through the folder verb, so nothing loops. Runs
 /// before any other initialization (the folder handler path of `hay.exe`).
 pub(crate) fn open_in_explorer(target: &str) -> bool {
@@ -1972,7 +1972,7 @@ pub(crate) fn open_in_explorer(target: &str) -> bool {
     unsafe { ShellExecuteExW(&raw mut info) }.is_ok()
 }
 
-/// Brings Hay's window to the foreground when another program owns it, without synthesized key
+/// Brings H-files's window to the foreground when another program owns it, without synthesized key
 /// presses or hooks: a short-lived thread briefly shares input state with the thread that holds the
 /// foreground (and `also`, e.g. the File Explorer window just replaced), which makes
 /// `SetForegroundWindow` allowed. It runs on its own thread because activating the window sends
@@ -1990,7 +1990,7 @@ pub(crate) fn bring_to_front(window: WindowRef, also: Option<u32>) {
     }
 }
 
-/// Moves Hay's window `hwnd` so its content is at `bounds`, in the logical pixels gpui gives
+/// Moves H-files's window `hwnd` so its content is at `bounds`, in the logical pixels gpui gives
 /// windows on the monitor `monitor` (whose bounds in those pixels are `screen`). Neither activates
 /// it nor changes which window is in front.
 pub(crate) fn move_window(
@@ -2016,7 +2016,7 @@ pub(crate) fn move_window(
     if !unsafe { GetMonitorInfoW(HMONITOR(monitor as *mut _), &raw mut info) }.as_bool() {
         return;
     }
-    // SAFETY: a plain Win32 call on Hay's own window; frame is a local.
+    // SAFETY: a plain Win32 call on H-files's own window; frame is a local.
     if unsafe { GetWindowRect(hwnd, &raw mut frame) }.is_err() {
         return;
     }
@@ -2048,7 +2048,7 @@ pub(crate) fn move_window(
             device(bounds.size.height) + extra_height,
         )
     };
-    // SAFETY: a plain Win32 call on Hay's own window.
+    // SAFETY: a plain Win32 call on H-files's own window.
     if let Err(err) = unsafe {
         SetWindowPos(
             hwnd,
@@ -2070,8 +2070,8 @@ const RESTORE_WAIT: std::time::Duration = std::time::Duration::from_millis(400);
 /// switch a moment after the call returns, or refuse it at first: right after a restore, and while
 /// the Start menu or another shell flyout that asked for the folder is still closing. Until it is
 /// gone it holds the foreground, and its thread can't be attached to, so an open from it ("Documents"
-/// in the Start menu) only flashed Hay's taskbar button (#573). Once it has closed, the foreground
-/// is a window Hay can attach to, or none, and the switch is allowed.
+/// in the Start menu) only flashed H-files's taskbar button (#573). Once it has closed, the foreground
+/// is a window H-files can attach to, or none, and the switch is allowed.
 const RAISE_FOR: std::time::Duration = std::time::Duration::from_millis(800);
 const RAISE_RETRY_AFTER: std::time::Duration = std::time::Duration::from_millis(40);
 
@@ -2082,14 +2082,14 @@ fn raise(hwnd: isize, also: Option<u32>) -> bool {
         GetForegroundWindow, IsIconic, SW_RESTORE, ShowWindowAsync,
     };
     let target = HWND(hwnd as *mut _);
-    // SAFETY: a plain Win32 call on Hay's own window.
+    // SAFETY: a plain Win32 call on H-files's own window.
     if unsafe { IsIconic(target) }.as_bool() {
         // Ignored: whether the window came to the front is read back at the end.
         // SAFETY: as above.
         let _ = unsafe { ShowWindowAsync(target, SW_RESTORE) };
         // The restore is carried out by the window's own thread, a moment later. Activating the
         // window before that leaves it minimized behind the foreground program with a flashing
-        // taskbar button, which is what Win+E on a minimized Hay did at times (#573).
+        // taskbar button, which is what Win+E on a minimized H-files did at times (#573).
         let waited = std::time::Instant::now();
         // SAFETY: as above.
         while unsafe { IsIconic(target) }.as_bool() && waited.elapsed() < RESTORE_WAIT {
@@ -2165,7 +2165,7 @@ fn take_foreground(target: windows::Win32::Foundation::HWND, also: Option<u32>) 
         .collect();
     // Ignored, both: whether the window came to the front is read back at the end, and the
     // caller logs it.
-    // SAFETY: a plain Win32 call on Hay's own window.
+    // SAFETY: a plain Win32 call on H-files's own window.
     let _ = unsafe { BringWindowToTop(target) };
     // SAFETY: as above.
     let _ = unsafe { SetForegroundWindow(target) };
@@ -2227,9 +2227,9 @@ mod tests {
     #[test]
     fn hay_temp_copies_are_not_recorded_as_recent() {
         let temp = Path::new(r"C:\Users\u\AppData\Local\Temp");
-        assert!(in_hay_temp(&temp.join(r"Hay\remote\h\a.txt"), temp));
+        assert!(in_hay_temp(&temp.join(r"H-files\remote\h\a.txt"), temp));
         assert!(in_hay_temp(&temp.join(r"HAY\Remote\a.txt"), temp));
-        assert!(in_hay_temp(&temp.join(r"Hay drops\1\a.txt"), temp));
+        assert!(in_hay_temp(&temp.join(r"H-files drops\1\a.txt"), temp));
         assert!(!in_hay_temp(&temp.join("a.txt"), temp));
         assert!(!in_hay_temp(&temp.join(r"Hayology\a.txt"), temp));
         assert!(!in_hay_temp(Path::new(r"C:\Docs\a.txt"), temp));
@@ -2294,19 +2294,19 @@ mod tests {
     }
 }
 
-/// Whether a file Hay just opened goes into the Shell's recent documents: not folders and not
-/// shortcuts, which are resolved to their target before opening, and not Hay's own temporary
+/// Whether a file H-files just opened goes into the Shell's recent documents: not folders and not
+/// shortcuts, which are resolved to their target before opening, and not H-files's own temporary
 /// copies (remote downloads), whose entries would go dead once the cache is pruned.
 fn records_as_recent(path: &Path) -> bool {
     !is_lnk(path) && !in_hay_temp(path, &std::env::temp_dir()) && !path.is_dir()
 }
 
-/// Whether `path` is under Hay's folders in `temp`: `Hay` (holds the remote cache, see
-/// `paths::remote_cache_dir`) or `Hay drops`. Case-insensitive, as Windows paths are. Pure.
+/// Whether `path` is under H-files's folders in `temp`: `H-files` (holds the remote cache, see
+/// `paths::remote_cache_dir`) or `H-files drops`. Case-insensitive, as Windows paths are. Pure.
 fn in_hay_temp(path: &Path, temp: &Path) -> bool {
     let lower = |p: &Path| p.to_string_lossy().to_lowercase();
     let path = lower(path);
-    [crate::paths::APP_DIR, "Hay drops"].iter().any(|name| {
+    [crate::paths::APP_DIR, "H-files drops"].iter().any(|name| {
         let root = lower(&temp.join(name));
         path.strip_prefix(&root)
             .is_some_and(|rest| rest.starts_with(['\\', '/']))
@@ -2321,7 +2321,7 @@ fn is_lnk(path: &Path) -> bool {
 /// Explorer's "Choose another app" for one file: the `openas` verb Windows registers on the
 /// `Unknown` class (`OpenWith.exe "%1"`, a COM local server). This dialog has "Always", and
 /// Windows itself saves that choice. `SHOpenWithDialog` ignores the registration flags since
-/// Windows 10 and only offers "Just once". Nothing third-party loads into Hay.
+/// Windows 10 and only offers "Just once". Nothing third-party loads into H-files.
 fn open_as(
     path: &Path,
     owner: Option<windows::Win32::Foundation::HWND>,
@@ -2343,7 +2343,7 @@ fn open_as(
         nShow: SW_SHOWNORMAL.0,
         ..Default::default()
     };
-    // SAFETY: the string pointers in info are valid for the call; owner is Hay's own window.
+    // SAFETY: the string pointers in info are valid for the call; owner is H-files's own window.
     unsafe { ShellExecuteExW(&raw mut info) }
 }
 
@@ -2361,8 +2361,8 @@ fn open_with_dialog(
         pcszClass: PCWSTR::null(),
         oaifInFlags: OAIF_EXEC,
     };
-    // SAFETY: info and file are valid for the call; owner is Hay's own window or none.
-    // The dialog is shown by OpenWith.exe, so no third-party extensions load into Hay.
+    // SAFETY: info and file are valid for the call; owner is H-files's own window or none.
+    // The dialog is shown by OpenWith.exe, so no third-party extensions load into H-files.
     match unsafe { SHOpenWithDialog(owner, &raw const info) } {
         Err(e) if e.code() == windows::Win32::Foundation::ERROR_CANCELLED.to_hresult() => Ok(()),
         other => other,
@@ -2376,7 +2376,7 @@ fn shell_execute(program: &str, args: &str, dir: &Path) -> Result<(), ShellError
     let directory = wide(dir.as_os_str());
     let mut info = SHELLEXECUTEINFOW {
         cbSize: size_of::<SHELLEXECUTEINFOW>() as u32,
-        // No Windows error dialog for a missing program; Hay reports it itself.
+        // No Windows error dialog for a missing program; H-files reports it itself.
         fMask: SEE_MASK_NOASYNC | windows::Win32::UI::Shell::SEE_MASK_FLAG_NO_UI,
         lpFile: PCWSTR(file.as_ptr()),
         lpParameters: PCWSTR(params.as_ptr()),

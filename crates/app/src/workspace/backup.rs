@@ -1,8 +1,8 @@
 //! Settings > About > Backup: export settings to `.json` for another machine, or import a backup.
 //!
-//! - Exports go to Downloads under a unique name and can be revealed in Hay afterwards.
+//! - Exports go to Downloads under a unique name and can be revealed in H-files afterwards.
 //! - Import with Browse (the Windows "Open" dialog, run in its own process so its shell
-//!   extensions never load into Hay, see `platform/src/windows/picker.rs`), by pasting a path and pressing
+//!   extensions never load into H-files, see `platform/src/windows/picker.rs`), by pasting a path and pressing
 //!   Enter, or via the `.json` context menu entry. The previous settings are kept so the import
 //!   can be undone.
 //! - No save dialog: exports go to Downloads under a unique name.
@@ -99,7 +99,7 @@ impl Workspace {
         .detach();
     }
 
-    /// Imports from `path` on a background thread after checking it is an Hay settings file.
+    /// Imports from `path` on a background thread after checking it is an H-files settings file.
     /// On success applies it and keeps the previous settings.
     pub(super) fn import_settings(path: PathBuf, cx: &mut Context<Self>) {
         let name = path.file_name().map_or_else(
@@ -181,7 +181,7 @@ impl Workspace {
         });
     }
 
-    /// Context menu "Import Hay settings" on a `.json`: opens Settings > About and imports it.
+    /// Context menu "Import H-files settings" on a `.json`: opens Settings > About and imports it.
     pub(super) fn import_settings_from_menu(
         &mut self,
         path: PathBuf,

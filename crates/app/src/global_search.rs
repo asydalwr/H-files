@@ -2,7 +2,7 @@
 //! default).
 //!
 //! - Indexes local fixed drives (no network or removable drives), stored at
-//!   `%LOCALAPPDATA%\Hay\index.bin`.
+//!   `%LOCALAPPDATA%\H-files\index.bin`.
 //! - The walk runs on a background thread at lowest I/O priority (`THREAD_MODE_BACKGROUND_BEGIN`).
 //! - Core logic is in `hay_core::index_service`; this module handles toggling, status and
 //!   dispatching queries.
@@ -13,7 +13,7 @@
 //!   its disks and the network busy. Each one is opted in from the sidebar context menu
 //!   (`Settings::search_network`) and gets its own index and cache file, so a slow or offline share
 //!   never holds up local drives. Unreachable shares use the last cache (no rebuild, results stay)
-//!   and are probed again when Hay regains focus. Full rewalks happen at most daily; otherwise the
+//!   and are probed again when H-files regains focus. Full rewalks happen at most daily; otherwise the
 //!   watcher keeps them current. A share reached both through a mapped drive and as
 //!   `\\server\share` is indexed once.
 
@@ -73,7 +73,7 @@ pub(crate) enum Roots {
 }
 
 /// Most items one network location's index holds. A share can be far larger than anyone searches
-/// (a NAS with years of files), and walking all of it keeps the NAS and Hay busy for hours.
+/// (a NAS with years of files), and walking all of it keeps the NAS and H-files busy for hours.
 const NET_MAX_ITEMS: usize = 2_000_000;
 /// Folders of one network location listed at once while indexing it. Listing a folder on a share
 /// is a round trip that the server answers from its disks: one at a time, a share of 1.4 million
@@ -145,13 +145,13 @@ pub(crate) struct GlobalSearch {
     pub(crate) status: IndexStatus,
     /// Whether the background service is installed (`None`: not asked yet)
     pub(crate) service_installed: Option<bool>,
-    /// The installed service's version when it isn't this Hay's (its program was copied at
-    /// install and stays as it was when Hay updates): Settings offers to update it.
+    /// The installed service's version when it isn't this H-files's (its program was copied at
+    /// install and stays as it was when H-files updates): Settings offers to update it.
     pub(crate) service_outdated: Option<String>,
     /// Install or remove in progress (waiting for UAC consent)
     pub(crate) service_busy: bool,
     _settings: Subscription,
-    /// Saves what the index services recorded when Hay quits ([`Self::save_before_quit`]).
+    /// Saves what the index services recorded when H-files quits ([`Self::save_before_quit`]).
     _quit: Subscription,
     worker: Option<Task<()>>,
 }
@@ -213,7 +213,7 @@ impl GlobalSearch {
     }
 
     /// Quitting: what the index services recorded since their last checkpoint is saved, so what
-    /// was added while Hay ran is found after it starts again, also without the search service
+    /// was added while H-files ran is found after it starts again, also without the search service
     /// (whose journal would replay it). Written on a background thread; nothing to write, no
     /// write.
     fn save_before_quit(&mut self, cx: &mut Context<Self>) -> impl Future<Output = ()> + use<> {
@@ -447,7 +447,7 @@ impl GlobalSearch {
                 // still answers everyone else.
                 threads: NET_THREADS,
                 thread_init: Arc::new(crate::platform::sys::lower_io_priority),
-                // The watcher keeps it current while Hay runs; changes made while it was closed come
+                // The watcher keeps it current while H-files runs; changes made while it was closed come
                 // in with a daily rewalk, which lists again only folders that may have changed.
                 refresh_after: std::time::Duration::from_hours(24),
                 journal: None,
@@ -525,7 +525,7 @@ impl GlobalSearch {
         });
     }
 
-    /// Hay regained focus: probe previously unreachable network locations and restart the ones
+    /// H-files regained focus: probe previously unreachable network locations and restart the ones
     /// that respond.
     pub(crate) fn recheck_network(&mut self, cx: &mut Context<Self>) {
         let offline: Vec<PathBuf> = self
@@ -727,14 +727,14 @@ impl GlobalSearch {
     }
 }
 
-/// The installed service's version if it isn't this Hay's (`installed`: what its program says;
+/// The installed service's version if it isn't this H-files's (`installed`: what its program says;
 /// `None` when that can't be read, e.g. the file is gone, which an update repairs too).
 fn service_outdated(installed: Option<String>) -> Option<String> {
     match installed {
         Some(v) if v == crate::build_info::VERSION => None,
         Some(v) => {
             log::info!(
-                "search service is version {v}, Hay is {}: Settings › Search offers to update it",
+                "search service is version {v}, H-files is {}: Settings › Search offers to update it",
                 crate::build_info::VERSION
             );
             Some(v)
@@ -1072,7 +1072,7 @@ fn is_within(path: &std::path::Path, root: &std::path::Path) -> bool {
             .is_some_and(|rest| rest.starts_with('\\'))
 }
 
-/// `%LOCALAPPDATA%\Hay\index.bin` (string handling only).
+/// `%LOCALAPPDATA%\H-files\index.bin` (string handling only).
 pub(crate) fn default_cache_path() -> Option<PathBuf> {
     crate::paths::index_cache_file()
 }
@@ -1217,7 +1217,7 @@ mod tests {
                 r"D:\" => r"\Device\HarddiskVolume5",
                 // Same volume as D: under a second letter.
                 r"E:\" => r"\Device\HARDDISKVOLUME5",
-                r"S:\" => r"\??\C:\Users\me\AppData\Local\Temp\Hay Demo",
+                r"S:\" => r"\??\C:\Users\me\AppData\Local\Temp\H-files Demo",
                 // subst of a subst: still on C:.
                 r"T:\" => r"\??\S:\nested",
                 // subst of a folder on a drive that isn't indexed (skipped in settings).

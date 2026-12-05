@@ -3,7 +3,7 @@
 //! Drive letter -> disk device (matched by `IOCTL_STORAGE_GET_DEVICE_NUMBER` against the
 //! devices SetupAPI lists) -> its parent (the USB mass storage device) ->
 //! `CM_Request_Device_EjectW`. If a program still has files open, Windows vetoes and names
-//! it; Hay reports that and never forces the eject.
+//! it; H-files reports that and never forces the eject.
 //!
 //! Optical drives (`DRIVE_CDROM`) are different, as in File Explorer: Eject opens the tray or
 //! releases the image (lock, dismount, allow removal, eject the media), it doesn't remove the
@@ -417,7 +417,7 @@ fn decide(
 
 /// Runs the shell's canonical `eject` verb on drive root `root`, as File Explorer's context menu
 /// does: it releases a mounted image for a standard user, who can't open its volume. Loads the
-/// drive's context menu extensions, so run it in the menu host, not in Hay. Runs on a thread of
+/// drive's context menu extensions, so run it in the menu host, not in H-files. Runs on a thread of
 /// its own that keeps pumping messages afterwards, as `drop_on_folder` does.
 pub fn eject_with_shell_verb(root: std::path::PathBuf) -> Result<(), PlatformError> {
     let (done, result) = flume::bounded(1);

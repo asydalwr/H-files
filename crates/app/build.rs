@@ -65,7 +65,7 @@ fn pending_changesets(manifest: &std::path::Path, channel: &str) {
 
 /// DLLs that only the window (graphics, text, accessibility, networking, devices) needs are
 /// loaded on first use instead of at start. A short-lived `hay.exe` that only hands a folder to
-/// the running Hay (Win+E, opening a folder from another program, `--api`) then skips them.
+/// the running H-files (Win+E, opening a folder from another program, `--api`) then skips them.
 /// A delayed load that fails is an exception that ends the process, so what is here must be
 /// there or never called:
 /// - Core DLLs every Windows has (graphics, text, window manager, common controls, crypto,
@@ -144,11 +144,11 @@ fn common_dir(git: &Path) -> PathBuf {
 }
 
 fn main() {
-    // Hay uses Windows APIs throughout: say so up front instead of failing deep in the build.
+    // H-files uses Windows APIs throughout: say so up front instead of failing deep in the build.
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         println!(
-            "cargo::error=Hay builds for Windows only for now. See \"Will there be a Linux or \
-             macOS version?\" in the README: https://github.com/asydalwr/Hay#faq"
+            "cargo::error=H-files builds for Windows only for now. See \"Will there be a Linux or \
+             macOS version?\" in the README: https://github.com/asydalwr/H-files#faq"
         );
         return;
     }

@@ -712,7 +712,7 @@ pub fn scratch(name: &str) -> (PathBuf, tempfile::TempDir) {
     (guard.path().to_path_buf(), guard)
 }
 
-/// Writes a drop into `stage` on a worker thread, as Hay does.
+/// Writes a drop into `stage` on a worker thread, as H-files does.
 #[cfg_attr(
     not(test),
     expect(dead_code, reason = "used by this crate's own tests only")
@@ -732,7 +732,7 @@ fn extract_on_worker(
     .unwrap()
 }
 
-/// Writes a drop into `stage` on a worker thread, as Hay does; the result arrives on the
+/// Writes a drop into `stage` on a worker thread, as H-files does; the result arrives on the
 /// receiver, so a test can tell a copy that never ends from one that does.
 #[cfg_attr(
     not(test),

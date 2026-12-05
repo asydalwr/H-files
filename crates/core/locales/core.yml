@@ -602,14 +602,14 @@ archive.wrong_password:
   ja: パスワードが正しくありません
   ar: كلمة المرور غير صحيحة
 archive.unsupported_method:
-  en: "Compressed with %{method}, which Hay can't read"
-  zh-TW: "以 %{method} 壓縮，Hay 無法讀取"
-  zh-CN: "以 %{method} 压缩，Hay 无法读取"
-  de: "Mit %{method} komprimiert, das kann Hay nicht lesen"
-  es: Comprimido con %{method}, que Hay no puede leer
-  pt-BR: Compactado com %{method}, que o Hay não consegue ler
-  ja: "%{method} で圧縮されており、Hay では読み取れません"
-  ar: "تم الضغط باستخدام %{method}، والذي لا يمكن لـ Hay قراءته"
+  en: "Compressed with %{method}, which H-files can't read"
+  zh-TW: "以 %{method} 壓縮，H-files 無法讀取"
+  zh-CN: "以 %{method} 压缩，H-files 无法读取"
+  de: "Mit %{method} komprimiert, das kann H-files nicht lesen"
+  es: Comprimido con %{method}, que H-files no puede leer
+  pt-BR: Compactado com %{method}, que o H-files não consegue ler
+  ja: "%{method} で圧縮されており、H-files では読み取れません"
+  ar: "تم الضغط باستخدام %{method}، والذي لا يمكن لـ H-files قراءته"
 archive.system_missing:
   en: "Opening %{format} files needs Windows 11 version 23H2 or later"
   zh-TW: "開啟 %{format} 檔需要 Windows 11 23H2 以上版本"

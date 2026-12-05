@@ -1,7 +1,7 @@
 //! Paths past `MAX_PATH` (#645).
 //!
 //! The file system takes any path as a `\\?\` path ([`hay_core::path::verbatim`]), but the shell
-//! doesn't. Measured in a process that isn't long-path aware, as Hay isn't:
+//! doesn't. Measured in a process that isn't long-path aware, as H-files isn't:
 //!
 //! - On a drive the shell parses a long path by looking up the 8.3 short names itself, and then
 //!   reports items by those (`C:\…\AAAAAA~1\ABCDEF~1.ZIP`): an undo that took them as recorded

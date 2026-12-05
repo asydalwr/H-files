@@ -14,7 +14,7 @@
 //! folders, browsers) is told the drop finishes later, and the worker asks it for the contents
 //! itself.
 //!
-//! The worker writes the items into a folder of Hay's own in the temp folder (folders, the
+//! The worker writes the items into a folder of H-files's own in the temp folder (folders, the
 //! relative names inside them, sizes and times from the descriptor), a chunk at a time with
 //! progress and Cancel, then moves them into the target like any other drop. Name conflicts in
 //! the target therefore get the same question as a copy. It never calls the source itself: a

@@ -545,7 +545,7 @@ pub(crate) const DARK: Palette = Palette {
     kind_c: 0.12,
 };
 
-/// Dark, gray: the dark theme of Hay 0.4 and earlier, a softer gray with white text, kept for
+/// Dark, gray: the dark theme of H-files 0.4 and earlier, a softer gray with white text, kept for
 /// those who prefer it. Contrast on surface/ground: muted 7.6/8.1, subtle 4.8/5.0, signal 6.6/7.5.
 pub(crate) const GRAY: Palette = Palette {
     ground: hex(0x1c1c1c),
@@ -610,7 +610,7 @@ pub fn look() -> u32 {
 
 // --- Accent ---
 
-/// No custom accent; use the theme's Hay orange.
+/// No custom accent; use the theme's H-files orange.
 const NO_ACCENT: u32 = u32::MAX;
 /// Custom accent: light theme signal and its text color, then dark theme signal and its text color (0xRRGGBB).
 static ACCENT: [AtomicU32; 4] = [
@@ -629,7 +629,7 @@ const ACCENT_CONTRAST: f32 = 4.5;
 /// Max OKLCH lightness of the dark theme signal; brighter and text on the wash drops below 10:1.
 const ACCENT_DARK_MAX_L: f32 = 0.75;
 
-/// Settings page swatches (besides Hay orange). Names are locale key suffixes.
+/// Settings page swatches (besides H-files orange). Names are locale key suffixes.
 pub const ACCENT_PRESETS: [(&str, u32); 9] = [
     ("blue", 0x0078d4),
     ("indigo", 0x5b5fc7),
@@ -647,7 +647,7 @@ pub fn accent_from_hue(hue: f32) -> u32 {
     pack(in_gamut(0.62, 0.16, hue))
 }
 
-/// Sets the accent (`None` restores Hay orange). Returns whether it changed; windows must repaint if so.
+/// Sets the accent (`None` restores H-files orange). Returns whether it changed; windows must repaint if so.
 pub fn set_accent(color: Option<u32>) -> bool {
     let values = match color {
         None => [NO_ACCENT; 4],
@@ -678,7 +678,7 @@ pub fn set_accent(color: Option<u32>) -> bool {
     changed
 }
 
-/// Default accent (Hay orange) as it appears in the light theme, for the settings swatches and hex input.
+/// Default accent (H-files orange) as it appears in the light theme, for the settings swatches and hex input.
 pub const HAY_ACCENT: u32 = 0x00c2_410c;
 
 /// Signal color actually used for `color` in the current theme. Swatches use it so they match the result.
@@ -686,7 +686,7 @@ pub fn accent_preview(color: u32) -> Rgba {
     accent_for(hex(color & 0x00ff_ffff), p()).0
 }
 
-/// Default accent (Hay orange) in the current theme.
+/// Default accent (H-files orange) in the current theme.
 pub fn accent_default() -> Rgba {
     p().signal
 }
@@ -736,7 +736,7 @@ fn pack(c: Rgba) -> u32 {
     (channel(c.r) << 16) | (channel(c.g) << 8) | channel(c.b)
 }
 
-/// How strongly `signal` washes selected rows so they stand out from the paper as much as with Hay
+/// How strongly `signal` washes selected rows so they stand out from the paper as much as with H-files
 /// orange: a fixed alpha leaves dark accents (blue, red) fainter than light ones (orange, amber).
 /// Same contrast against the paper also means text on the wash reads the same.
 fn wash_strength(signal: Rgba, palette: &Palette) -> f32 {
@@ -1028,7 +1028,7 @@ pub fn is_dark() -> bool {
     IS_DARK.load(Ordering::Relaxed)
 }
 
-/// Picks the dark theme's shade: gray (Hay 0.4's) or near-black. Returns whether it changed;
+/// Picks the dark theme's shade: gray (H-files 0.4's) or near-black. Returns whether it changed;
 /// set it before the accent and tint, which are worked out against the palette.
 pub fn set_dark_gray(gray: bool) -> bool {
     let changed = DARK_GRAY.swap(gray, Ordering::Relaxed) != gray;
@@ -1327,7 +1327,7 @@ pub fn wash_strong() -> Rgba {
 
 // --- Semantic: signal ---
 
-/// Accent (Hay orange by default): selection, focus, primary buttons, progress.
+/// Accent (H-files orange by default): selection, focus, primary buttons, progress.
 pub fn signal() -> Rgba {
     accent(0).unwrap_or_else(|| p().signal)
 }
@@ -1883,7 +1883,7 @@ mod tests {
         }
     }
 
-    /// Selected rows stand out from the paper the same with any preset accent as with Hay orange.
+    /// Selected rows stand out from the paper the same with any preset accent as with H-files orange.
     #[test]
     fn accent_washes_stand_out_alike() {
         for palette in [&LIGHT, &DARK, &GRAY] {

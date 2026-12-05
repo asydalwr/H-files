@@ -1,6 +1,6 @@
 [package]
 name = "genicon"
-description = "Renders the Hay logo SVGs to the Windows .ico and UI PNGs"
+description = "Renders the H-files logo SVGs to the Windows .ico and UI PNGs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

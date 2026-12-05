@@ -4,8 +4,8 @@
 //! could go on the clipboard as paths. Now the clipboard holds a data object that describes them
 //! (`FileGroupDescriptorW`: relative names, folders, sizes, times) and hands over each file's
 //! bytes as a stream (`FileContents`) when a program pastes, read from the server as the program
-//! reads. Nothing is downloaded at copy time and there is no size limit. Pasting inside Hay
-//! doesn't read these: Hay recognizes its own items (`RemoteShell`) and transfers the originals
+//! reads. Nothing is downloaded at copy time and there is no size limit. Pasting inside H-files
+//! doesn't read these: H-files recognizes its own items (`RemoteShell`) and transfers the originals
 //! with progress and Cancel.
 //!
 //! Threads: the clipboard's data object lives on the clipboard owner thread (`lazy_clipboard`),
@@ -914,14 +914,14 @@ impl IDataObject_Impl for RemoteData_Impl {
 
 // ───────────────────────── Clipboard and drags ─────────────────────────
 
-/// The clipboard sequence number, and the window that owned the clipboard, right after Hay put
+/// The clipboard sequence number, and the window that owned the clipboard, right after H-files put
 /// remote items there.
 static PLACED: Mutex<Option<(u32, usize)>> = Mutex::new(None);
 
 thread_local! {
     /// On the owner thread: whether it has OLE yet.
     static OLE: Cell<bool> = const { Cell::new(false) };
-    /// On the owner thread: the data object Hay last put on the clipboard.
+    /// On the owner thread: the data object H-files last put on the clipboard.
     static ON_CLIPBOARD: RefCell<Option<IDataObject>> = const { RefCell::new(None) };
 }
 
@@ -974,7 +974,7 @@ fn place(items: Arc<RemoteItems>) -> Result<u32, ShellError> {
     Ok(seq)
 }
 
-/// Whether the remote items Hay put on the clipboard with sequence number `seq` are still
+/// Whether the remote items H-files put on the clipboard with sequence number `seq` are still
 /// there. Programs that read a format rendered on request can move the number on, so the
 /// clipboard's owner window decides. Cheap; UI thread safe.
 pub(crate) fn clipboard_is(seq: u32) -> bool {
@@ -987,8 +987,8 @@ pub(crate) fn clipboard_is(seq: u32) -> bool {
     placed == seq && owner != 0 && still_ours
 }
 
-/// Before Hay exits: takes its remote items off the clipboard if they are still there. Their
-/// bytes can't be read without Hay, and Windows would try to copy every format out of the
+/// Before H-files exits: takes its remote items off the clipboard if they are still there. Their
+/// bytes can't be read without H-files, and Windows would try to copy every format out of the
 /// object as the owner goes. Waits a moment at most.
 pub(crate) fn clear_on_quit() {
     let cleared = super::fileops::lazy_clipboard::on_owner(false, Duration::from_secs(2), || {
@@ -1003,7 +1003,7 @@ pub(crate) fn clear_on_quit() {
         if ours {
             // SAFETY: OLE is up on this thread, which put the object there.
             let cleared = unsafe { OleSetClipboard(None::<&IDataObject>) };
-            // Hay is quitting; the items stay on the clipboard, which is worth a note only.
+            // H-files is quitting; the items stay on the clipboard, which is worth a note only.
             if let Err(err) = cleared {
                 log::debug!("remote items left on the clipboard: {err}");
             }
@@ -1145,7 +1145,7 @@ mod tests {
         assert_eq!((u64::from(high) << 32) | u64::from(low), 5_000_000_000);
     }
 
-    /// What another program does when it pastes: Hay's own reader of virtual files (the one
+    /// What another program does when it pastes: H-files's own reader of virtual files (the one
     /// that takes Outlook's and Remote Desktop's) takes the data object, reads the descriptor and
     /// each file's stream, and writes the folder tree out.
     #[test]
@@ -1283,7 +1283,7 @@ mod tests {
     }
 
     /// The real clipboard: copying puts a description there that Explorer can paste from, and
-    /// Hay knows it as its own until something else is copied.
+    /// H-files knows it as its own until something else is copied.
     #[test]
     #[ignore = "uses the real clipboard"]
     fn remote_items_go_on_the_real_clipboard() {

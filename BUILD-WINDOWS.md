@@ -1,6 +1,6 @@
-# تعليمات بناء Hay 1.0.0 على Windows
+# تعليمات بناء H-files 1.0.0 على Windows
 
-هذا الدليل يشرح خطوات بناء وتشغيل واختبار وتغليف **Hay 1.0.0** على نظام Windows (المبني على Arke v0.11.0 برخصة AGPL-3.0).
+هذا الدليل يشرح خطوات بناء وتشغيل واختبار وتغليف **H-files 1.0.0** على نظام Windows (المبني على Arke v0.11.0 برخصة AGPL-3.0).
 
 ## 1. المتطلبات الأساسية
 
@@ -31,7 +31,7 @@ target\release\hay.exe
 cargo hay
 ```
 
-لتشغيل Hay باللغة العربية إجبارياً (حتى لو كان نظام Windows بالإنجليزية):
+لتشغيل H-files باللغة العربية إجبارياً (حتى لو كان نظام Windows بالإنجليزية):
 
 ```powershell
 $env:HAY_LANG = "ar"
@@ -72,13 +72,13 @@ iscc /DAppVersion=1.0.0 /DArch=x64 /DSourceExe=..\dist\hay-1.0.0.exe /O..\dist i
 
 ## 5. إعدادات ما قبل النشر العام
 
-- **التحديث التلقائي:** متغير البيئة `HAY_RELEASES_REPO` فارغ افتراضياً (التحقق من التحديثات معطّل). عند إنشاء مستودع GitHub خاص بـ Hay، مرّره أثناء البناء مثل:
+- **التحديث التلقائي:** متغير البيئة `HAY_RELEASES_REPO` فارغ افتراضياً (التحقق من التحديثات معطّل). عند إنشاء مستودع GitHub خاص بـ H-files، مرّره أثناء البناء مثل:
   ```powershell
-  $env:HAY_RELEASES_REPO = "owner/Hay"
+  $env:HAY_RELEASES_REPO = "owner/H-files"
   $env:HAY_CHANNEL = "stable"
   cargo build --release --locked
   ```
-- **روابط التوثيق:** حدّث روابط التحميل والإصدارات في ملفات `README*.md` و`installer/hay.iss` من `Koimsurai/Arke` إلى مستودع Hay الخاص بك مع الإبقاء على إسناد المصدر الأصلي ورخصة AGPL-3.0.
+- **روابط التوثيق:** حدّث روابط التحميل والإصدارات في ملفات `README*.md` و`installer/hay.iss` من `Koimsurai/Arke` إلى مستودع H-files الخاص بك مع الإبقاء على إسناد المصدر الأصلي ورخصة AGPL-3.0.
 
 ## 6. قائمة تحقق RTL على Windows (ما تم وما بقي)
 

@@ -1,4 +1,4 @@
-//! Hay: drops of virtual files.
+//! H-files: drops of virtual files.
 //!
 //! Some sources don't list files on disk (`CF_HDROP`). They describe each item with
 //! `FileGroupDescriptorW` (or the ANSI `FileGroupDescriptor`) and hand over its bytes through

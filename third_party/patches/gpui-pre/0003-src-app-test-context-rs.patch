@@ -1,4 +1,4 @@
-Hay's changes to src/app/test_context.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/app/test_context.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/app/test_context.rs b/src/app/test_context.rs
 index df3cce6f7607b2e231192998bd06061cb4543b68..98179d067ca5d893009d7921e4508758bcb85e95 100644

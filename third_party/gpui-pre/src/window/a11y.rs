@@ -383,9 +383,9 @@ pub(crate) struct A11yNodeBuilder {
     /// pattern, which allows a focused container to act as if a descendant is
     /// focused.
     active_descendant: Option<NodeId>,
-    /// Hay: nodes named this frame (see `StatefulInteractiveElement::a11y_key`).
+    /// H-files: nodes named this frame (see `StatefulInteractiveElement::a11y_key`).
     named: FxHashMap<SharedString, NodeId>,
-    /// Hay: nodes put under another node (see `StatefulInteractiveElement::a11y_parent`), as
+    /// H-files: nodes put under another node (see `StatefulInteractiveElement::a11y_parent`), as
     /// (node, the parent it was pushed under, its new parent). Applied in [`Self::finalize`].
     moves: Vec<(NodeId, NodeId, NodeId)>,
     #[cfg(debug_assertions)]
@@ -408,13 +408,13 @@ impl A11yNodeBuilder {
         }
     }
 
-    /// Hay: whether `id` is the node on top of the stack, i.e. the element being prepainted
+    /// H-files: whether `id` is the node on top of the stack, i.e. the element being prepainted
     /// pushed it.
     pub(crate) fn is_current(&self, id: NodeId) -> bool {
         self.ids_stack.len() > 1 && self.ids_stack.last() == Some(&id)
     }
 
-    /// Hay: names the current node `key` for the rest of this frame (a later node with the same
+    /// H-files: names the current node `key` for the rest of this frame (a later node with the same
     /// key takes the name).
     pub(crate) fn name_current(&mut self, key: SharedString) {
         if let Some(&id) = self.ids_stack.last() {
@@ -422,7 +422,7 @@ impl A11yNodeBuilder {
         }
     }
 
-    /// Hay: makes the current node a child of the node named `key` (see [`Self::name_current`])
+    /// H-files: makes the current node a child of the node named `key` (see [`Self::name_current`])
     /// instead of its parent on the stack, at the end of the frame. Does nothing when no node has
     /// that name yet. A named node was pushed before the current one, so this makes no cycle.
     pub(crate) fn move_current_under(&mut self, key: &SharedString) {
@@ -439,7 +439,7 @@ impl A11yNodeBuilder {
         }
     }
 
-    /// Hay: applies [`Self::move_current_under`]: takes each moved node out of its parent's
+    /// H-files: applies [`Self::move_current_under`]: takes each moved node out of its parent's
     /// children and appends it to its new parent's, in the order they were drawn.
     fn apply_moves(&mut self) {
         if self.moves.is_empty() {
@@ -981,7 +981,7 @@ mod tests {
         assert_eq!(update.focus, a);
     }
 
-    // Hay: rows drawn one after another under a list, each moved under the row named as its
+    // H-files: rows drawn one after another under a list, each moved under the row named as its
     // parent, end up nested; the list keeps only the top row.
     #[test]
     fn moved_nodes_nest_under_the_named_node() {

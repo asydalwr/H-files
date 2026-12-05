@@ -1,5 +1,5 @@
-//! The folders pinned to Quick Access in File Explorer, read for Hay's favorites
-//! (`quick_access.rs`, #45). Read only: Hay never changes them.
+//! The folders pinned to Quick Access in File Explorer, read for H-files's favorites
+//! (`quick_access.rs`, #45). Read only: H-files never changes them.
 
 use std::path::PathBuf;
 

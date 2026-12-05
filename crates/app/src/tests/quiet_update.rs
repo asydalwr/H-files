@@ -1,5 +1,5 @@
 //! GPUI tests for quiet updates (`update_quiet.rs`): a found update downloads in the background
-//! with nothing popping up, then goes in when Hay quits, or after a while with no window open;
+//! with nothing popping up, then goes in when H-files quits, or after a while with no window open;
 //! never while file operations run. The network, files and processes are a fake [`Host`].
 
 use std::sync::atomic::AtomicBool;
@@ -497,7 +497,7 @@ fn ready_in_background(cx: &mut TestAppContext, host: &FakeHost) -> PathBuf {
 }
 
 /// Running in the background with no window open, the update goes in by itself after
-/// [`update_quiet::IDLE_MINUTES`] and Hay starts again in the background.
+/// [`update_quiet::IDLE_MINUTES`] and H-files starts again in the background.
 #[gpui::test]
 fn in_the_background_it_goes_in_after_a_while_with_no_window(cx: &mut TestAppContext) {
     update_quiet::mark_resident(true, false);

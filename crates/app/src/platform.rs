@@ -1,4 +1,4 @@
-//! The platform layer: what the rest of Hay asks of the operating system, under names that don't
+//! The platform layer: what the rest of H-files asks of the operating system, under names that don't
 //! say which one.
 //!
 //! Three kinds of seams:
@@ -8,7 +8,7 @@
 //!   drive roots...): plain functions, built once per operating system with the same signatures.
 //! - Facades for the larger pieces shared code drives, with their neutral types and the
 //!   functions re-exported per operating system the same way: [`takeover`] ("Open folders in
-//!   Hay"), [`tray`] (the notification area icon), [`http`] (update checks and downloads) and
+//!   H-files"), [`tray`] (the notification area icon), [`http`] (update checks and downloads) and
 //!   [`context_menu`] (the system's menu, read in the menu host process).
 //!
 //! Where the code is: the operating system's own code lives in the hay-platform crate

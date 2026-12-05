@@ -8,7 +8,7 @@
 //! reports where it is when it is next drawn with the focus, and the page's scroll moves just
 //! enough to show it ([`reveal`]). Clicking a control doesn't scroll anything.
 //!
-//! Only Settings uses this; elsewhere Hay's areas keep their own keys (arrows, F6).
+//! Only Settings uses this; elsewhere H-files's areas keep their own keys (arrows, F6).
 
 use std::cell::{Cell, RefCell};
 

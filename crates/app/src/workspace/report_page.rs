@@ -102,7 +102,7 @@ fn environment() -> String {
     let windows = crate::platform::sys::windows_version()
         .map_or_else(String::new, |(a, b, c)| format!("{a}.{b} (build {c})"));
     format!(
-        "- Hay: {}\n- Windows: {windows}\n- Locale: {}\n",
+        "- H-files: {}\n- Windows: {windows}\n- Locale: {}\n",
         build_info::describe(),
         &*rust_i18n::locale()
     )
@@ -148,11 +148,11 @@ fn settings_summary(s: &Settings) -> String {
     )
 }
 
-/// "Open folders in Hay" and Win+E: the settings, and who the registry says handles folders and
+/// "Open folders in H-files" and Win+E: the settings, and who the registry says handles folders and
 /// Win+E now (read only). `with_registry` is false on the UI thread (the issue URL).
 fn shell_integration(s: &Settings, with_registry: bool) -> String {
     let mut out = format!(
-        "- open folders in Hay {}, Win+E too {}, single window {}\n",
+        "- open folders in H-files {}, Win+E too {}, single window {}\n",
         s.open_folders_in_hay, s.win_e_opens_hay, s.single_window
     );
     if with_registry {
@@ -368,7 +368,7 @@ impl Workspace {
         });
     }
 
-    /// Saves a timestamped report `.txt` to Downloads and selects it in the file list (in Hay,
+    /// Saves a timestamped report `.txt` to Downloads and selects it in the file list (in H-files,
     /// not File Explorer).
     fn save_report(&mut self, cx: &mut Context<Self>) {
         let settings = SettingsStore::global(cx).read(cx).settings.clone();
@@ -706,7 +706,7 @@ mod tests {
             .map(|i| format!("[2026-11-16T00:00:00Z INFO  hay] line number {i} with some words"))
             .collect();
         let report = format!(
-            "## Environment\n\n- Hay: x\n\n## {}\n\n```\n{}\n```\n",
+            "## Environment\n\n- H-files: x\n\n## {}\n\n```\n{}\n```\n",
             t!("report.log"),
             lines.join("\n")
         );

@@ -1,4 +1,4 @@
-//! Hay: lets the vsync thread sleep while no window needs frames (see third_party/README.md).
+//! H-files: lets the vsync thread sleep while no window needs frames (see third_party/README.md).
 //!
 //! Upstream, the `VSyncProvider` thread invalidates every window on every vblank, so an idle app
 //! wakes its UI thread at about twice the refresh rate, minimized or with no window at all. GPUI's

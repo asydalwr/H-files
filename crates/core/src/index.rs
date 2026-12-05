@@ -2571,7 +2571,7 @@ impl Index {
     /// overlay). `None` if cancelled.
     ///
     /// The result keeps the walk time plus one second: it stays as stale as the walk for volumes
-    /// that miss changes while Hay is closed, yet sorts after the index it came from, so the
+    /// that miss changes while H-files is closed, yet sorts after the index it came from, so the
     /// newer file is loaded and old checkpoints don't apply to it.
     #[expect(
         clippy::too_many_lines,
@@ -3366,7 +3366,7 @@ impl Index {
     /// validation and the first search would otherwise wait on it page by page.
     pub fn open_with(path: &Path, ahead: impl FnOnce(Readahead)) -> io::Result<Self> {
         let file = std::fs::File::open(path)?;
-        // SAFETY: Read-only mapping. Only Hay writes this file, and a new index is always written
+        // SAFETY: Read-only mapping. Only H-files writes this file, and a new index is always written
         // to the other file (see index_service), so the mapped one never changes underneath us.
         let map = Arc::new(unsafe { memmap2::Mmap::map(&file)? });
         let layout = Layout::parse(&map)?;

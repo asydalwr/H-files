@@ -87,7 +87,7 @@ use crate::types::{ItemFailure, OpProgress, Undo};
 /// The setting, mirrored for the file operation threads.
 static ENABLED: AtomicBool = AtomicBool::new(false);
 
-/// Follows the "fast copy" setting: whether copies and moves take Hay's own fast path.
+/// Follows the "fast copy" setting: whether copies and moves take H-files's own fast path.
 pub fn set_enabled(on: bool) {
     ENABLED.store(on, Ordering::Relaxed);
 }
@@ -159,7 +159,7 @@ pub(crate) fn copy(sources: &[PathBuf], dest: &Path, progress: &OpProgress) -> C
     copy_with(sources, dest, progress, true, enabled())
 }
 
-/// Whether this copy is Hay's to try, with fast copy `on` or off: any copy with it on, and with
+/// Whether this copy is H-files's to try, with fast copy `on` or off: any copy with it on, and with
 /// it off one with items from WSL, which the engine can't copy (see the module docs).
 pub(crate) fn takes(sources: &[PathBuf], on: bool) -> bool {
     on || sources.iter().any(|source| from_wsl(source))
@@ -540,7 +540,7 @@ fn read_volume(root: &Path, ssd_only: bool) -> Option<Volume> {
 }
 
 /// Per volume (`\\?\Volume{GUID}\`), whether it is known to have no seek penalty. Asked once per
-/// volume while Hay runs: it is a property of the hardware.
+/// volume while H-files runs: it is a property of the hardware.
 static SOLID_STATE: Mutex<Vec<(String, bool)>> = Mutex::new(Vec::new());
 
 /// The volume is on a drive without a seek penalty (an SSD). `false` when that can't be read.
@@ -1227,7 +1227,7 @@ const fn no_buffering(size: u64, same_refs_volume: bool) -> bool {
 }
 
 /// Per volume root, whether it is ReFS (which includes a Dev Drive). The file system of a mounted
-/// volume doesn't change while Hay runs, so each root is asked once.
+/// volume doesn't change while H-files runs, so each root is asked once.
 static REFS_ROOTS: Mutex<Vec<(PathBuf, bool)>> = Mutex::new(Vec::new());
 
 /// Whether the volume mounted at `root` is ReFS. `false` when that can't be read.

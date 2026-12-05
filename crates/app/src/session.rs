@@ -1,7 +1,7 @@
 //! The last session: the tabs and place of every open window, kept in the settings as they change,
 //! so "New windows open to: Last tabs" brings all of them back, like a browser.
 //!
-//! The session is what was open when Hay last quit. Closing one of several windows drops it from
+//! The session is what was open when H-files last quit. Closing one of several windows drops it from
 //! the session; the last window closing keeps it, and Quit in the notification area or Windows
 //! shutting down closes no window one by one, so every window open then stays.
 

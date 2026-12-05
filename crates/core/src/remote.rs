@@ -1,6 +1,6 @@
 //! Remote locations (SFTP, WebDAV, phones and other portable devices over MTP) as paths.
 //!
-//! A remote folder travels through Hay as an ordinary `PathBuf` holding its URL, like
+//! A remote folder travels through H-files as an ordinary `PathBuf` holding its URL, like
 //! `sftp://alice@nas:2222/home/alice`, `https://dav.example.com/files` or
 //! `mtp://pixel-7-3fa2c1/Internal shared storage/DCIM` (a phone: the host is the device's key,
 //! see `hay-remote`'s `mtp.rs`). History, tabs, the

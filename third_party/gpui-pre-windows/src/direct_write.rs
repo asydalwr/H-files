@@ -68,7 +68,7 @@ struct DirectWriteState {
     font_info_cache: HashMap<usize, FontId>,
     layout_line_scratch: Vec<u16>,
     /// Locale text is laid out in. DirectWrite's font fallback picks fonts by it, so Han
-    /// characters take the shapes of that locale (Hay: see `set_locale`).
+    /// characters take the shapes of that locale (H-files: see `set_locale`).
     layout_locale: HSTRING,
 }
 
@@ -83,7 +83,7 @@ impl DirectWriteTextSystem {
         let builder = unsafe { factory.CreateFontSetBuilder()? };
         let mut locale = [0u16; LOCALE_NAME_MAX_LENGTH as usize];
         let len = unsafe { GetUserDefaultLocaleName(&mut locale) };
-        // Hay: without the trailing NULs, so the same name given to `set_locale` compares equal.
+        // H-files: without the trailing NULs, so the same name given to `set_locale` compares equal.
         let len = usize::try_from(len).unwrap_or(0).saturating_sub(1);
         let locale = HSTRING::from_wide(&locale[..len]);
         let text_renderer = TextRendererWrapper::new(locale.clone());
@@ -206,7 +206,7 @@ impl PlatformTextSystem for DirectWriteTextSystem {
         }
     }
 
-    // Hay: the layout locale follows the app's UI language instead of the user's locale. Fonts
+    // H-files: the layout locale follows the app's UI language instead of the user's locale. Fonts
     // and their fallbacks don't depend on it (the text format carries it), so no font cache is
     // touched; the caller drops cached layouts.
     fn set_locale(&self, locale: Option<&str>) -> Result<bool> {
@@ -1706,7 +1706,7 @@ fn get_name(string: IDWriteLocalizedStrings, locale: &HSTRING) -> Result<String>
                 &mut exists as _,
             )?
         };
-        // Hay patch (#343): a font named only in other languages (a Chinese font with just a
+        // H-files patch (#343): a font named only in other languages (a Chinese font with just a
         // zh-TW name on a zh-CN system) was skipped with an error; take its first name instead.
         if !exists.as_bool() {
             anyhow::ensure!(
@@ -2148,7 +2148,7 @@ mod tests {
         Ok(())
     }
 
-    // zed-industries/zed#67197 in gpui-pre, with Hay's ellipsis direction (#277): a long
+    // zed-industries/zed#67197 in gpui-pre, with H-files's ellipsis direction (#277): a long
     // name in a medium icon's tile, two lines at most with an ellipsis, as the text element
     // lays out `line_clamp(2)` and `text_ellipsis()`.
     #[test]

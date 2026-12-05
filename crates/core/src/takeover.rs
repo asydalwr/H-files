@@ -1,4 +1,4 @@
-//! "Open folders in Hay": which File Explorer windows Hay takes over, and the bookkeeping for the
+//! "Open folders in H-files": which File Explorer windows H-files takes over, and the bookkeeping for the
 //! ones it must leave alone.
 //!
 //! The shell side (watching new Explorer windows, reading where they are, closing them) lives in
@@ -8,20 +8,20 @@
 //! line of File Explorer's launcher ([`parse_explorer_args`], [`launch_target`]), with the same
 //! answers.
 //!
-//! Only plain file-system folders Hay can list are taken over (local, mapped, UNC shares,
-//! `\\wsl$`), plus Home / This PC / Quick access (Hay's Home page) and the Recycle Bin. Everything
+//! Only plain file-system folders H-files can list are taken over (local, mapped, UNC shares,
+//! `\\wsl$`), plus Home / This PC / Quick access (H-files's Home page) and the Recycle Bin. Everything
 //! else stays in Explorer: Control Panel, network neighbourhood, phones, inside archives, search
 //! results, libraries and any other shell namespace.
 
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-/// Where a taken-over Explorer window should open in Hay.
+/// Where a taken-over Explorer window should open in H-files.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
     /// A file-system folder.
     Folder(PathBuf),
-    /// Home, This PC or Quick access: Hay's Home page.
+    /// Home, This PC or Quick access: H-files's Home page.
     Home,
     /// The Recycle Bin page.
     RecycleBin,
@@ -45,7 +45,7 @@ const THIS_PC: &str = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}";
 /// Recycle Bin.
 const RECYCLE_BIN: &str = "::{645FF040-5081-101B-9F08-00AA002F954E}";
 
-/// Folders Explorer shows from inside a file; Hay leaves these to Explorer.
+/// Folders Explorer shows from inside a file; H-files leaves these to Explorer.
 const ARCHIVE_EXTENSIONS: &[&str] = &["zip", "cab"];
 
 /// Decides what to do with an Explorer window showing `parsing_name` (the folder's
@@ -75,9 +75,9 @@ pub fn classify(parsing_name: &str, attrs: ShellAttrs) -> Option<Target> {
 /// What `hay.exe <argument>` does when the shell starts it as the folder handler.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Route {
-    /// Hay shows it.
-    Hay(Target),
-    /// Hay can't: `explorer.exe` is started with this argument (which bypasses the folder verb,
+    /// H-files shows it.
+    H-files(Target),
+    /// H-files can't: `explorer.exe` is started with this argument (which bypasses the folder verb,
     /// so nothing loops).
     Explorer(String),
 }
@@ -86,15 +86,15 @@ pub enum Route {
 /// every folder it opens, virtual ones included (`::{CLSID}` for Control Panel, This PC, ...).
 /// Home, This PC, Quick access, the Recycle Bin and listable paths stay; Control Panel, search
 /// folders, URLs, device paths, archives and every other namespace go to Explorer. Plain relative
-/// paths (typed on a command line) are left to Hay. Uses [`classify`], so the Explorer window the
+/// paths (typed on a command line) are left to H-files. Uses [`classify`], so the Explorer window the
 /// watcher sees for such a target is one it leaves alone, too.
 pub fn route_argument(arg: &str) -> Route {
     let arg = arg.trim().trim_matches('"');
     let lower = arg.to_ascii_lowercase();
     let parsing = if let Some(rest) = lower.strip_prefix("shell:") {
         match rest {
-            "recyclebinfolder" => return Route::Hay(Target::RecycleBin),
-            "mycomputerfolder" | "homefolder" => return Route::Hay(Target::Home),
+            "recyclebinfolder" => return Route::H-files(Target::RecycleBin),
+            "mycomputerfolder" | "homefolder" => return Route::H-files(Target::Home),
             // `shell:::{CLSID}`
             _ if rest.starts_with("::{") => &arg["shell:".len()..],
             _ => return Route::Explorer(arg.to_owned()),
@@ -104,7 +104,7 @@ pub fn route_argument(arg: &str) -> Route {
     };
     if parsing.starts_with("::") {
         return classify(parsing, ShellAttrs::default())
-            .map_or_else(|| Route::Explorer(format!("shell:{parsing}")), Route::Hay);
+            .map_or_else(|| Route::Explorer(format!("shell:{parsing}")), Route::H-files);
     }
     let bytes = parsing.as_bytes();
     let absolute = (bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':')
@@ -114,7 +114,7 @@ pub fn route_argument(arg: &str) -> Route {
             filesystem: true,
             stream: false,
         };
-        // Git Bash and friends pass `E:/notes`; the rest of Hay (and Explorer) want backslashes.
+        // Git Bash and friends pass `E:/notes`; the rest of H-files (and Explorer) want backslashes.
         // UNC paths are left alone.
         let drive = !parsing.starts_with(r"\\");
         let parsing = if drive && parsing.contains('/') {
@@ -123,7 +123,7 @@ pub fn route_argument(arg: &str) -> Route {
             std::borrow::Cow::Borrowed(parsing)
         };
         return classify(&parsing, attrs)
-            .map_or_else(|| Route::Explorer(parsing.to_string()), Route::Hay);
+            .map_or_else(|| Route::Explorer(parsing.to_string()), Route::H-files);
     }
     // `search-ms:...`, `ftp://...`, `ms-settings:`: a scheme, not a relative path.
     let scheme = parsing.split_once(':').is_some_and(|(s, _)| {
@@ -132,7 +132,7 @@ pub fn route_argument(arg: &str) -> Route {
     if scheme {
         return Route::Explorer(parsing.to_owned());
     }
-    Route::Hay(Target::Folder(PathBuf::from(parsing)))
+    Route::H-files(Target::Folder(PathBuf::from(parsing)))
 }
 
 /// `X:\...` or `\\server\share\...`; not device paths (`\\?\`, `\\.\`) or a bare `\\server`.
@@ -174,9 +174,9 @@ pub fn within(path: &Path, root: &Path) -> bool {
     head.eq_ignore_ascii_case(root) && (tail.is_empty() || tail.starts_with('\\'))
 }
 
-/// Whether the window watcher moves an Explorer window showing `target` to Hay. A window that opens
+/// Whether the window watcher moves an Explorer window showing `target` to H-files. A window that opens
 /// at Home or This PC is File Explorer started on purpose (taskbar, Start, `explorer.exe`), so it
-/// stays; Win+E reaches Hay through the folder handler instead. Folders and the Recycle Bin, which
+/// stays; Win+E reaches H-files through the folder handler instead. Folders and the Recycle Bin, which
 /// some program asked Explorer to show, are moved.
 pub const fn watcher_takes(target: &Target) -> bool {
     !matches!(target, Target::Home)
@@ -287,7 +287,7 @@ fn explorer_tokens(args: &str) -> Option<Vec<String>> {
 
 /// The parsing name Explorer's window will show for one object, when that is certain from the text
 /// alone: absolute paths (trailing separators dropped, `.`/`..` and `/` refused) and the shell
-/// names Hay knows.
+/// names H-files knows.
 fn explorer_location(object: &str) -> Option<String> {
     let lower = object.to_ascii_lowercase();
     if let Some(rest) = lower.strip_prefix("shell:") {
@@ -344,7 +344,7 @@ pub enum OnDisk {
     File,
     /// Not looked at: a network location (`\\server\share\...`, `\\wsl$\...`, a mapped drive),
     /// whose server could keep the caller waiting longer than File Explorer's launcher takes to
-    /// hand over. Taken as a folder; Hay checks it after the launcher is ended and gives it back to
+    /// hand over. Taken as a folder; H-files checks it after the launcher is ended and gives it back to
     /// File Explorer if it is not one ([`Launched::unchecked`]).
     Network,
     /// Missing, or not looked at for another reason (a drive type that isn't a local disk or a
@@ -357,12 +357,12 @@ pub enum OnDisk {
 pub struct Launched {
     /// Where the window would open.
     pub target: Target,
-    /// The folder is on the network and was not looked at ([`OnDisk::Network`]): Hay checks it
+    /// The folder is on the network and was not looked at ([`OnDisk::Network`]): H-files checks it
     /// first and gives it back to File Explorer when it can't show it.
     pub unchecked: bool,
 }
 
-/// The target Hay would take from the window `launch` is about to open: the same answer
+/// The target H-files would take from the window `launch` is about to open: the same answer
 /// [`classify`] gives for that window. A folder must be one on disk (a file such as a .zip shown as
 /// a folder is a stream, left alone); a `/select,` item must exist (Explorer opens its default
 /// folder otherwise). `on_disk` is asked only for paths [`classify`] could take. A network folder
@@ -424,7 +424,7 @@ pub const JUDGED_BOUND: usize = 64;
 
 /// The processes the early path has judged (#285). Each is judged once, at the first window of it
 /// that shows up, and never again while it runs, however many windows it makes later: one that was
-/// left alone (Shift held, Hay's own, a `/separate` window) stays alone. `P` is what the caller
+/// left alone (Shift held, H-files's own, a `/separate` window) stays alone. `P` is what the caller
 /// keeps for each, normally an open handle, which also keeps the id from going to another process
 /// while it is noted: so on the hot path a process is found by id alone. The caller removes a
 /// process when it ends ([`Self::forget`]); one whose end it couldn't learn of is dropped when the
@@ -495,8 +495,8 @@ pub const fn started_after(created: u64, hooked: u64) -> bool {
     created > hooked
 }
 
-/// What Hay could not open after the early path ended its launcher, and gave back to File Explorer
-/// (#285). The launcher that reopens each is left alone once, so a folder Hay keeps failing on
+/// What H-files could not open after the early path ended its launcher, and gave back to File Explorer
+/// (#285). The launcher that reopens each is left alone once, so a folder H-files keeps failing on
 /// can't go round in a loop; the next launcher for that target uses the mark up.
 #[derive(Debug, Default)]
 pub struct GivenBack {
@@ -509,7 +509,7 @@ impl GivenBack {
         self.targets.push(target);
     }
 
-    /// Whether a launcher for `target` is one Hay started to give it back; uses up the mark.
+    /// Whether a launcher for `target` is one H-files started to give it back; uses up the mark.
     pub fn take(&mut self, target: &Target) -> bool {
         let Some(ix) = self.targets.iter().position(|t| same_target(t, target)) else {
             return false;
@@ -536,7 +536,7 @@ pub fn allowed_by_test_root(target: &Target, root: Option<&Path>) -> bool {
     }
 }
 
-/// Names of the selected items that sit directly in `folder` (what Hay can select there).
+/// Names of the selected items that sit directly in `folder` (what H-files can select there).
 /// `items` are full parsing names; anything elsewhere is dropped, duplicates once.
 pub fn selected_names(folder: &Path, items: &[String]) -> Vec<String> {
     let mut names: Vec<String> = Vec::new();
@@ -575,7 +575,7 @@ pub fn same_path(a: &Path, b: &Path) -> bool {
 /// How long a "leave this one to Explorer" mark stays valid.
 pub const BYPASS_TTL: Duration = Duration::from_secs(10);
 
-/// Folders Hay itself just handed to Explorer ("Show in File Explorer"): the next Explorer window
+/// Folders H-files itself just handed to Explorer ("Show in File Explorer"): the next Explorer window
 /// on each is left alone once, within [`BYPASS_TTL`].
 #[derive(Debug, Default)]
 pub struct Bypass {
@@ -610,7 +610,7 @@ impl Bypass {
     }
 
     /// Whether there is a live mark for `location`, without using it up (the early path looks; the
-    /// watcher, which sees the window Hay asked for, takes it).
+    /// watcher, which sees the window H-files asked for, takes it).
     pub fn holds(&self, location: &Path, now: Instant) -> bool {
         self.entries
             .iter()
@@ -743,7 +743,7 @@ mod tests {
 
     #[test]
     fn routes_what_the_shell_passes_as_the_folder_handler() {
-        let hay = Route::Hay;
+        let hay = Route::H-files;
         assert_eq!(route_argument(r"C:\Users\me"), hay(folder(r"C:\Users\me")));
         assert_eq!(route_argument(r#""D:\a b""#), hay(folder(r"D:\a b")));
         assert_eq!(route_argument(r"C:\"), hay(folder(r"C:\")));
@@ -806,7 +806,7 @@ mod tests {
 
     #[test]
     fn forward_slash_drive_paths_are_routed_as_backslash_paths() {
-        let folder = |p: &str| Route::Hay(Target::Folder(PathBuf::from(p)));
+        let folder = |p: &str| Route::H-files(Target::Folder(PathBuf::from(p)));
         assert_eq!(route_argument("E:/notes"), folder(r"E:\notes"));
         assert_eq!(route_argument("E:/a/b c/"), folder(r"E:\a\b c\"));
         assert_eq!(route_argument(r"E:\a/b"), folder(r"E:\a\b"));
@@ -1073,7 +1073,7 @@ mod tests {
             // Unquoted spaces split the path.
             r"/select,C:\a b\x.txt",
             r#""/select,C:\dir\x.txt""#,
-            // Relative, drive-relative and UNC forms Hay can't name for certain.
+            // Relative, drive-relative and UNC forms H-files can't name for certain.
             ".",
             r"..\dir",
             r"C:dir",
@@ -1229,7 +1229,7 @@ mod tests {
 
     #[test]
     fn an_ended_process_is_forgotten_at_once() {
-        // `P` is the serial the caller's exit wait reports, as Hay's entries carry one.
+        // `P` is the serial the caller's exit wait reports, as H-files's entries carry one.
         let mut judged = Judged::default();
         let never = |_: &ProcessKey, _: &u32| false;
         judged.note(key(7, 100), 1, never);

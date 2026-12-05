@@ -777,7 +777,7 @@ fn plain_click_still_opens_in_single_click_mode(cx: &mut TestAppContext) {
     wait_shell_in(cx, "a.txt opened", || !shell.opened.lock().is_empty());
 }
 
-/// The folder background menu has Hay's own Properties, for the folder shown (as Alt+Enter with
+/// The folder background menu has H-files's own Properties, for the folder shown (as Alt+Enter with
 /// nothing selected); Windows' one under "Show more options" opened Explorer's dialog.
 #[gpui::test]
 fn the_background_menu_opens_the_folders_window(cx: &mut TestAppContext) {

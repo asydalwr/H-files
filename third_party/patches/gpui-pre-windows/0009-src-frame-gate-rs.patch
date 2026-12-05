@@ -1,4 +1,4 @@
-Hay's changes to src/frame_gate.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/frame_gate.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/frame_gate.rs b/src/frame_gate.rs
 new file mode 100644
@@ -6,7 +6,7 @@ index 0000000000000000000000000000000000000000..b74e12b6909b7013dff1964f8aab3671
 --- /dev/null
 +++ b/src/frame_gate.rs
 @@ -0,0 +1,235 @@
-+//! Hay: lets the vsync thread sleep while no window needs frames (see third_party/README.md).
++//! H-files: lets the vsync thread sleep while no window needs frames (see third_party/README.md).
 +//!
 +//! Upstream, the `VSyncProvider` thread invalidates every window on every vblank, so an idle app
 +//! wakes its UI thread at about twice the refresh rate, minimized or with no window at all. GPUI's

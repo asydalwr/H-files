@@ -1,6 +1,6 @@
 [package]
 name = "hay-core"
-description = "Platform-independent directory model, sorting, filtering and indexing for Hay"
+description = "Platform-independent directory model, sorting, filtering and indexing for H-files"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

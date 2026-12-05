@@ -1,5 +1,5 @@
 //! Keeps the folder handler registration (`hay_core::folder_handler`) in step with the "Open
-//! folders in Hay" setting, and implements `hay --restore-explorer`.
+//! folders in H-files" setting, and implements `hay --restore-explorer`.
 //!
 //! The registry and the backup file are reached through traits, so tests drive the whole flow with
 //! in-memory fakes and never touch the real registry.
@@ -12,22 +12,22 @@ use gpui::{App, Entity};
 
 use crate::settings::SettingsStore;
 
-/// Whether the shell reaches Hay's folder-open COM class (`folder_com::works`).
+/// Whether the shell reaches H-files's folder-open COM class (`folder_com::works`).
 pub(crate) type ComCheck = Arc<dyn Fn() -> bool + Send + Sync>;
 
-/// Registers and unregisters Hay as the folder handler.
+/// Registers and unregisters H-files as the folder handler.
 pub(crate) struct Handler {
     registry: Arc<dyn Registry>,
     backup: Arc<dyn BackupStore>,
     /// The exe the registered commands start.
     exe: PathBuf,
-    /// Decides whether the folder verbs call Hay over COM (#340); without it (an Hay that is not
+    /// Decides whether the folder verbs call H-files over COM (#340); without it (an H-files that is not
     /// resident, which doesn't answer COM) the verbs keep the way they are registered.
     com_check: Option<ComCheck>,
 }
 
 impl Handler {
-    /// The real thing: this exe, the current user's registry, `%APPDATA%\Hay`'s backup file.
+    /// The real thing: this exe, the current user's registry, `%APPDATA%\H-files`'s backup file.
     /// `None` when the exe or the settings folder is unknown, or when a test environment asks to
     /// keep the shell alone.
     pub(crate) fn real() -> Option<Self> {
@@ -63,7 +63,7 @@ impl Handler {
         self
     }
 
-    /// Registers the handler. Without a check the verbs keep reaching Hay the way they do now.
+    /// Registers the handler. Without a check the verbs keep reaching H-files the way they do now.
     /// With one, only the COM class (and its backup entry) goes in first, since the check needs
     /// it; the folder verbs are written once, after the check, straight in the mode it found. So
     /// when COM works they never hold an empty `DelegateExecute` on the way, not even while
@@ -93,8 +93,8 @@ impl Handler {
             log::info!(
                 "folder handler: folder verbs {}",
                 match mode {
-                    VerbMode::Com => "call Hay over COM",
-                    VerbMode::Command => "run the command (COM does not reach Hay)",
+                    VerbMode::Com => "call H-files over COM",
+                    VerbMode::Command => "run the command (COM does not reach H-files)",
                 }
             );
         }
@@ -108,7 +108,7 @@ impl Handler {
     }
 
     /// Makes the registry match `wanted`: on registers (or repairs) the handler, Win+E included
-    /// only with `win_e`; off restores the previous values when Hay registered anything.
+    /// only with `win_e`; off restores the previous values when H-files registered anything.
     pub(crate) fn sync(&self, wanted: bool, win_e: bool) {
         if wanted {
             match self.register(win_e) {
@@ -154,9 +154,9 @@ impl Handler {
     }
 }
 
-/// How the folder verbs reach Hay when COM is not known to: the check failed (DCOM was seen to
+/// How the folder verbs reach H-files when COM is not known to: the check failed (DCOM was seen to
 /// refuse the per-user class on some per-machine installs under Program Files; see
-/// `folder_com.rs`), or this Hay is not resident and cannot check while the verbs aren't using
+/// `folder_com.rs`), or this H-files is not resident and cannot check while the verbs aren't using
 /// COM yet. For now they run the command, which takes an empty
 /// `DelegateExecute`: the shape some antivirus programs flag (#540). This is the one place to
 /// change once per-machine installs have been tried on a real machine.
@@ -164,7 +164,7 @@ const fn verbs_without_com() -> VerbMode {
     VerbMode::Command
 }
 
-/// `%APPDATA%\Hay`.
+/// `%APPDATA%\H-files`.
 fn settings_dir() -> Option<PathBuf> {
     crate::settings::default_path()?
         .parent()
@@ -217,9 +217,9 @@ pub(crate) fn follow_setting(store: &Entity<SettingsStore>, handler: Handler, cx
         .detach();
 }
 
-/// Keeps the registration in step with the setting ([`follow_setting`]) in every Hay that runs,
-/// resident or not (a standalone Hay started through the folder verb keeps it repaired too). Only
-/// the resident Hay answers COM, so only it decides whether the verbs use it.
+/// Keeps the registration in step with the setting ([`follow_setting`]) in every H-files that runs,
+/// resident or not (a standalone H-files started through the folder verb keeps it repaired too). Only
+/// the resident H-files answers COM, so only it decides whether the verbs use it.
 pub(crate) fn follow_registration(store: &Entity<SettingsStore>, resident: bool, cx: &mut App) {
     if crate::paths::is_portable() {
         log::info!("portable: no folder handler registration");
@@ -243,7 +243,7 @@ pub(crate) fn describe() -> Vec<String> {
         return Vec::new();
     };
     let mut lines = folder_handler::describe(&super::registry::UserRegistry, &exe);
-    // Where this is on, Win+E skips the registration and Hay takes it with a hook (#34).
+    // Where this is on, Win+E skips the registration and H-files takes it with a hook (#34).
     lines.push(format!(
         "- Windows sends Win+E straight to File Explorer: {}",
         super::e_hook::direct_launch_active()
@@ -273,7 +273,7 @@ pub(crate) enum RestoreError {
 
 /// Makes File Explorer open folders again (the uninstaller's step). Blocking; call from a
 /// background thread or the uninstaller's own process. Nothing to undo when the environment keeps
-/// the shell alone or Hay never registered.
+/// the shell alone or H-files never registered.
 pub(crate) fn restore_folder_handler() -> Result<(), RestoreError> {
     let Some(handler) = Handler::real() else {
         return Ok(());
@@ -285,7 +285,7 @@ pub(crate) fn restore_folder_handler() -> Result<(), RestoreError> {
     }
 }
 
-/// Whether folders or Win+E are registered to this exe (and not to another copy of Hay).
+/// Whether folders or Win+E are registered to this exe (and not to another copy of H-files).
 pub(crate) fn handled_by_this_exe() -> bool {
     Handler::real().is_some_and(|h| folder_handler::handled_by(&*h.registry, &h.exe))
 }
@@ -325,7 +325,7 @@ mod tests {
         let backup = Arc::new(MemoryBackup::default());
         reg.put(DIR_CMD, "", r#""D:\Other\fm.exe" "%1""#);
         let before = reg.snapshot();
-        let exe = PathBuf::from(r"C:\Apps\Hay\hay.exe");
+        let exe = PathBuf::from(r"C:\Apps\H-files\hay.exe");
         let store = cx.update(|cx| {
             let store = SettingsStore::global(cx);
             store.update(cx, SettingsStore::mark_loaded);
@@ -353,7 +353,7 @@ mod tests {
         });
         wait_for(cx, "registered", || {
             reg.text(DIR_CMD, "")
-                .is_some_and(|t| t.contains(r"C:\Apps\Hay\hay.exe"))
+                .is_some_and(|t| t.contains(r"C:\Apps\H-files\hay.exe"))
         });
         assert!(backup.load().unwrap().is_some(), "backup saved first");
 
@@ -370,7 +370,7 @@ mod tests {
         );
     }
 
-    /// The resident Hay's check decides whether the folder verbs call it over COM, both ways;
+    /// The resident H-files's check decides whether the folder verbs call it over COM, both ways;
     /// without a check the verbs stay as they are (#340).
     #[test]
     fn the_com_check_decides_how_the_folder_verbs_reach_hay() {
@@ -383,7 +383,7 @@ mod tests {
             let h = Handler::new(
                 Arc::clone(&reg) as Arc<dyn Registry>,
                 Arc::clone(&backup) as Arc<dyn BackupStore>,
-                PathBuf::from(r"C:\Apps\Hay\hay.exe"),
+                PathBuf::from(r"C:\Apps\H-files\hay.exe"),
             );
             if check {
                 let answer = Arc::clone(&answer);
@@ -446,7 +446,7 @@ mod tests {
             .any(|verb| value(state, verb, "delegateexecute") == Some(""))
     }
 
-    /// A folder verb has a command without Hay's class id as its `DelegateExecute`.
+    /// A folder verb has a command without H-files's class id as its `DelegateExecute`.
     fn command_without_hays_delegate(state: &[(String, String, String)]) -> bool {
         VERBS.iter().any(|verb| {
             value(state, verb, "").is_some()
@@ -463,7 +463,7 @@ mod tests {
         })
     }
 
-    /// A folder verb names Hay's class while the class is not registered.
+    /// A folder verb names H-files's class while the class is not registered.
     fn delegate_to_a_missing_class(state: &[(String, String, String)]) -> bool {
         value(state, COM_SERVER, "").is_none()
             && VERBS.iter().any(|verb| {
@@ -505,9 +505,9 @@ mod tests {
         }
     }
 
-    /// When the check passes, the folder verbs go straight to Hay's class id: turning the setting
+    /// When the check passes, the folder verbs go straight to H-files's class id: turning the setting
     /// on, repairing a moved exe and repairing a half-missing registration never leave an empty
-    /// `DelegateExecute` on them, nor a command without Hay's class id next to it; the check runs
+    /// `DelegateExecute` on them, nor a command without H-files's class id next to it; the check runs
     /// with the class registered and the verbs untouched, and turning off still restores exactly
     /// (#540).
     #[test]
@@ -538,7 +538,7 @@ mod tests {
         let fresh = Handler::new(
             Arc::clone(&rec) as Arc<dyn Registry>,
             Arc::clone(&backup) as Arc<dyn BackupStore>,
-            PathBuf::from(r"C:\Apps\Hay\hay.exe"),
+            PathBuf::from(r"C:\Apps\H-files\hay.exe"),
         )
         .with_com_check({
             let seen = Arc::clone(&rec);
@@ -593,7 +593,7 @@ mod tests {
         assert_eq!(
             rec.count(command_without_hays_delegate),
             0,
-            "a command never sits there without Hay's class id: {:?}",
+            "a command never sits there without H-files's class id: {:?}",
             rec.states.lock()
         );
 
@@ -623,7 +623,7 @@ mod tests {
         for order in ["0.10.2", "this build", "reversed"] {
             let rec = Arc::new(Recording::default());
             let backup = Arc::new(MemoryBackup::default());
-            let exe = PathBuf::from(r"C:\Apps\Hay\hay.exe");
+            let exe = PathBuf::from(r"C:\Apps\H-files\hay.exe");
             rec.reg.put(DIR_CMD, "DelegateExecute", STOCK_DELEGATE);
             let before = rec.reg.snapshot();
             if order == "0.10.2" {

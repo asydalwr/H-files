@@ -1,4 +1,4 @@
-# Starts a built Hay (target\debug\hay.exe) with a throwaway profile and checks what UI Automation
+# Starts a built H-files (target\debug\hay.exe) with a throwaway profile and checks what UI Automation
 # sees of it, the way a screen reader or the keyboard does: controls without names, buttons that
 # cannot be invoked, focusable elements that are not in the tree, and a Tab walk that must move
 # focus and come back round (no keyboard trap). Used by uia-scan.yml.
@@ -95,14 +95,14 @@ if ($CheckDesktop) {
   exit 0
 }
 
-# ---- 2. Start Hay on a throwaway profile ----
+# ---- 2. Start H-files on a throwaway profile ----
 $profileDir = Join-Path $env:RUNNER_TEMP "hay-profile-$Page"
 Remove-Item $profileDir -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force "$profileDir\Roaming\Hay", "$profileDir\Local" | Out-Null
+New-Item -ItemType Directory -Force "$profileDir\Roaming\H-files", "$profileDir\Local" | Out-Null
 $settings = @{ whats_new_auto = $false; keep_running = $false; update_auto = $false; open_folders_in_hay = $false
   welcome_seen = $true; theme = 'light'; start_location = 'home_page'
   window = @{ x = 60; y = 60; width = 1100; height = 700; maximized = $false } }
-[IO.File]::WriteAllText("$profileDir\Roaming\Hay\settings.json", ($settings | ConvertTo-Json -Depth 4))
+[IO.File]::WriteAllText("$profileDir\Roaming\H-files\settings.json", ($settings | ConvertTo-Json -Depth 4))
 $env:APPDATA = "$profileDir\Roaming"; $env:LOCALAPPDATA = "$profileDir\Local"
 $env:HAY_NO_FOLDER_HANDLER = '1'; $env:HAY_UNINSTALL_SANDBOX = '1'; $env:HAY_NO_TRAY = '1'
 
@@ -119,8 +119,8 @@ for ($i = 0; $i -lt 120 -and $window -eq [IntPtr]::Zero; $i++) {
   Start-Sleep -Milliseconds 500; $window = [W]::WindowOf([uint32]$proc.Id)
 }
 if ($window -eq [IntPtr]::Zero) {
-  Write-Host '::error title=Hay window::Hay started, but no window appeared within 60 s.'
-  Sum "## UI Automation scan ($Page): Hay showed no window within 60 s`n"
+  Write-Host '::error title=H-files window::H-files started, but no window appeared within 60 s.'
+  Sum "## UI Automation scan ($Page): H-files showed no window within 60 s`n"
   Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
   exit 1
 }
@@ -200,7 +200,7 @@ function Focus-Now {
 function Label($f) { if (-not $f) { '(none)' } else { "$($f.Type) '$($f.Name)' [$($f.Class)]" } }
 
 [W]::Front($window); Start-Sleep -Seconds 1
-if ([W]::GetForegroundWindow() -ne $window) { Say 'warning: Hay is not the foreground window; Tab may go elsewhere' }
+if ([W]::GetForegroundWindow() -ne $window) { Say 'warning: H-files is not the foreground window; Tab may go elsewhere' }
 $start = Focus-Now
 Say "start focus: $(Label $start)"
 $seq = New-Object Collections.Generic.List[object]
@@ -223,7 +223,7 @@ for ($n = 1; $n -le $Tabs; $n++) {
     $walkFail.Add("Tab ${n}: UI Automation reports no focused element")
     $stuck++; $maxStuck = [Math]::Max($maxStuck, $stuck); continue
   }
-  if ($f.Pid -ne $hayPid) { $walkFail.Add("Tab ${n}: focus left Hay (process $($f.Pid): $(Label $f))"); break }
+  if ($f.Pid -ne $hayPid) { $walkFail.Add("Tab ${n}: focus left H-files (process $($f.Pid): $(Label $f))"); break }
   if (-not $known.ContainsKey($f.Key)) {
     # Some elements only exist while focus is on them (the address bar's edit box, the search
     # options): read the tree again now. Found there is fine; still missing is a real finding.
@@ -247,7 +247,7 @@ if (-not $cycle -and $walkFail.Count -eq 0) { $walkFail.Add("focus never came ba
 
 # ---- 5. Report ----
 Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
-Copy-Item "$profileDir\Local\Hay\hay.log" $out -ErrorAction SilentlyContinue
+Copy-Item "$profileDir\Local\H-files\hay.log" $out -ErrorAction SilentlyContinue
 
 $grouped = @($findings | Group-Object Rule, Type, Name, Class | ForEach-Object {
   $f = $_.Group[0]

@@ -113,7 +113,7 @@ fn a_protected_zip_asks_for_its_password(cx: &mut TestAppContext) {
     });
     assert!(dialog(&ws, cx).is_none());
     let text = std::fs::read_to_string(sandbox.join("secret").join("a.txt")).unwrap();
-    assert!(text.starts_with("Hay reads this back unchanged."));
+    assert!(text.starts_with("H-files reads this back unchanged."));
     let jobs = finished_jobs(cx);
     assert_eq!(jobs.len(), 1, "{jobs:?}");
     assert!(jobs[0].1, "{jobs:?}");
@@ -134,7 +134,7 @@ fn cancelling_the_password_extracts_nothing(cx: &mut TestAppContext) {
     assert!(finished_jobs(cx).is_empty());
 }
 
-/// #341: compressed in a way Hay can't read (WavPack here), the error offers the app Windows has
+/// #341: compressed in a way H-files can't read (WavPack here), the error offers the app Windows has
 /// for the archive, and the new folder made for it isn't left behind.
 #[gpui::test]
 fn an_archive_hay_cant_read_offers_the_default_app(cx: &mut TestAppContext) {

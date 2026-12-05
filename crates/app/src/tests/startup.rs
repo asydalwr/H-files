@@ -252,7 +252,7 @@ fn a_later_folder_is_not_the_cold_starts_listing(cx: &mut TestAppContext) {
     assert_eq!(clock, StartClock::Untimed, "but not as the cold start's");
 }
 
-/// A window the resident Hay opens on request, hours after it started: not a cold start, and
+/// A window the resident H-files opens on request, hours after it started: not a cold start, and
 /// its first frame is timed from when the request arrived.
 #[gpui::test]
 fn a_window_opened_on_request_is_timed_from_the_request(cx: &mut TestAppContext) {

@@ -120,7 +120,7 @@ pub fn resource_icon(path: &Path, index: i32, px: u32) -> Option<Thumbnail> {
 
 /// Windows' thumbnail of a file (for videos: a frame), fitted within `size`. `None` if Windows
 /// has none (no thumbnail provider or codec for it). Loads thumbnail providers, which Windows runs
-/// in its own surrogate process; Hay calls this only in its thumbnail host (`thumb_host.rs`).
+/// in its own surrogate process; H-files calls this only in its thumbnail host (`thumb_host.rs`).
 pub fn video_thumbnail(path: &Path, size: u32) -> Option<Thumbnail> {
     let _com = Com::init().ok()?;
     let w = wide(path.as_os_str());

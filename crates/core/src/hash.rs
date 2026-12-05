@@ -1,5 +1,5 @@
 //! Hashes whose values are kept on disk, so they must not change between runs, Rust versions or
-//! Hay versions (std's hashers promise none of that).
+//! H-files versions (std's hashers promise none of that).
 
 /// Where FNV-1a starts, for hashing in pieces with [`fnv1a_more`].
 pub const FNV1A_START: u64 = 0xcbf2_9ce4_8422_2325;

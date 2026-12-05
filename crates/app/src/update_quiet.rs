@@ -7,9 +7,9 @@
 //!   update"). On a metered connection (Windows' connection cost) nothing downloads: the update
 //!   is offered by hand as before, and downloads by itself once the connection isn't metered.
 //! - Nothing pops up while it downloads. Once ready, the sidebar badge says "Restart to update".
-//! - It goes in when Hay quits (tray Exit, or the last window closed without background mode),
+//! - It goes in when H-files quits (tray Exit, or the last window closed without background mode),
 //!   when Windows shuts down (the single exe only: an installer could be cut off halfway, so it
-//!   waits for the next start), and when Hay runs in the background with no window open for
+//!   waits for the next start), and when H-files runs in the background with no window open for
 //!   [`IDLE_MINUTES`] (a minute after a background start at sign-in, which is how an update
 //!   waiting from before a restart goes in). Never while file operations run, and never where
 //!   the installer would ask for administrator approval (an all-users install): those wait for
@@ -56,7 +56,7 @@ pub(crate) enum Report {
 /// What starts once the update is in place.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Launch {
-    /// Nothing: Hay is quitting, and its next start is the new version.
+    /// Nothing: H-files is quitting, and its next start is the new version.
     Nothing,
     /// The new version in the background, no window.
     Background,
@@ -68,7 +68,7 @@ pub(crate) enum Launch {
 pub(crate) enum Applied {
     /// The update is in place, or the installer runs on its own: quit now.
     Quit,
-    /// The installer runs and closes Hay itself; its exit code arrives here.
+    /// The installer runs and closes H-files itself; its exit code arrives here.
     Installer(update::SetupExit),
 }
 
@@ -79,7 +79,7 @@ pub(crate) trait Host: Send + Sync {
     /// Downloads `release` off the UI thread at low priority, continuing a partial download, and
     /// reports on `tx`; stops once `stop` is set.
     fn download(&self, release: Release, stop: Arc<AtomicBool>, tx: flume::Sender<Report>);
-    /// Whether the installer can run without Windows asking for approval (Hay is installed for
+    /// Whether the installer can run without Windows asking for approval (H-files is installed for
     /// this user, in a folder it can write to).
     fn installs_silently(&self) -> bool;
     /// Whether Windows is shutting down or signing out.
@@ -425,7 +425,7 @@ pub(crate) fn channel_changed(channel: Channel, cx: &mut App) -> bool {
     true
 }
 
-/// At startup: `file` was downloaded before Hay last quit and hasn't gone in yet (Windows shut
+/// At startup: `file` was downloaded before H-files last quit and hasn't gone in yet (Windows shut
 /// down, or the installer needed a start of its own). It waits for the next restart again, unless
 /// automatic updates were turned off or the channel no longer offers it.
 pub(crate) fn restore(file: PathBuf, cx: &mut App) {
@@ -468,14 +468,14 @@ pub(crate) fn restore(file: PathBuf, cx: &mut App) {
 
 // ───────────────────────── Applying ─────────────────────────
 
-/// Why Hay quits, for [`on_quit`].
+/// Why H-files quits, for [`on_quit`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum QuitReason {
     /// Tray Exit, or the last window closed without background mode: the update goes in.
     User = 1,
-    /// An update restarts Hay.
+    /// An update restarts H-files.
     Update = 2,
-    /// Asked by another process (the installer's `--quit`, the uninstaller) or by Remove Hay.
+    /// Asked by another process (the installer's `--quit`, the uninstaller) or by Remove H-files.
     Other = 3,
 }
 
@@ -487,12 +487,12 @@ pub(crate) fn quit(reason: QuitReason, cx: &mut App) {
     cx.quit();
 }
 
-/// Notes why Hay is about to quit (for a quit that happens by itself).
+/// Notes why H-files is about to quit (for a quit that happens by itself).
 pub(crate) fn note_quit(reason: QuitReason) {
     QUIT_REASON.store(reason as u8, Ordering::Relaxed);
 }
 
-/// The download to put in place when Hay quits.
+/// The download to put in place when H-files quits.
 fn to_apply(cx: &App) -> Option<PathBuf> {
     let ready = cx.try_global::<Quiet>().and_then(|q| q.ready.clone());
     match UpdateState::get(cx) {
@@ -506,7 +506,7 @@ fn to_apply(cx: &App) -> Option<PathBuf> {
     }
 }
 
-/// Hay is quitting (on every quit, also when Windows shuts down): put a downloaded update in
+/// H-files is quitting (on every quit, also when Windows shuts down): put a downloaded update in
 /// place so the next start is the new version.
 pub(crate) fn on_quit(cx: &mut App) {
     let host = host(cx);
@@ -532,7 +532,7 @@ pub(crate) fn on_quit(cx: &mut App) {
         return;
     }
     match host.apply(&file, Launch::Nothing) {
-        Ok(_) => log::info!("update: {} goes in as Hay quits", file.display()),
+        Ok(_) => log::info!("update: {} goes in as H-files quits", file.display()),
         Err(err) => log::warn!("update: couldn't put {} in place: {err}", file.display()),
     }
 }
@@ -596,8 +596,8 @@ fn apply(launch: Launch, cx: &mut App) {
     }
 }
 
-/// Counts minutes with no window open while Hay runs in the background with an update ready;
-/// after [`IDLE_MINUTES`] (and no file operations) the update goes in and Hay starts again in
+/// Counts minutes with no window open while H-files runs in the background with an update ready;
+/// after [`IDLE_MINUTES`] (and no file operations) the update goes in and H-files starts again in
 /// the background.
 fn watch_idle(cx: &mut App) {
     let q = state(cx);
@@ -762,7 +762,7 @@ impl Host for RealHost {
     }
 }
 
-/// This thread at background priority: CPU, disk and memory, so a download never slows Hay or
+/// This thread at background priority: CPU, disk and memory, so a download never slows H-files or
 /// anything else down.
 fn background_priority() {
     if let Err(err) = crate::platform::sys::set_thread_background_priority() {

@@ -1,6 +1,6 @@
 # Keyboard guide
 
-Everything in Hay can be reached from the keyboard. This page lists the default keys, grouped by
+Everything in H-files can be reached from the keyboard. This page lists the default keys, grouped by
 the part of the window you are in. It is written to be read with a screen reader.
 
 - Every shortcut below can be changed in **Settings › Keyboard shortcuts**. The page also lets you
@@ -13,12 +13,12 @@ the part of the window you are in. It is written to be read with a screen reader
 
 ## Screen readers
 
-Hay exposes its window through Windows UI Automation, which is what Narrator and NVDA use (JAWS
+H-files exposes its window through Windows UI Automation, which is what Narrator and NVDA use (JAWS
 reads the same interface). So far it has been checked with UI Automation tools only; nobody has
 used it with a screen reader day to day yet. If you try it, please tell us what works and what
 does not (see the end of this page).
 
-Hay's default shortcuts do not use Insert or Caps Lock, the modifier keys of NVDA and JAWS.
+H-files's default shortcuts do not use Insert or Caps Lock, the modifier keys of NVDA and JAWS.
 
 ## Moving between areas
 
@@ -82,7 +82,7 @@ Changing files:
 
 In confirmation dialogs, Enter confirms and Esc cancels.
 
-When a copy or move meets names that are already taken, Hay lists them in one dialog:
+When a copy or move meets names that are already taken, H-files lists them in one dialog:
 
 | Keys | Action |
 | --- | --- |
@@ -167,7 +167,7 @@ opens the path in the same tab, and Esc goes back to Home.
 | Ctrl+F | Filter or search this folder |
 | Ctrl+Shift+F | Search this folder and its subfolders |
 | Ctrl+K | Search this PC |
-| (none by default) | Bring Hay forward from any program, with the cursor in Search this PC: set it in Settings › Keyboard shortcuts (needs Ctrl, Alt or Win in the key) |
+| (none by default) | Bring H-files forward from any program, with the cursor in Search this PC: set it in Settings › Keyboard shortcuts (needs Ctrl, Alt or Win in the key) |
 | Alt+S | Switch search mode |
 | Down | From the box, move into the results |
 | Backspace | At the start of the box, remove the last filter token (type, size, date) |

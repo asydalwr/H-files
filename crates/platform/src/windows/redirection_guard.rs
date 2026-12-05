@@ -2,11 +2,11 @@
 //!
 //! Inno Setup 6.7.0 and later turn this mitigation on for Setup. 6.7.0 to 6.7.3 pass it on to the
 //! programs its [Run] section starts, and 6.7.4 still does when Setup didn't have to ask for
-//! approval, as in Hay's per-user install. A process with it can't follow junctions and symbolic
+//! approval, as in H-files's per-user install. A process with it can't follow junctions and symbolic
 //! links a standard user made, such as Scoop's `current` folder (os error 448,
 //! ERROR_UNTRUSTED_MOUNT_POINT), and every program it starts (a terminal, an editor) inherits it.
 //!
-//! So an Hay started that way, after an install or an update, starts again through the desktop
+//! So an H-files started that way, after an install or an update, starts again through the desktop
 //! shell, whose processes don't have it, with the same arguments, and exits. The copy it starts
 //! carries [`RELAUNCHED_ARG`] first, so it never does that again; when anything is in the way it
 //! logs why and starts as usual. When that copy still has the mitigation, it is on for every
@@ -20,7 +20,7 @@ use std::sync::atomic::{AtomicU8, Ordering};
 /// would take in one added after it. `parse_args` drops it.
 pub const RELAUNCHED_ARG: &str = "--relaunched";
 
-/// What a starting Hay does about RedirectionGuard.
+/// What a starting H-files does about RedirectionGuard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Action {
     /// Not on: start as usual.
@@ -149,7 +149,7 @@ pub(crate) fn relaunched() -> bool {
         .is_some_and(|arg| arg == RELAUNCHED_ARG)
 }
 
-/// Checks this process for RedirectionGuard and, when it's on, starts Hay again without it.
+/// Checks this process for RedirectionGuard and, when it's on, starts H-files again without it.
 /// `true`: the new copy is starting, this one exits now. Without the mitigation (almost always)
 /// this is a single system call; with it, `by_policy` reads the `redirection_guard_by_policy`
 /// setting from the settings file.
@@ -181,7 +181,7 @@ pub fn restart_unguarded(by_policy: impl FnOnce() -> bool) -> bool {
             log::warn!(
                 "RedirectionGuard is on (started by an installer?) and there is no desktop shell \
                  to start again from: junctions and symbolic links a standard user made can't be \
-                 opened (os error 448) until Hay is started from the Start menu"
+                 opened (os error 448) until H-files is started from the Start menu"
             );
             false
         }
@@ -194,7 +194,7 @@ pub fn restart_unguarded(by_policy: impl FnOnce() -> bool) -> bool {
                 log::warn!(
                     "RedirectionGuard is on and starting again through the desktop shell failed \
                      ({err}): junctions and symbolic links a standard user made can't be opened \
-                     (os error 448) until Hay is started from the Start menu"
+                     (os error 448) until H-files is started from the Start menu"
                 );
                 false
             }
@@ -384,19 +384,19 @@ mod tests {
     fn relaunch_keeps_the_arguments_as_they_came() {
         // What Setup's [Run] entries pass.
         assert_eq!(
-            parameters(r#""C:\Users\me\AppData\Local\Programs\Hay\hay.exe" --after-update 0"#),
+            parameters(r#""C:\Users\me\AppData\Local\Programs\H-files\hay.exe" --after-update 0"#),
             "--relaunched --after-update 0"
         );
         assert_eq!(
-            parameters(r#""C:\Program Files\Hay\hay.exe" --background"#),
+            parameters(r#""C:\Program Files\H-files\hay.exe" --background"#),
             "--relaunched --background"
         );
         assert_eq!(
-            parameters(r#""C:\Program Files\Hay\hay.exe""#),
+            parameters(r#""C:\Program Files\H-files\hay.exe""#),
             "--relaunched"
         );
         assert_eq!(
-            parameters(r#""C:\Program Files\Hay\hay.exe"   "#),
+            parameters(r#""C:\Program Files\H-files\hay.exe"   "#),
             "--relaunched"
         );
         // Unquoted program name, tabs, quoting inside the arguments.
@@ -407,11 +407,11 @@ mod tests {
         assert_eq!(parameters("hay.exe"), "--relaunched");
         // A drive root as the shell passes it stays exactly as it came (`parse_args` reads it).
         assert_eq!(
-            parameters(r#""C:\Hay\hay.exe" "C:\""#),
+            parameters(r#""C:\H-files\hay.exe" "C:\""#),
             r#"--relaunched "C:\""#
         );
         // A program name whose quote never closes is all name.
-        assert_eq!(parameters(r#""C:\Hay\hay.exe --quit"#), "--relaunched");
+        assert_eq!(parameters(r#""C:\H-files\hay.exe --quit"#), "--relaunched");
         assert_eq!(parameters(""), "--relaunched");
     }
 }

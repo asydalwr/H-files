@@ -1,6 +1,6 @@
 //! Single instance and background residency.
 //!
-//! The first Hay creates a named pipe and stays resident after its last window closes. Later
+//! The first H-files creates a named pipe and stays resident after its last window closes. Later
 //! launches of `hay.exe` just pass the path to open to the resident process and exit, skipping GPU
 //! init (about 260 ms). `hay.exe --api <json>` asks it integration API requests the same way
 //! (`api.rs`); their reply is the JSON reply instead of a status byte.
@@ -11,7 +11,7 @@
 //! - The pipe (`platform/windows/pipe.rs`) accepts local clients only
 //!   (`PIPE_REJECT_REMOTE_CLIENTS`), and its name includes the user and session plus
 //!   debug/release, so instances never cross.
-//! - No autostart of its own; residency only exists after the user launched Hay.
+//! - No autostart of its own; residency only exists after the user launched H-files.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -46,7 +46,7 @@ pub(crate) struct OpenRequest {
     pub(crate) new_window: bool,
 }
 
-/// A page Hay shows instead of a folder.
+/// A page H-files shows instead of a folder.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Page {
     Home,
@@ -189,7 +189,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Option<Request> {
             };
             let bench_out = as_path(fields.next()?);
             let launched_unix_ms = as_string(fields.next()?)?.parse().ok()?;
-            // Absent when an older Hay sent it.
+            // Absent when an older H-files sent it.
             let page = match fields.next().and_then(as_string).as_deref() {
                 Some("home") => Some(Page::Home),
                 Some("recycle") => Some(Page::RecycleBin),
@@ -233,18 +233,18 @@ pub(crate) enum Asked {
     Replied(Vec<u8>),
     /// No resident process
     NoServer,
-    /// Resident process exists but didn't answer in time, or is an Hay that doesn't know the API
+    /// Resident process exists but didn't answer in time, or is an H-files that doesn't know the API
     Failed,
 }
 
 /// What [`quit_resident_of`] did.
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Quit {
-    /// No resident Hay, or it quit.
+    /// No resident H-files, or it quit.
     Gone,
     /// It was asked but is still there after the timeout.
     StillRunning,
-    /// The resident Hay runs another exe, so it was left alone.
+    /// The resident H-files runs another exe, so it was left alone.
     OtherCopy(PathBuf),
 }
 
@@ -258,7 +258,7 @@ pub(crate) fn same_file(a: &Path, b: &Path) -> bool {
     }
 }
 
-/// Opens a new window by launching Hay again, on a background thread: at `path`, or where a new
+/// Opens a new window by launching H-files again, on a background thread: at `path`, or where a new
 /// window starts without one. In background mode the running process takes it over, so it's fast.
 /// Marked as a new window, so single window mode doesn't turn it into a tab.
 pub(crate) fn open_new_window(path: Option<PathBuf>) {
@@ -333,7 +333,7 @@ mod tests {
         }
     }
 
-    /// A request from an Hay before "Open in new window" was marked is no new window request.
+    /// A request from an H-files before "Open in new window" was marked is no new window request.
     #[test]
     fn older_open_requests_ask_for_no_new_window() {
         // Path, no benchmark, no output file, launch time 5, no page.

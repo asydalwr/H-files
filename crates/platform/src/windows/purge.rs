@@ -1,5 +1,5 @@
 //! Permanent delete (Shift+Delete, and deleting from the Recycle Bin; already confirmed by
-//! Hay), done with a custom walk instead of the Windows copy engine.
+//! H-files), done with a custom walk instead of the Windows copy engine.
 //!
 //! `IFileOperation` fails on trees full of links, such as pnpm's `node_modules` junctions:
 //! it shows "Could not find this item" for dangling links, and after Skip the parent folder

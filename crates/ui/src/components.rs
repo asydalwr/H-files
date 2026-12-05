@@ -1,4 +1,4 @@
-//! Reusable controls drawn the way Hay draws them everywhere: buttons, icon buttons, toggles,
+//! Reusable controls drawn the way H-files draws them everywhere: buttons, icon buttons, toggles,
 //! switches, checkboxes, cards, menu rows and a dialog's buttons.
 //!
 //! Each one is built from explicit inputs (its text, icon, state and handlers) and reads nothing

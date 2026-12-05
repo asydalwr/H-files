@@ -1,5 +1,5 @@
 //! Moving a tab to another window. A tab dragged out of the tab list (or strip) and dropped
-//! outside the window opens in a new window there; dropped on another Hay window, it moves into
+//! outside the window opens in a new window there; dropped on another H-files window, it moves into
 //! that one: between the tabs under the cursor over its tabs, at the end anywhere else. Single
 //! window mode doesn't apply: dragging a tab out is asking for a window.
 //!
@@ -199,8 +199,8 @@ impl Workspace {
     }
 
     /// The dragged tab was released at `screen` (screen coordinates), outside this window: it moves
-    /// into the Hay window there, or into a new window of its own. The only tab of a window
-    /// dropped on no other Hay window stays: there is nothing to tear off.
+    /// into the H-files window there, or into a new window of its own. The only tab of a window
+    /// dropped on no other H-files window stays: there is nothing to tear off.
     pub(super) fn drop_tab_outside(
         &mut self,
         screen: Point<Pixels>,
@@ -248,7 +248,7 @@ impl Workspace {
         });
     }
 
-    /// The other Hay window at `screen` and the point in it, if any.
+    /// The other H-files window at `screen` and the point in it, if any.
     pub(super) fn hay_window_at(
         &self,
         screen: Point<Pixels>,

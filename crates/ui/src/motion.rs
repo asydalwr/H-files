@@ -1,6 +1,6 @@
 //! Transition animations and their timing tokens.
 //!
-//! Every animation in Hay uses one of these durations and easings:
+//! Every animation in H-files uses one of these durations and easings:
 //!
 //! - [`FAST`] (120 ms): a control changing state in place (switch thumb).
 //! - [`MENU`] (80 ms): a context menu, submenu or tooltip appearing. A short fade in place, no

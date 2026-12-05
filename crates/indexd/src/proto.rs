@@ -1,11 +1,11 @@
-//! Protocol between Hay and `hay-indexd`.
+//! Protocol between H-files and `hay-indexd`.
 //!
 //! Byte-mode named pipe; each message is prefixed with a 4-byte little-endian length. Paths are
 //! sent as UTF-16 since Windows file names may not be valid UTF-8. The first message is always
 //! [`Request::Hello`], and a version mismatch drops the connection.
 //!
 //! Later requests ([`Request::List`]) get new tags without a version bump: an older service
-//! doesn't understand them and disconnects, and Hay falls back to its old path.
+//! doesn't understand them and disconnects, and H-files falls back to its old path.
 
 use std::ffi::OsString;
 use std::io::{self, Read, Write};
@@ -23,7 +23,7 @@ pub const SERVICE_NAME: &str = "HayIndex";
 /// Maximum message length.
 pub const MAX_FRAME: usize = 16 * 1024 * 1024;
 
-/// Message from Hay to the service.
+/// Message from H-files to the service.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Request {
     /// First message on every connection.
@@ -49,14 +49,14 @@ pub enum Request {
     List {
         /// Volume root to list.
         root: PathBuf,
-        /// Read the MFT at very low I/O priority (Hay already has an older index to show, so
+        /// Read the MFT at very low I/O priority (H-files already has an older index to show, so
         /// the rescan can yield to whatever the user is doing). Sent as a trailing byte only
         /// when set, so a plain request is the same bytes an older service expects.
         background: bool,
     },
 }
 
-/// Message from the service to Hay.
+/// Message from the service to H-files.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Reply {
     /// Answer to [`Request::Hello`].

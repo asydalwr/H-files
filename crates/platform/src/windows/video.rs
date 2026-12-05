@@ -1,5 +1,5 @@
 //! Video playback for Quick Look (#37), run only in the video host process (`hay.exe
-//! --video-host`, the app's `video_host.rs`), never in Hay's: the decoders it loads may be anyone's
+//! --video-host`, the app's `video_host.rs`), never in H-files's: the decoders it loads may be anyone's
 //! (Store codec extensions, codec packs) and may crash or hang.
 //!
 //! Media Foundation's media engine (`IMFMediaEngine`) plays the file in frame-server mode, as
@@ -8,9 +8,9 @@
 //! volume and the end of the stream. The host asks it for each new frame
 //! ([`Player::tick`], `OnVideoStreamTick`) and copies it (`TransferVideoFrame`, which also scales
 //! and converts it to BGRA) into one of a ring of [`RING`] textures of its own. Those are made on
-//! the adapter Hay renders with, shared through NT handles duplicated into Hay's process, and
-//! guarded by a keyed mutex (key 0 on both sides) so Hay never draws half a frame; Hay draws
-//! them with GPUI's `SharedTexture` surface. Like Firefox, Hay never sees the decoder's own
+//! the adapter H-files renders with, shared through NT handles duplicated into H-files's process, and
+//! guarded by a keyed mutex (key 0 on both sides) so H-files never draws half a frame; H-files draws
+//! them with GPUI's `SharedTexture` surface. Like Firefox, H-files never sees the decoder's own
 //! surfaces.
 
 use std::path::Path;
@@ -50,22 +50,22 @@ use windows::Win32::System::Com::{
 use windows::Win32::System::Threading::{GetCurrentProcess, OpenProcess, PROCESS_DUP_HANDLE};
 use windows::core::{BSTR, Interface, PCWSTR};
 
-/// Textures in the ring: one Hay draws, one being written, one spare, so the host never waits
-/// for Hay's frame and Hay never waits for a frame being written.
+/// Textures in the ring: one H-files draws, one being written, one spare, so the host never waits
+/// for H-files's frame and H-files never waits for a frame being written.
 pub const RING: usize = 3;
 /// Longest the metadata may take to load before the file counts as unplayable.
 const OPEN_TIMEOUT: Duration = Duration::from_secs(10);
-/// Longest the host waits for Hay to finish drawing a texture before it skips a frame.
+/// Longest the host waits for H-files to finish drawing a texture before it skips a frame.
 const WRITE_WAIT_MS: u32 = 100;
 
 /// What [`Player::open`] needs to know.
 pub struct OpenRequest<'a> {
     /// The video file.
     pub path: &'a Path,
-    /// The adapter Hay renders with (`LUID::HighPart` in the upper 32 bits); the textures must be
-    /// made on it for Hay to open them.
+    /// The adapter H-files renders with (`LUID::HighPart` in the upper 32 bits); the textures must be
+    /// made on it for H-files to open them.
     pub adapter_luid: u64,
-    /// Hay's process, which the textures' handles are duplicated into.
+    /// H-files's process, which the textures' handles are duplicated into.
     pub hay_pid: u32,
     /// Frames are scaled down to fit this (device pixels, the screen's size), never up.
     pub max_width: u32,
@@ -85,10 +85,10 @@ pub struct Opened {
     pub duration: Option<f64>,
     /// Whether it has a sound track.
     pub has_audio: bool,
-    /// The ring's textures, as NT handles valid in Hay's process ([`RING`] of them).
+    /// The ring's textures, as NT handles valid in H-files's process ([`RING`] of them).
     pub handles: Vec<u64>,
     /// The LUID of the adapter the device was made on, as read back from the device (the same
-    /// encoding as the request's), so a log line shows whether it is Hay's.
+    /// encoding as the request's), so a log line shows whether it is H-files's.
     pub adapter_luid: u64,
 }
 
@@ -102,7 +102,7 @@ pub enum PlayerEvent {
     /// Playback reached the end.
     Ended,
     /// The picture changed size mid-stream: the ring was made again at the new size, with new
-    /// handles in Hay's process (the old ones are Hay's to close).
+    /// handles in H-files's process (the old ones are H-files's to close).
     Resized {
         /// The new textures' size.
         width: u32,
@@ -119,8 +119,8 @@ pub enum PlayerEvent {
 /// Why a video can't be played here.
 #[derive(Debug, thiserror::Error)]
 pub enum VideoError {
-    /// No device on Hay's adapter, or the textures can't be shared with Hay.
-    #[error("can't share frames with Hay's adapter: {0}")]
+    /// No device on H-files's adapter, or the textures can't be shared with H-files.
+    #[error("can't share frames with H-files's adapter: {0}")]
     Adapter(String),
     /// The file can't be read or decoded (no codec, damaged), or took too long to open.
     #[error("can't play the file: {0}")]
@@ -282,7 +282,7 @@ impl Player {
             unsafe { factory.CreateInstance(0, &attributes) }.map_err(media("media engine"))?;
         // SAFETY: plain property setter on the engine.
         unsafe { engine.SetAutoPlay(false) }.map_err(media("media engine"))?;
-        // Sound on at full volume until Hay says otherwise, whatever the engine's defaults.
+        // Sound on at full volume until H-files says otherwise, whatever the engine's defaults.
         // SAFETY: plain property setter on the engine.
         unsafe { engine.SetMuted(false) }.map_err(media("media engine"))?;
         // SAFETY: as above.
@@ -394,7 +394,7 @@ impl Player {
             .ok_or_else(|| VideoError::Media("no picture".into()))
     }
 
-    /// The ring of shared textures at the current size, their handles duplicated into Hay's
+    /// The ring of shared textures at the current size, their handles duplicated into H-files's
     /// process; replaces the ring there was.
     fn make_ring(&mut self) -> Result<Vec<u64>, VideoError> {
         self.ring.clear();
@@ -411,15 +411,15 @@ impl Player {
                 Quality: 0,
             },
             Usage: D3D11_USAGE_DEFAULT,
-            // The media engine renders into it; Hay samples it.
+            // The media engine renders into it; H-files samples it.
             BindFlags: (D3D11_BIND_RENDER_TARGET.0 | D3D11_BIND_SHADER_RESOURCE.0) as u32,
             CPUAccessFlags: 0,
             MiscFlags: (D3D11_RESOURCE_MISC_SHARED_NTHANDLE.0
                 | D3D11_RESOURCE_MISC_SHARED_KEYEDMUTEX.0) as u32,
         };
-        // SAFETY: opens Hay's process (the same user's) only to duplicate handles into it.
+        // SAFETY: opens H-files's process (the same user's) only to duplicate handles into it.
         let hay = unsafe { OpenProcess(PROCESS_DUP_HANDLE, false, hay_pid) }
-            .map_err(adapter("Hay's process"))?;
+            .map_err(adapter("H-files's process"))?;
         let hay = OwnedHandle(hay);
         let mut handles = Vec::with_capacity(RING);
         let made = (0..RING).try_for_each(|_| {
@@ -459,15 +459,15 @@ impl Player {
                     DUPLICATE_SAME_ACCESS,
                 )
             }
-            .map_err(adapter("handing the texture to Hay"))?;
+            .map_err(adapter("handing the texture to H-files"))?;
             handles.push(remote.0 as usize as u64);
             self.ring.push(Slot { texture, mutex });
             Ok(())
         });
         if let Err(err) = made {
-            // The handles already in Hay's process would leak there: close them from here.
+            // The handles already in H-files's process would leak there: close them from here.
             for &handle in &handles {
-                // SAFETY: closes a handle this function duplicated into Hay's process.
+                // SAFETY: closes a handle this function duplicated into H-files's process.
                 let closed = unsafe {
                     DuplicateHandle(
                         hay.0,
@@ -480,7 +480,7 @@ impl Player {
                     )
                 };
                 if let Err(e) = closed {
-                    log::debug!("closing a shared texture handle in Hay: {e}");
+                    log::debug!("closing a shared texture handle in H-files: {e}");
                 }
             }
             return Err(err);
@@ -658,7 +658,7 @@ fn acquire(mutex: &IDXGIKeyedMutex, wait_ms: u32) -> bool {
     // SAFETY: the mutex is valid. Called through the vtable to see the exact code.
     let hr =
         unsafe { (Interface::vtable(mutex).AcquireSync)(Interface::as_raw(mutex), 0, wait_ms) };
-    // WAIT_ABANDONED: Hay ended while holding it; the texture is ours all the same.
+    // WAIT_ABANDONED: H-files ended while holding it; the texture is ours all the same.
     hr.0 == 0 || hr.0 == WAIT_ABANDONED
 }
 
@@ -675,13 +675,13 @@ fn adapter(what: &'static str) -> impl FnOnce(windows::core::Error) -> VideoErro
     move |e| VideoError::Adapter(format!("{what}: {e}"))
 }
 
-/// Hay's side: closes a texture handle [`Player::open`] duplicated into this process, once the
+/// H-files's side: closes a texture handle [`Player::open`] duplicated into this process, once the
 /// video is closed. The renderer keeps the textures it opened until its next frame without them.
 pub fn close_shared_handle(handle: u64) {
     if handle == 0 {
         return;
     }
-    // SAFETY: the handle was duplicated into this process for Hay to close, and is closed once.
+    // SAFETY: the handle was duplicated into this process for H-files to close, and is closed once.
     if let Err(err) = unsafe { CloseHandle(HANDLE(handle as usize as *mut core::ffi::c_void)) } {
         log::debug!("closing a shared texture handle: {err}");
     }
@@ -712,7 +712,7 @@ impl Drop for OwnedHandle {
 /// the device is on, read back from it.
 fn device_on(luid: u64) -> Result<(ID3D11Device, u64), VideoError> {
     if luid == 0 {
-        return Err(VideoError::Adapter("Hay's adapter isn't known".into()));
+        return Err(VideoError::Adapter("H-files's adapter isn't known".into()));
     }
     // SAFETY: plain factory creation.
     let factory: IDXGIFactory4 = unsafe { CreateDXGIFactory1() }.map_err(adapter("DXGI"))?;
@@ -722,7 +722,7 @@ fn device_on(luid: u64) -> Result<(ID3D11Device, u64), VideoError> {
     };
     // SAFETY: plain lookup on the factory.
     let gpu: IDXGIAdapter =
-        unsafe { factory.EnumAdapterByLuid(luid) }.map_err(adapter("Hay's adapter"))?;
+        unsafe { factory.EnumAdapterByLuid(luid) }.map_err(adapter("H-files's adapter"))?;
     let mut device: Option<ID3D11Device> = None;
     let mut context: Option<ID3D11DeviceContext> = None;
     // SAFETY: the adapter is valid; the out pointers are valid locals.

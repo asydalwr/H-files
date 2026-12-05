@@ -1,6 +1,6 @@
 //! User settings: pins, favorite tiles, recent folders, tab layout, density, and the Settings page toggles.
 //!
-//! Stored in `%APPDATA%\Hay\settings.json`, never the registry. Reads and writes happen on background
+//! Stored in `%APPDATA%\H-files\settings.json`, never the registry. Reads and writes happen on background
 //! threads. Startup renders with defaults and updates once the file is read. Writes are debounced to
 //! coalesce bursts, and go to a temp file that is then renamed so a crash cannot leave a broken file.
 //!
@@ -154,7 +154,7 @@ pub(crate) enum ThemeMode {
 #[serde(from = "String", into = "String")]
 pub(crate) enum Accent {
     #[default]
-    Hay,
+    H-files,
     Windows,
     /// 0xRRGGBB
     Color(u32),
@@ -187,7 +187,7 @@ impl From<String> for Accent {
     fn from(text: String) -> Self {
         match text.trim().to_ascii_lowercase().as_str() {
             "windows" => Self::Windows,
-            other => Self::parse_hex(other).map_or(Self::Hay, Self::Color),
+            other => Self::parse_hex(other).map_or(Self::H-files, Self::Color),
         }
     }
 }
@@ -195,7 +195,7 @@ impl From<String> for Accent {
 impl From<Accent> for String {
     fn from(accent: Accent) -> Self {
         match accent {
-            Accent::Hay => "hay".into(),
+            Accent::H-files => "hay".into(),
             Accent::Windows => "windows".into(),
             Accent::Color(color) => Accent::hex(color).to_ascii_lowercase(),
         }
@@ -238,7 +238,7 @@ impl From<Tint> for String {
     }
 }
 
-/// Background of the dark theme: near-black (since 0.5) or the gray of Hay 0.4 and earlier.
+/// Background of the dark theme: near-black (since 0.5) or the gray of H-files 0.4 and earlier.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub(crate) enum DarkShade {
@@ -269,7 +269,7 @@ pub(crate) enum StartLocation {
     Home,
     /// The last folder visited.
     LastFolder,
-    /// Every window open when Hay last quit, with all its tabs and splits, like a browser. If a
+    /// Every window open when H-files last quit, with all its tabs and splits, like a browser. If a
     /// window is already open, new windows open Home.
     LastSession,
     /// Home page (recent files, drives, network locations).
@@ -613,7 +613,7 @@ pub(crate) struct Settings {
     /// Preview pane on the right.
     pub(crate) preview_pane: bool,
     /// External preview program: Space hands the item to this command line instead of opening
-    /// Hay's Quick Look (`external.rs`). Empty: off. Before 0.10 `space_quicklook` (see
+    /// H-files's Quick Look (`external.rs`). Empty: off. Before 0.10 `space_quicklook` (see
     /// `legacy_tools::migrate`).
     pub(crate) external_preview: String,
     /// Where the search box searches when Ctrl+F opens it (#513).
@@ -705,13 +705,13 @@ pub(crate) struct Settings {
     pub(crate) remember_folder_views: bool,
     /// Keep running in the background after the last window closes, for faster reopening.
     pub(crate) keep_running: bool,
-    /// Show folders opened from anywhere in Hay instead of File Explorer (`platform/src/windows/takeover.rs`).
-    /// Only while Hay runs in the background; needs `keep_running`.
+    /// Show folders opened from anywhere in H-files instead of File Explorer (`platform/src/windows/takeover.rs`).
+    /// Only while H-files runs in the background; needs `keep_running`.
     pub(crate) open_folders_in_hay: bool,
     /// With `open_folders_in_hay`, Win+E and File Explorer started from the taskbar or Start
-    /// (the same verb) open Hay too. Off: File Explorer started on purpose stays File Explorer.
+    /// (the same verb) open H-files too. Off: File Explorer started on purpose stays File Explorer.
     pub(crate) win_e_opens_hay: bool,
-    /// One window: folders from other programs (#11), Win+E and Hay started again open as a tab
+    /// One window: folders from other programs (#11), Win+E and H-files started again open as a tab
     /// in the window used last instead of a window of their own. "Open in new window" still opens
     /// one. Before 0.7 `open_external_in_tab` (see [`Settings::migrate_single_window`]).
     pub(crate) single_window: bool,
@@ -722,7 +722,7 @@ pub(crate) struct Settings {
     /// Same-drive Recycle Bin moves done directly instead of through the Windows
     /// engine (`platform/src/windows/fast_recycle.rs`).
     pub(crate) fast_recycle: bool,
-    /// Copies of new items on local SSDs done by Hay, several files at once, instead of the
+    /// Copies of new items on local SSDs done by H-files, several files at once, instead of the
     /// Windows engine (`platform/src/windows/fast_copy.rs`).
     pub(crate) fast_copy: bool,
     pub(crate) language: Language,
@@ -734,7 +734,7 @@ pub(crate) struct Settings {
     pub(crate) queue_same_drive: bool,
     /// Read copies back and compare them with their sources.
     pub(crate) verify_copies: bool,
-    /// External copy program: copies and moves go to this command line instead of Hay's engine
+    /// External copy program: copies and moves go to this command line instead of H-files's engine
     /// (`external.rs`). Empty: off. Before 0.10 `use_teracopy` (see
     /// `legacy_tools::migrate`).
     pub(crate) external_copy: String,
@@ -790,9 +790,9 @@ pub(crate) struct Settings {
     pub(crate) decimal_sizes: bool,
     /// Notification area icon while running in the background.
     pub(crate) tray_icon: bool,
-    /// Hay context menu entries turned off (keys from `workspace/menuprefs.rs`).
+    /// H-files context menu entries turned off (keys from `workspace/menuprefs.rs`).
     pub(crate) menu_hidden: Vec<String>,
-    /// Hay context menu entries in the order dragged to in Settings › Context menu (keys from
+    /// H-files context menu entries in the order dragged to in Settings › Context menu (keys from
     /// `menu_order::DEFAULT`), empty for the built-in order. Unknown keys are ignored and missing
     /// entries keep their built-in place, so files from other versions still load (#263).
     pub(crate) menu_order: Vec<String>,
@@ -835,24 +835,24 @@ pub(crate) struct Settings {
     /// Download route for updates (`update_route.rs`): empty for GitHub directly, an https prefix
     /// or an HTTP proxy `host:port`. Only update checks and downloads use it.
     pub(crate) update_route: String,
-    /// Windows' RedirectionGuard is on for every program on this PC (a policy): the copy Hay
+    /// Windows' RedirectionGuard is on for every program on this PC (a policy): the copy H-files
     /// started again through the desktop shell still had it, so later starts don't try that
     /// (`platform/src/windows/redirection_guard.rs`). Cleared by a start without it. Per machine:
     /// not exported.
     pub(crate) redirection_guard_by_policy: bool,
-    /// The AppUserModelID Hay last gave the user's pinned shortcuts to it (#589,
+    /// The AppUserModelID H-files last gave the user's pinned shortcuts to it (#589,
     /// `platform/src/windows/app_id.rs`); done again only for another ID. Per machine: not
     /// exported.
     pub(crate) taskbar_pins_id: Option<String>,
     /// What's new (`whats_new.rs`): open it after an update, and the version it last saw (`None`
-    /// before Hay 0.4 recorded it).
+    /// before H-files 0.4 recorded it).
     pub(crate) whats_new_auto: bool,
     pub(crate) whats_new_seen: Option<String>,
     /// "Open with": the apps (exe paths) the user added.
     pub(crate) open_with_extra: Vec<PathBuf>,
     /// Start in the background at Windows sign-in, via a shortcut in the Startup folder (no registry).
     pub(crate) autostart: bool,
-    /// A shortcut in the Start menu (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Hay.lnk`),
+    /// A shortcut in the Start menu (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\H-files.lnk`),
     /// rewritten at every start so it follows a moved exe. No registry.
     pub(crate) start_menu: bool,
     /// The first-run card offering the Start menu shortcut was answered or dismissed.
@@ -865,7 +865,7 @@ pub(crate) struct Settings {
     /// The tabs of the window used last (the first of `session_windows`), which versions before
     /// 0.7 read as the whole last session.
     pub(crate) session: Session,
-    /// Every window open when Hay last quit, the one used last first, for "New windows open to:
+    /// Every window open when H-files last quit, the one used last first, for "New windows open to:
     /// Last tabs" (`session.rs`).
     pub(crate) session_windows: Vec<SessionWindow>,
     /// Last window position and size.
@@ -1242,7 +1242,7 @@ pub(crate) struct SettingsStore {
     pub(crate) loaded: bool,
     /// Last folder before the previous exit (first recent entry at load time), for "Open at last location".
     pub(crate) last_session_folder: Option<PathBuf>,
-    /// There was no settings file at startup: Hay runs for the first time with this profile.
+    /// There was no settings file at startup: H-files runs for the first time with this profile.
     pub(crate) first_run: bool,
     path: Option<PathBuf>,
     save_task: Option<Task<()>>,
@@ -1444,12 +1444,12 @@ fn save_change(path: &Path, settings: &Settings, change: u64, written: &parking_
     }
 }
 
-/// `%APPDATA%\Hay\settings.json` (string handling only).
+/// `%APPDATA%\H-files\settings.json` (string handling only).
 pub(crate) fn default_path() -> Option<PathBuf> {
     crate::paths::settings_file()
 }
 
-/// Turns "Open folders in Hay" off in the settings file (for `--restore-explorer`, which runs
+/// Turns "Open folders in H-files" off in the settings file (for `--restore-explorer`, which runs
 /// without the UI). A missing file counts as off; an unreadable one is left untouched.
 pub(crate) fn turn_off_takeover(path: &Path) -> bool {
     if !path.exists() {
@@ -1465,7 +1465,7 @@ pub(crate) fn turn_off_takeover(path: &Path) -> bool {
     save(path, &settings).is_ok()
 }
 
-/// The "Win+E and the File Explorer icon open Hay too" switch, read straight from the settings
+/// The "Win+E and the File Explorer icon open H-files too" switch, read straight from the settings
 /// file before anything else starts (the folder handler deciding where Home goes). Off when the
 /// file is missing or unreadable; nothing is written.
 pub(crate) fn home_opens_hay() -> bool {
@@ -1744,15 +1744,15 @@ pub(crate) enum BackupError {
     /// The file is not JSON.
     #[error("{}", rust_i18n::t!("backup.not_json"))]
     NotJson(#[source] serde_json::Error),
-    /// The file is JSON but not Hay settings.
+    /// The file is JSON but not H-files settings.
     #[error("{}", rust_i18n::t!("backup.not_hay"))]
     NotHay,
-    /// The file looks like Hay settings but a field does not fit.
+    /// The file looks like H-files settings but a field does not fit.
     #[error("{}", rust_i18n::t!("backup.broken", error = .0))]
     Broken(#[source] serde_json::Error),
 }
 
-/// Marker in exported files so import only accepts Hay settings, not arbitrary JSON.
+/// Marker in exported files so import only accepts H-files settings, not arbitrary JSON.
 const EXPORT_MARK: &str = "hay_settings_export";
 
 impl Settings {
@@ -1790,7 +1790,7 @@ pub(crate) fn export_json(settings: &Settings) -> Result<Vec<u8>, BackupError> {
     serde_json::to_vec_pretty(&value).map_err(BackupError::Serialize)
 }
 
-/// Parses an exported file (pure). Also accepts Hay's own `settings.json` (marker present, or settings-only fields).
+/// Parses an exported file (pure). Also accepts H-files's own `settings.json` (marker present, or settings-only fields).
 pub(crate) fn parse_export(bytes: &[u8]) -> Result<Settings, BackupError> {
     let bytes = bytes.strip_prefix(&[0xEF, 0xBB, 0xBF]).unwrap_or(bytes);
     let value: serde_json::Value = serde_json::from_slice(bytes).map_err(BackupError::NotJson)?;
@@ -2075,7 +2075,7 @@ mod tests {
         assert!(s.hidden_sections.is_empty());
     }
 
-    /// A file with both the old switch and single window mode (an older Hay ran after 0.7 and
+    /// A file with both the old switch and single window mode (an older H-files ran after 0.7 and
     /// kept the key it knew) is read, not replaced by the defaults; the new key wins.
     #[test]
     fn both_tab_switches_in_one_file_still_read() {
@@ -2463,7 +2463,7 @@ mod tests {
         assert_eq!(blue.density, Density::Compact);
         std::fs::write(&path, br#"{"accent":"sparkly","density":"compact"}"#).unwrap();
         let odd = load(&path).unwrap();
-        assert_eq!(odd.accent, Accent::Hay);
+        assert_eq!(odd.accent, Accent::H-files);
         assert_eq!(odd.density, Density::Compact);
         let windows = Settings {
             accent: Accent::Windows,

@@ -1,4 +1,4 @@
-//! System queries the rest of Hay makes, one implementation per operating system with the same
+//! System queries the rest of H-files makes, one implementation per operating system with the same
 //! signatures (no trait object: tests don't replace these). Grouped as in the port plan.
 
 // The current user's SID as text (`None` when it can't be read)
@@ -43,17 +43,17 @@ pub(crate) use super::windows::{
     set_dark_frame, supports_mica, sync_ui_settings, system_accent,
 };
 
-// Hay's own windows
-// Requests other programs send to one of Hay's windows (Windows: `WM_COPYDATA`), answered with
-// the handler's bytes, and Hay's windows front to back (their HWNDs)
+// H-files's own windows
+// Requests other programs send to one of H-files's windows (Windows: `WM_COPYDATA`), answered with
+// the handler's bytes, and H-files's windows front to back (their HWNDs)
 #[cfg(windows)]
 pub(crate) use super::windows::windows_front_to_back;
 #[cfg(windows)]
 pub(crate) use super::windows::{bring_to_front, move_window, restore_window};
 #[cfg(windows)]
 pub(crate) use gpui_windows::set_copydata_handler as serve_window_requests;
-// Hay's identity on the taskbar: the process takes it before its first window, and each window
-// as it opens, so that a pin starts a plain Hay (#589)
+// H-files's identity on the taskbar: the process takes it before its first window, and each window
+// as it opens, so that a pin starts a plain H-files (#589)
 #[cfg(windows)]
 pub(crate) use super::windows::{label_app_window, take_taskbar_identity};
 
@@ -133,7 +133,7 @@ pub(crate) use super::windows::cloud::available as cloud_files_available;
 #[cfg(all(windows, test))]
 pub(crate) use super::windows::{long_tempdir, profile_label};
 
-// Hay's process: what the system needs as it starts and before it ends
+// H-files's process: what the system needs as it starts and before it ends
 #[cfg(windows)]
 pub(crate) use super::windows::before_quit;
 // The platform's one-shot helper commands of hay.exe (`None`: not one of them)
@@ -142,7 +142,7 @@ pub(crate) use super::windows::fast_recycle::warm_up as warm_up_recycle_bin;
 #[cfg(windows)]
 pub(crate) use super::windows::run_helper;
 
-// Hay's process: how it was started. A copy started with rights or restrictions the desktop's
+// H-files's process: how it was started. A copy started with rights or restrictions the desktop's
 // programs don't have (Windows: as administrator alone, or with the RedirectionGuard an installer
 // passed on) starts again through the desktop shell; `RELAUNCHED_ARG` marks that copy.
 #[cfg(windows)]
@@ -154,7 +154,7 @@ pub(crate) use super::windows::redirection_guard::{
     RELAUNCHED_ARG, remembered_policy as remembered_redirection_policy, restart_unguarded,
 };
 
-// Hay's processes: priority and memory while waiting in the background, and starting helpers
+// H-files's processes: priority and memory while waiting in the background, and starting helpers
 #[cfg(windows)]
 pub(crate) use super::windows::process::{
     allow_foreground, as_background_helper, attach_parent_console, cap_working_set, end_with_hay,
@@ -172,7 +172,7 @@ pub(crate) use super::windows::icons::video_thumbnail as make_video_thumbnail;
 #[cfg(all(windows, not(test)))]
 pub(crate) use super::windows::pdf::render_page as render_pdf_page;
 // A video's or audio file's details (frame size, length, bitrate) from the system's property
-// handlers, which `thumb_host.rs` also keeps out of Hay's process.
+// handlers, which `thumb_host.rs` also keeps out of H-files's process.
 #[cfg(all(windows, not(test)))]
 pub(crate) use hay_platform::windows::media_info::media_details as read_media_details;
 
@@ -187,7 +187,7 @@ pub(crate) use hay_platform::windows::video::{
     close_shared_handle, precise_timer as precise_video_timer,
 };
 
-// Hay's own pipe: the resident process listens on it, later launches send it what to open
+// H-files's own pipe: the resident process listens on it, later launches send it what to open
 #[cfg(windows)]
 pub(crate) use super::windows::pipe::{
     Listener, ask, listen, process_exe, quit_resident_of, resident_exists, send, serve,

@@ -1,6 +1,6 @@
-<p align="center"><img src="crates/app/assets/brand/hay.svg" width="96" alt="Hay logo"></p>
+<p align="center"><img src="crates/app/assets/brand/hay.svg" width="96" alt="H-files logo"></p>
 
-<h1 align="center">Hay</h1>
+<h1 align="center">H-files</h1>
 
 <p align="center"><b>A file explorer for Windows that never freezes.</b><br>
 GPU-rendered, written in Rust, one small exe.</p>
@@ -14,20 +14,20 @@ GPU-rendered, written in Rust, one small exe.</p>
 
 <p align="center"><b>English</b> · <a href="README.ar.md">العربية</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.ja.md">日本語</a> · <a href="README.de.md">Deutsch</a> · <a href="README.es.md">Español</a> · <a href="README.pt-BR.md">Português (Brasil)</a></p>
 
-> **Owner:** Hay is owned by Eng. Hayder Fuad.
+> **Owner:** H-files is owned by Eng. Hayder Fuad.
 > © Eng. Hayder Fuad — Phone/WhatsApp: +967776797221 — Email: asydalwr@gmail.com
 >
-> Hay is based on [Arke](https://github.com/Koimsurai/Arke) by Koimsurai, licensed under the [AGPL-3.0](LICENSE). Hay adds Arabic language support and is distributed under the same license.
+> H-files is based on [Arke](https://github.com/Koimsurai/Arke) by Koimsurai, licensed under the [AGPL-3.0](LICENSE). H-files adds Arabic language support and is distributed under the same license.
 
-<p align="center"><img src=".github/assets/preview.png" alt="Hay showing a folder with the preview pane open"></p>
+<p align="center"><img src=".github/assets/preview.png" alt="H-files showing a folder with the preview pane open"></p>
 
-## Why Hay
+## Why H-files
 
 **It stays responsive.** Listing, sorting, thumbnails, folder sizes, search and file operations
 all run off the UI thread. An unreachable network share or a folder with 100,000 files doesn't
 stop you from scrolling, typing or switching tabs.
 
-**It finds anything, instantly.** Hay keeps a file name index of your local drives. With the
+**It finds anything, instantly.** H-files keeps a file name index of your local drives. With the
 optional background service it reads the NTFS master file table directly, indexing millions of
 files in seconds, and follows the change journal so the index is current the moment you open it.
 
@@ -40,24 +40,24 @@ pinned and saved as named workspaces. Any tab splits into two panes that browse 
 their contents, and dragging a file onto a tab, a favorite or a path segment drops it right
 there.
 
-**It's safe with your system.** Hay has no telemetry. Apart from the optional search service, which
-Windows registers when you install it, Hay writes to the registry only if you turn on
-"Open folders in Hay": then it registers itself as the folder handler for your Windows account
+**It's safe with your system.** H-files has no telemetry. Apart from the optional search service, which
+Windows registers when you install it, H-files writes to the registry only if you turn on
+"Open folders in H-files": then it registers itself as the folder handler for your Windows account
 (under `HKEY_CURRENT_USER\Software\Classes` only), and turning the setting off puts everything back.
-Shell extensions from other programs run in a separate process, so a buggy one can't take Hay down.
+Shell extensions from other programs run in a separate process, so a buggy one can't take H-files down.
 
-If Hay is useful to you, a ⭐ on GitHub helps other people find it.
+If H-files is useful to you, a ⭐ on GitHub helps other people find it.
 
-Hay was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) and is listed in [awesome-rust](https://github.com/rust-unofficial/awesome-rust), [awesome-gpui](https://github.com/zed-industries/awesome-gpui) and on AlternativeTo.
+H-files was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) and is listed in [awesome-rust](https://github.com/rust-unofficial/awesome-rust), [awesome-gpui](https://github.com/zed-industries/awesome-gpui) and on AlternativeTo.
 
-<p><a href="https://alternativeto.net/software/hay/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="Hay on AlternativeTo" height="40"></a></p>
+<p><a href="https://alternativeto.net/software/hay/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="H-files on AlternativeTo" height="40"></a></p>
 
 ## Features
 
 <table>
   <tr>
     <td width="50%"><img src=".github/assets/split-view.png" alt="A tab split into two panes, details on the left and icons on the right"></td>
-    <td width="50%"><img src=".github/assets/context-menu.png" alt="Hay's context menu"></td>
+    <td width="50%"><img src=".github/assets/context-menu.png" alt="H-files's context menu"></td>
   </tr>
   <tr>
     <td>Split any tab into two panes that browse in sync or compare their contents.</td>
@@ -65,7 +65,7 @@ Hay was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/
   </tr>
   <tr>
     <td width="50%"><img src=".github/assets/quick-look.png" alt="Quick Look showing a Markdown file"></td>
-    <td width="50%"><img src=".github/assets/properties.png" alt="Hay's Properties window for a folder"></td>
+    <td width="50%"><img src=".github/assets/properties.png" alt="H-files's Properties window for a folder"></td>
   </tr>
   <tr>
     <td>Quick Look (Space) shows Markdown the way GitHub does, and images, PDF, Office files and code.</td>
@@ -99,9 +99,9 @@ Hay was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/
   its menu, or drag it there. Drag them to reorder (the others make room, like app icons on a
   phone) or out to remove them, and rename them without renaming the folder. Folders pinned to
   Quick Access in File Explorer show up too.
-- One window by default (since 0.7): folders from other apps, Win+E and starting Hay again add a
+- One window by default (since 0.7): folders from other apps, Win+E and starting H-files again add a
   tab to the window you used last. Turn off "Single window" in settings for a window each.
-- With "New windows open to: Last tabs", the windows open when you quit Hay (or Windows shuts
+- With "New windows open to: Last tabs", the windows open when you quit H-files (or Windows shuts
   down) come back with their tabs. A window you close while others stay open isn't kept.
 - Spring-loaded folders, a shelf for collecting files from different folders, and a Home page
   with your favorites, recent files, drives and network locations, each with its own right-click
@@ -143,7 +143,7 @@ Hay was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/
 - Network shares that fail fast when a server is offline and show the last known contents;
   `\\server` lists its shares. SFTP and WebDAV locations (experimental; plain http only after you
   allow it for that location). Mapped drives and network places can get names of their own, kept
-  in Hay only.
+  in H-files only.
 - OneDrive and other cloud folders with sync status. Previews never download online-only files.
 - Phones and other devices connected by USB show under This PC: browse them, open files
   and copy them to the PC (read-only for now, so nothing on the device changes).
@@ -158,22 +158,22 @@ Hay was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/
   It can be turned off in settings. Loose files take a few milliseconds each, still two to six times
   faster than Windows. When the Recycle Bin is full, the oldest items make room, as in File
   Explorer, without slowing the delete down.
-- Updates download quietly in the background and install the next time Hay restarts, never while
+- Updates download quietly in the background and install the next time H-files restarts, never while
   files are being copied and never over a metered connection.
-- Menus open in windows of their own, like Windows menus, so near the edge they reach past Hay's
+- Menus open in windows of their own, like Windows menus, so near the edge they reach past H-files's
   window instead of being squeezed. Windows commands you pin from "More options" (Git Bash,
   Windows Terminal, VS Code, 7-Zip, NanaZip...) show as soon as the menu opens, and Shift+right-click
   adds the extended ones, as in File Explorer.
-- Launchers and scripts (Listary, ALTRun, AutoHotkey, PowerShell) can read Hay's windows, tabs and
+- Launchers and scripts (Listary, ALTRun, AutoHotkey, PowerShell) can read H-files's windows, tabs and
   selection and open folders through one JSON interface ([docs/integration.md](docs/integration.md)).
 - Quiet when idle: nothing on screen changing means nothing redrawn, minimized included. Folder
   sizes, indexing and the search service run at low priority in Windows' efficiency mode, and with
-  only the tray icon left Hay frees its caches.
-- Optionally (experimental) open folders in Hay instead of File Explorer (folders opened from other
+  only the tray icon left H-files frees its caches.
+- Optionally (experimental) open folders in H-files instead of File Explorer (folders opened from other
   apps included), also "Show in folder" from browsers and "Open file location" from other apps.
-  It registers Hay as the folder handler for your account and is undone when you turn it off.
+  It registers H-files as the folder handler for your account and is undone when you turn it off.
   File Explorer you start yourself (Win+E, the taskbar, Start) stays File Explorer unless you also
-  turn on "Win+E and the File Explorer icon open Hay too".
+  turn on "Win+E and the File Explorer icon open H-files too".
 - Screen reader support, x64 and ARM64 builds (both tested on real hardware),
   taskbar jump list, safe USB eject, system tray, settings backup. English, Simplified and
   Traditional Chinese, Japanese, German, Spanish, Brazilian Portuguese and Arabic (corrections to the
@@ -184,13 +184,13 @@ used; see the [changelog](CHANGELOG.md). Feedback in issues is welcome.
 
 ## Performance
 
-<p align="center"><img src=".github/assets/responsive.gif" alt="Hay opening a folder with 100,000 files, scrolling, re-sorting and filtering it at once, then reporting an offline server within a second while browsing goes on (real time)"></p>
+<p align="center"><img src=".github/assets/responsive.gif" alt="H-files opening a folder with 100,000 files, scrolling, re-sorting and filtering it at once, then reporting an offline server within a second while browsing goes on (real time)"></p>
 
-<p align="center"><img src=".github/assets/search-compare.gif" alt="Searching all of C: for one file in File Explorer, Files and Hay (3× speed; the timer shows real seconds)"></p>
+<p align="center"><img src=".github/assets/search-compare.gif" alt="Searching all of C: for one file in File Explorer, Files and H-files (3× speed; the timer shows real seconds)"></p>
 
-<p align="center"><img src=".github/assets/delete-compare.gif" alt="Sending the same folder of 20,000 files (2.48 GB) to the Recycle Bin: Hay in 0.2 s, File Explorer in 47.3 s, then restoring it from the Recycle Bin (5× speed; the timers show real seconds)"></p>
+<p align="center"><img src=".github/assets/delete-compare.gif" alt="Sending the same folder of 20,000 files (2.48 GB) to the Recycle Bin: H-files in 0.2 s, File Explorer in 47.3 s, then restoring it from the Recycle Bin (5× speed; the timers show real seconds)"></p>
 
-| | Hay | For comparison |
+| | H-files | For comparison |
 | --- | --- | --- |
 | Build the whole-disk index from scratch (about 4 million files) | about 10 s, about 130 MB of memory afterwards | Everything 1.4.1: 21 s, about 400 MB |
 | Find one file anywhere on C: | results appear as you type | Files 4.3: about 26 s · File Explorer: no result after 30 s* |
@@ -206,9 +206,9 @@ much faster.
 One PC: Intel i9-13900, 64 GB RAM, Samsung 990 PRO NVMe, Windows 11 (build 26200), with
 real-time antivirus scanning on, which slows every program down. File system caches were warm.
 
-- **Index**: Hay's search service reading the NTFS master file table, in a fresh profile;
+- **Index**: H-files's search service reading the NTFS master file table, in a fresh profile;
   Everything 1.4.1 Lite with its service, file size and date modified indexed (the defaults), after
-  deleting its database. Hay's numbers come from `hay --bench index`, Everything's from its debug
+  deleting its database. H-files's numbers come from `hay --bench index`, Everything's from its debug
   log; memory is the working set once indexing finished.
 - **Search**: each program started in `C:\` and searched for the same file name; the timer starts
   when typing starts. File Explorer and Files rely on Windows Search for indexed folders and scan
@@ -217,11 +217,11 @@ real-time antivirus scanning on, which slows every program down. File system cac
   cold start of each program; median of three runs after a warm-up, timed until the window stopped
   changing. File Pilot (free beta) is only in this test: it has no whole-disk search yet.
 - **Recycle Bin**: the same folder (20,000 files in 20 folders, 2.48 GB) sent to the Recycle Bin
-  from each program in one take, timed from Delete until the folder left the list. Hay uses its
+  from each program in one take, timed from Delete until the folder left the list. H-files uses its
   fast Recycle Bin (on by default for local drives); both restore from the Windows Recycle Bin as
   usual.
 
-Your numbers will differ. Hay logs its own timings in `%LOCALAPPDATA%\Hay\hay.log`.
+Your numbers will differ. H-files logs its own timings in `%LOCALAPPDATA%\H-files\hay.log`.
 
 Run `hay --bench index` to measure the index on your machine.
 
@@ -230,12 +230,12 @@ Run `hay --bench index` to measure the index on your machine.
 ## Install
 
 Download from [Releases](https://github.com/Koimsurai/Arke/releases). Both downloads are the same
-Hay, with the same features and updates, and both keep settings in `%APPDATA%\Hay`:
+H-files, with the same features and updates, and both keep settings in `%APPDATA%\H-files`:
 
 - **Portable**, `hay-<version>.exe`: a single exe with no runtime that runs from any folder. Nothing
-  is installed, so it isn't in the Start menu or in Settings › Apps; Settings › About › **Remove Hay
+  is installed, so it isn't in the Start menu or in Settings › Apps; Settings › About › **Remove H-files
   from this PC** removes it.
-- **Installer**, `hay-<version>-setup.exe`: installs Hay for your account without administrator
+- **Installer**, `hay-<version>-setup.exe`: installs H-files for your account without administrator
   approval, or for all users in Program Files, and adds it to the Start menu and to Settings › Apps,
   where you can uninstall it.
 
@@ -249,13 +249,13 @@ scoop bucket add hay https://github.com/Koimsurai/scoop-bucket
 scoop install hay/hay
 ```
 
-Scoop then keeps it up to date (`scoop update hay`), and Hay leaves updating to it.
+Scoop then keeps it up to date (`scoop update hay`), and H-files leaves updating to it.
 
 Builds aren't code-signed yet, so SmartScreen may ask for confirmation the first time. Signing
 through SignPath Foundation is on the way, see [Code signing policy](#code-signing-policy).
 
-Hay checks GitHub for a new version at most once a day and only installs one when you say so
-(Settings › About). Updates are signed: Hay installs only files signed with its own key. Where
+H-files checks GitHub for a new version at most once a day and only installs one when you say so
+(Settings › About). Updates are signed: H-files installs only files signed with its own key. Where
 GitHub is slow, you can set a download route there (see [Privacy](#privacy)).
 
 <details>
@@ -327,7 +327,7 @@ ranks higher; turn it off or clear it in Settings › Search.
 
 ## Accessibility
 
-Hay works with Windows screen readers through UI Automation, the interface Narrator and NVDA use;
+H-files works with Windows screen readers through UI Automation, the interface Narrator and NVDA use;
 JAWS should work too. It has been checked with NVDA and with UI Automation tools. Feedback from
 people who use a screen reader every day is very welcome, other screen readers included.
 
@@ -344,7 +344,7 @@ your screen reader and its version.
 <details>
 <summary><b>Does AGPL affect me if I just use it, at home or at work?</b></summary>
 
-No. The license only adds obligations when you distribute a modified Hay (or offer it over a
+No. The license only adds obligations when you distribute a modified H-files (or offer it over a
 network); using it, including inside a company, carries none.
 
 </details>
@@ -355,19 +355,19 @@ network); using it, including inside a company, carries none.
 Nothing unless you ask. Installing the optional search service (with your approval) registers it
 with Windows, which keeps services under
 `HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Services\HayIndex`. Besides that, the only registry
-change is the optional "Open folders in Hay" setting, which registers Hay as the folder handler for your Windows account, only under
+change is the optional "Open folders in H-files" setting, which registers H-files as the folder handler for your Windows account, only under
 `HKEY_CURRENT_USER\Software\Classes`: the `open` and `explore` verbs of `Folder` (so every folder
-the shell opens, "Show in folder" of browsers and editors included, starts Hay instead of File
-Explorer; whatever Hay can't show, such as Control Panel, is handed straight to Explorer) and, only
-with "Win+E and the File Explorer icon open Hay too", the Win+E handler. Whatever was there before
-is saved to `%APPDATA%\Hay\folder-handler-backup.json` and put back exactly when you turn the
-setting off or run `hay --restore-explorer`. Hay also keeps watching for new Explorer windows for
+the shell opens, "Show in folder" of browsers and editors included, starts H-files instead of File
+Explorer; whatever H-files can't show, such as Control Panel, is handed straight to Explorer) and, only
+with "Win+E and the File Explorer icon open H-files too", the Win+E handler. Whatever was there before
+is saved to `%APPDATA%\H-files\folder-handler-backup.json` and put back exactly when you turn the
+setting off or run `hay --restore-explorer`. H-files also keeps watching for new Explorer windows for
 the cases the registration can't reach, such as `explorer.exe /select,...`. On PCs where Windows
 sends Win+E straight to File Explorer without asking the registration (a change Windows has been
-rolling out since late 2026), Hay takes Win+E with a keyboard hook while it runs in the background:
-it only reacts to E while a Windows key is held and records nothing. Settings live in `%APPDATA%\Hay`, the search index, log and
-downloaded updates in `%LOCALAPPDATA%\Hay`. "Start when I sign in to Windows" is a shortcut in your Startup
-folder, and "Show Hay in the Start menu" one in your Start menu folder. Passwords for SFTP and WebDAV locations go to Windows Credential Manager, and only when
+rolling out since late 2026), H-files takes Win+E with a keyboard hook while it runs in the background:
+it only reacts to E while a Windows key is held and records nothing. Settings live in `%APPDATA%\H-files`, the search index, log and
+downloaded updates in `%LOCALAPPDATA%\H-files`. "Start when I sign in to Windows" is a shortcut in your Startup
+folder, and "Show H-files in the Start menu" one in your Start menu folder. Passwords for SFTP and WebDAV locations go to Windows Credential Manager, and only when
 you tick "Remember". The optional search service is the only part that needs administrator
 approval. The installer, if you use it, adds the uninstall entry Windows lists in Settings › Apps
 (for your account, or for all users when you install it there) and asks for approval only for an
@@ -378,17 +378,17 @@ all-users install.
 <details>
 <summary><b>How do I remove it completely?</b></summary>
 
-Settings › About › **Remove Hay from this PC**. It removes the search service if you installed it
+Settings › About › **Remove H-files from this PC**. It removes the search service if you installed it
 (Windows asks for administrator approval for that part), the Start menu and "Start when I sign in to
-Windows" shortcuts, saved SFTP and WebDAV passwords, the jump list, `%LOCALAPPDATA%\Hay`, `%APPDATA%\Hay`
+Windows" shortcuts, saved SFTP and WebDAV passwords, the jump list, `%LOCALAPPDATA%\H-files`, `%APPDATA%\H-files`
 (unless you tick "Keep my settings") and finally the exe itself, then shows what it removed.
 
 From a terminal or a script: `hay --uninstall`, with `--keep-settings`, `--quiet` (no dialogs,
 only the administrator prompt for the service) or `--dry-run` (only lists what it would remove).
-Installed with Scoop or winget (once Hay is available on winget)? `hay --uninstall` leaves the exe to the package manager; remove it
-with `scoop uninstall hay` or `winget uninstall Koimsurai.Hay`.
+Installed with Scoop or winget (once H-files is available on winget)? `hay --uninstall` leaves the exe to the package manager; remove it
+with `scoop uninstall hay` or `winget uninstall Koimsurai.H-files`.
 
-It also turns off "Open folders in Hay" and puts the previous folder handler back. Removing Hay by hand instead? Turn that setting off (or run `hay --restore-explorer`) **before** deleting the exe, so folders keep opening in File Explorer.
+It also turns off "Open folders in H-files" and puts the previous folder handler back. Removing H-files by hand instead? Turn that setting off (or run `hay --restore-explorer`) **before** deleting the exe, so folders keep opening in File Explorer.
 
 </details>
 
@@ -401,7 +401,7 @@ can always build it from source yourself. For releases after 0.1.0,
 `gh attestation verify hay-<version>.exe -R Koimsurai/Arke` confirms that an exe was built by this repository's release workflow.
 
 Some antivirus software blocks each new version until you allow it. If it stops the new version
-when Hay restarts after an update, Hay puts the version you had back and says so; allow
+when H-files restarts after an update, H-files puts the version you had back and says so; allow
 `hay.exe` in your antivirus and update again.
 
 </details>
@@ -409,7 +409,7 @@ when Hay restarts after an update, Hay puts the version you had back and says so
 <details>
 <summary><b>Will there be a Linux or macOS version?</b></summary>
 
-Not yet. `crates/core` is mostly platform-independent, but the parts that make Hay fast on
+Not yet. `crates/core` is mostly platform-independent, but the parts that make H-files fast on
 Windows (the MFT index, shell integration) are Windows-specific. Tell me in an issue what you'd
 need.
 
@@ -417,12 +417,12 @@ need.
 
 ## Reporting a problem
 
-The easiest way is from Hay: **Settings › About › Report a problem › Open an issue on GitHub**.
-It fills in your Hay and Windows versions, the main settings and the latest log lines, with your
+The easiest way is from H-files: **Settings › About › Report a problem › Open an issue on GitHub**.
+It fills in your H-files and Windows versions, the main settings and the latest log lines, with your
 account, computer, server and file names taken out. You can also copy the report or save it as a
 file and send it another way, and **Show log file** opens the log itself.
 
-If Hay won't start, the log is `%LOCALAPPDATA%\Hay\hay.log`.
+If H-files won't start, the log is `%LOCALAPPDATA%\H-files\hay.log`.
 
 ## Building from source
 
@@ -447,13 +447,13 @@ cargo lint                     # clippy, as strict as CI
 | `crates/notes` | Release notes: the changeset format and the changelogs (the What's new page and xtask) |
 | `tools/xtask` | Release tooling: changesets, versioning, packaging, publishing |
 
-Hay doesn't accept pull requests for now, but bug reports and ideas are very welcome as
+H-files doesn't accept pull requests for now, but bug reports and ideas are very welcome as
 [issues](https://github.com/Koimsurai/Arke/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for
 conventions and the release process.
 
 ## Acknowledgements
 
-Hay is built on [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), the UI
+H-files is built on [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), the UI
 framework of the Zed editor, and on the open-source crates listed in
 [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). The search syntax follows
 [Everything](https://www.voidtools.com/), the look owes a lot to the
@@ -461,7 +461,7 @@ framework of the Zed editor, and on the open-source crates listed in
 
 Thanks to the [LINUX DO](https://linux.do) community.
 
-The name comes from Greek myth: Hay is the twin sister of Iris, both winged messengers.
+The name comes from Greek myth: H-files is the twin sister of Iris, both winged messengers.
 
 ## Code signing policy
 
@@ -476,17 +476,17 @@ signed, and each release is approved by hand before it is signed.
 
 ## Privacy
 
-Hay doesn't collect or send any data about you or your files. It goes online only to
+H-files doesn't collect or send any data about you or your files. It goes online only to
 check GitHub for a new version (at most once a day, can be turned off in Settings › About), to
 download one when you choose to install it, and to reach the network shares, SFTP and WebDAV
 locations you open yourself.
 
 If GitHub is slow or blocked where you are, Settings › About › Updates › Download route sends
 update checks and downloads through a mirror (an `https://` address put in front of GitHub's) or
-an HTTP proxy (`host:port`) you choose. Hay ships none of its own and uses one only if you type
-it in. Whoever runs it sees your IP address and which Hay version you check for or download;
-nothing else goes through it. When it fails, Hay asks GitHub directly and says so under the
-setting. Hay installs only downloads signed with its own key, so a mirror or proxy can't slip in
+an HTTP proxy (`host:port`) you choose. H-files ships none of its own and uses one only if you type
+it in. Whoever runs it sees your IP address and which H-files version you check for or download;
+nothing else goes through it. When it fails, H-files asks GitHub directly and says so under the
+setting. H-files installs only downloads signed with its own key, so a mirror or proxy can't slip in
 a changed or older version.
 
 ## License

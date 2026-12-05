@@ -340,7 +340,7 @@ impl Workspace {
         view.read(cx).current_path().map(Path::to_path_buf)
     }
 
-    /// Files dragged onto tab `ix` (from Hay or from Windows) drop into `dest`, its folder, as on
+    /// Files dragged onto tab `ix` (from H-files or from Windows) drop into `dest`, its folder, as on
     /// a folder: highlighted, with the move or copy shown on the drag card and the same keys. The
     /// tab comes forward after a short hover ([`Self::tab_drag_shell`]), so the list shows where
     /// they go.
@@ -473,7 +473,7 @@ impl Workspace {
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<DraggedTab>, _: &mut Window, cx| {
                 this.on_tab_drag_move(id, e, cx);
             }))
-            // Files dragged over this tab (from Hay or from Windows) switch to it after a short wait.
+            // Files dragged over this tab (from H-files or from Windows) switch to it after a short wait.
             .on_drag_move(cx.listener(move |this, e: &DragMoveEvent<crate::explorer::DraggedFiles>, window, cx| {
                 this.spring_hover(id, e.bounds.contains(&e.event.position), window, cx);
             }))

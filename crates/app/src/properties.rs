@@ -1,4 +1,4 @@
-//! Hay's own Properties window (Alt+Enter, "Properties" in the menus).
+//! H-files's own Properties window (Alt+Enter, "Properties" in the menus).
 //!
 //! One scrolling page in a window of its own (several can be open), built like the main window:
 //! the same material and title bar, cards like the settings page. From the top: what the item is
@@ -268,7 +268,7 @@ pub(crate) fn open(
             ..Default::default()
         },
         move |window, cx| {
-            // Pinned from its taskbar button, it starts Hay too (#589).
+            // Pinned from its taskbar button, it starts H-files too (#589).
             if let Some(hwnd) = crate::shell::window_ref(window) {
                 crate::platform::sys::label_app_window(hwnd);
             }
@@ -862,7 +862,7 @@ impl Properties {
         });
     }
 
-    /// Shows `path` in Hay: its folder in the window used last, with the item selected.
+    /// Shows `path` in H-files: its folder in the window used last, with the item selected.
     pub(crate) fn reveal(path: &Path, cx: &mut Context<Self>) {
         let (folder, select) = match (path.parent(), path.file_name()) {
             (Some(parent), Some(name)) => (
@@ -874,7 +874,7 @@ impl Properties {
         cx.defer(move |cx| show_in_hay(folder, select, false, cx));
     }
 
-    /// "Open": a file with its program, a folder or drive in Hay.
+    /// "Open": a file with its program, a folder or drive in H-files.
     pub(crate) fn open_item(&self, cx: &mut Context<Self>) {
         let Some(row) = self.single() else {
             return;
@@ -1362,7 +1362,7 @@ struct InfoRow {
     id: &'static str,
     label: String,
     value: String,
-    /// Clicking the value shows this in Hay.
+    /// Clicking the value shows this in H-files.
     link: Option<PathBuf>,
     /// A "Stop" link follows while it is still being counted.
     stoppable: bool,
@@ -1402,7 +1402,7 @@ impl InfoRow {
     }
 }
 
-/// Brings Hay's window used last to the front on `folder`, with `select` selected; `new_tab`
+/// Brings H-files's window used last to the front on `folder`, with `select` selected; `new_tab`
 /// opens it in a tab of its own.
 fn show_in_hay(folder: PathBuf, select: Vec<Arc<str>>, new_tab: bool, cx: &mut App) {
     let last = cx

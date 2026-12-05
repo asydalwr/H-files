@@ -1,5 +1,5 @@
 //! Where the commands of the system's context menu come from, one source at a time (#129,
-//! #278): what Hay remembers of a pinned command and hands back to the platform to run it.
+//! #278): what H-files remembers of a pinned command and hands back to the platform to run it.
 //! The fields are Windows' (a registry key, a COM class); finding the sources that apply to
 //! an item is the platform's (`platform::context_menu::handlers`).
 

@@ -2,7 +2,7 @@
 //! 24H2 and later, which also turns on while plugged in).
 //!
 //! Windows 10 1809 and later report an effective power mode
-//! (`PowerRegisterForEffectivePowerModeNotifications`). Hay registers once and Windows calls back
+//! (`PowerRegisterForEffectivePowerModeNotifications`). H-files registers once and Windows calls back
 //! on every change, so a check is one atomic load and always current. Older Windows, without that
 //! export in powrprof.dll, fall back to the battery saver flag of `GetSystemPowerStatus`, read on
 //! each check.

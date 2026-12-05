@@ -1,8 +1,8 @@
 //! "More options": reads the Windows context menu, including third-party shell extensions,
-//! so Hay can draw it itself.
+//! so H-files can draw it itself.
 //!
 //! Runs only inside the menu host (`hay.exe --shell-host`, see `shell_host.rs`), because
-//! reading the menu loads extensions that must stay out of Hay's process. The menu is built
+//! reading the menu loads extensions that must stay out of H-files's process. The menu is built
 //! with `IContextMenu::QueryContextMenu` but never shown; each item's text, icon, submenu and
 //! state is read and sent back. A chosen item is run with `InvokeCommand` on the same
 //! `IContextMenu`.
@@ -95,7 +95,7 @@ enum Request {
     Invoke {
         session: u64,
         id: u32,
-        /// Physical pixels in the Hay window's client area.
+        /// Physical pixels in the H-files window's client area.
         client_point: (i32, i32),
         owner: Option<WindowRef>,
         done: flume::Sender<Result<(), PlatformError>>,
@@ -112,7 +112,7 @@ enum Request {
 }
 
 /// A submenu still empty when the menu was read. An extension may fill its submenu only when it
-/// is really opened, so it is kept and asked again when the user opens it in Hay
+/// is really opened, so it is kept and asked again when the user opens it in H-files
 /// ([`fill_submenu`]), the way File Explorer's menu asks for it on opening.
 #[derive(Clone, Copy)]
 struct Lazy {
@@ -289,7 +289,7 @@ fn menu_thread() -> Option<&'static MenuThread> {
 /// A single extension's menu, waiting on its own thread.
 struct Part {
     session: u64,
-    /// Hay's menu it belongs to; a newer one releases it.
+    /// H-files's menu it belongs to; a newer one releases it.
     group: u64,
     thread: MenuThread,
 }
@@ -299,7 +299,7 @@ static PARTS: parking_lot::Mutex<Vec<Part>> = parking_lot::Mutex::new(Vec::new()
 static LATEST_GROUP: AtomicU64 = AtomicU64::new(0);
 
 /// Reads one extension's menu for `paths` on a thread of its own, so several load at once.
-/// `group` is Hay's menu asking; the parts of older menus are released. Blocks, so call from a
+/// `group` is H-files's menu asking; the parts of older menus are released. Blocks, so call from a
 /// background thread.
 pub fn query_handler(
     paths: &[PathBuf],
@@ -333,7 +333,7 @@ pub fn query_handler(
             Ok(menu)
         }
         other => {
-            // Failed, or Hay has moved on to another menu meanwhile: end the thread.
+            // Failed, or H-files has moved on to another menu meanwhile: end the thread.
             let _ = thread.send(Request::Release(0));
             other.and(Err(PlatformError::MenuExpired))
         }
@@ -728,7 +728,7 @@ fn build(
     }
     let pidls = parse_pidls(paths)?;
     // Owner is this thread's hidden window, so messages extensions send while building the
-    // menu (e.g. "Send to" finishing its list) are handled here. Hay's window becomes the
+    // menu (e.g. "Send to" finishing its list) are handled here. H-files's window becomes the
     // owner only when invoking, as the dialog parent.
     let owner = window;
     let menu: IContextMenu = if background {
@@ -757,7 +757,7 @@ fn build(
 /// The items' own UI object (their `IContextMenu` or `IDataObject`). Items of one folder are
 /// asked of that folder by their IDs in it, as File Explorer asks. Items from different folders
 /// (search results, #413) have no one folder to ask: they are asked of the desktop by their full
-/// IDs, where each absolute ID is an item of its own. That is the shape Hay's drags give such
+/// IDs, where each absolute ID is an item of its own. That is the shape H-files's drags give such
 /// items too (`fileops::drag_data_object`). The one menu then has the commands for all of
 /// them, third-party ones included, as File Explorer's search results do. `pidls` are the
 /// absolute IDs of `paths`.
@@ -1112,7 +1112,7 @@ impl<'a> Reader<'a> {
             if depth + 1 >= MAX_DEPTH {
                 return None;
             }
-            // "Send to" is listed by Hay itself, beside this menu (`one.rs`): not waited for
+            // "Send to" is listed by H-files itself, beside this menu (`one.rs`): not waited for
             // here, where it took 0.7 to 1.6 s to fill and was often cut short. Kept to fill
             // when it opens, should that list not be there (#278).
             let send_to = one::cached_send_to_label().is_some_and(|l| l == label);
@@ -1170,7 +1170,7 @@ impl<'a> Reader<'a> {
     }
 }
 
-/// Canonical verb ("open", "copy", "delete", ...) used to spot items that duplicate Hay's
+/// Canonical verb ("open", "copy", "delete", ...) used to spot items that duplicate H-files's
 /// own menu. Many extension items have none.
 fn item_verb(menu: &IContextMenu, id: u32) -> Option<String> {
     let offset = (id as usize).checked_sub(1)?;
@@ -1259,7 +1259,7 @@ fn item_count(hmenu: HMENU) -> i32 {
 }
 
 /// Whether a submenu holding `count` items, none of them readable, is one its extension fills
-/// only when it opens: it has no items at all (`GetMenuItemCount` 0). One with items Hay can't
+/// only when it opens: it has no items at all (`GetMenuItemCount` 0). One with items H-files can't
 /// read (owner-drawn, bitmaps, deeper than it goes) stays that way.
 const fn keeps_for_opening(count: i32) -> bool {
     count == 0
@@ -1397,7 +1397,7 @@ fn invoke_in(
     };
     // Ignored: the point only says where a command may put its window, and it fails only for a
     // window that is gone.
-    // SAFETY: owner is the Hay window or this thread's hidden window; pt is a valid in/out pointer.
+    // SAFETY: owner is the H-files window or this thread's hidden window; pt is a valid in/out pointer.
     let _ = unsafe { ClientToScreen(owner, &raw mut pt) };
     let Some(verb) = (id as usize).checked_sub(1) else {
         return Ok(());

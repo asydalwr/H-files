@@ -1,4 +1,4 @@
-Hay's changes to src/text_system.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/text_system.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/text_system.rs b/src/text_system.rs
 index 0b75b980e6e440682a78db3e8b8ef94d71189026..e4cefbe42cdc800b5c2e8c1891837c8a3fe9e6cc 100644

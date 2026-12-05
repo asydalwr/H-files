@@ -1,6 +1,6 @@
 name: window-shots
 
-# Screenshots of Hay's window on Windows Server 2022 (build 20348), which has Windows 10's DWM:
+# Screenshots of H-files's window on Windows Server 2022 (build 20348), which has Windows 10's DWM:
 # square corners and the 1 px border a custom title bar can lose at the top. Nobody on the team
 # has a Windows 10 machine, so this is where window chrome is checked against it. Run by hand
 # (Actions › window-shots › Run workflow), on any branch.

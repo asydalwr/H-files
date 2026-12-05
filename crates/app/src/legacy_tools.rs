@@ -1,4 +1,4 @@
-//! Converts the TeraCopy and QuickLook switches of Hay before 0.10 (`use_teracopy`,
+//! Converts the TeraCopy and QuickLook switches of H-files before 0.10 (`use_teracopy`,
 //! `space_quicklook`) to the generic external copy and preview programs (`external.rs`), so a user
 //! who had one on keeps the same hand-off: it finds where that program is, once, while reading a
 //! settings file that still has the old switch on. Nothing else uses it; it can go once settings
@@ -10,7 +10,7 @@
 //!   `%LOCALAPPDATA%\Programs`, Program Files, Scoop's `apps\quicklook\current`), then in the
 //!   setup exe's uninstall entry (`InstallLocation`, read only), then through its Start menu and
 //!   Startup shortcuts, which follow a folder chosen in the installer or a portable copy.
-//!   Hay wrote one line to QuickLook's named pipe, `\\.\pipe\QuickLook.App.Pipe.<user SID>`
+//!   H-files wrote one line to QuickLook's named pipe, `\\.\pipe\QuickLook.App.Pipe.<user SID>`
 //!   (`QuickLook.App.PipeMessages.Toggle|<path>`, UTF-8), and started `QuickLook.exe "<path>"`
 //!   when the pipe wasn't there. [`quicklook_setting`] is that, in the pipe form of the external
 //!   preview program with the exe as its fallback.
@@ -20,7 +20,7 @@ use std::path::{Path, PathBuf};
 
 use crate::settings::Settings;
 
-/// The arguments that make TeraCopy run a copy or move as Hay handed it before.
+/// The arguments that make TeraCopy run a copy or move as H-files handed it before.
 pub(crate) const TERACOPY_ARGS: &str = "{op} *{list} {dest}";
 /// What QuickLook is sent for a preview: its pipe, then the line it reads (`external.rs`).
 const QUICKLOOK_PIPE: &str =
@@ -28,7 +28,7 @@ const QUICKLOOK_PIPE: &str =
 
 /// The external preview setting that does what `space_quicklook` did: the pipe, then QuickLook's
 /// exe as the fallback when it was found. Without the exe the pipe stands alone, and Space opens
-/// Hay's own Quick Look while QuickLook isn't running.
+/// H-files's own Quick Look while QuickLook isn't running.
 pub(crate) fn quicklook_setting(exe: Option<&Path>) -> String {
     match exe {
         Some(exe) => format!(
@@ -299,7 +299,7 @@ mod tests {
         assert!(s.external_copy.is_empty() && s.external_preview.is_empty());
         assert!(looked.lock().is_empty(), "nothing to look for");
         // Not found: TeraCopy stays off. QuickLook was reached over its pipe wherever it ran, so
-        // it keeps the pipe alone (Hay's Quick Look opens while it isn't running, as before).
+        // it keeps the pipe alone (H-files's Quick Look opens while it isn't running, as before).
         let s = parse(old, &|_| None);
         assert!(s.external_copy.is_empty());
         assert_eq!(

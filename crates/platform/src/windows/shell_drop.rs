@@ -5,8 +5,8 @@
 //! any drop. Bandizip's "fast drag and drop" is one: its data object names no files, and its handler
 //! learns the folder dropped on and extracts straight into it.
 //!
-//! Those handlers are third-party shell extensions, which stay out of Hay's process: the data
-//! object is marshaled in Hay ([`marshal`]) and dropped on the folder in the menu host
+//! Those handlers are third-party shell extensions, which stay out of H-files's process: the data
+//! object is marshaled in H-files ([`marshal`]) and dropped on the folder in the menu host
 //! ([`drop_on_folder`], `shell_host.rs`). The source is still inside its drag while this runs, so it
 //! answers the host's calls on the data object itself.
 

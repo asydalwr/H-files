@@ -3,7 +3,7 @@
 //! 1. Where are you coming from: File Explorer, Total/Double Commander, Directory Opus/XYplorer
 //!    or Finder, each a preset of existing settings (`onboarding.rs`).
 //! 2. The look: theme, background material and list density, which change as they are picked.
-//! 3. Open folders in Hay: nothing, folders from other apps, or Win+E as well. This is where the
+//! 3. Open folders in H-files: nothing, folders from other apps, or Win+E as well. This is where the
 //!    registry is written (`HKEY_CURRENT_USER\Software\Classes`, through the same setting as
 //!    Settings › Startup), with the Start menu shortcut and starting with Windows that the
 //!    first-run card used to offer.
@@ -855,7 +855,7 @@ fn connect_checks(connect: Connect) -> AnyElement {
                 t!("settings.keep_running"),
                 connect.background(),
                 move |cx| {
-                    // Opening folders in Hay needs it running: the box stays ticked.
+                    // Opening folders in H-files needs it running: the box stays ticked.
                     if !needed {
                         change_connect(cx, |c| c.keep_running = !c.keep_running);
                     }
@@ -1442,7 +1442,7 @@ fn material_preview(material: Material, (width, height): (f32, f32)) -> gpui::Di
         )
 }
 
-/// File Explorer alone; a folder opening in Hay; Win+E opening Hay.
+/// File Explorer alone; a folder opening in H-files; Win+E opening H-files.
 fn takeover_preview(takeover: Takeover, (width, height): (f32, f32)) -> gpui::Div {
     let c = colors();
     let glyph = |icon: Icon| {
@@ -1457,7 +1457,7 @@ fn takeover_preview(takeover: Takeover, (width, height): (f32, f32)) -> gpui::Di
         .flex_none()
         .size(px(10.))
         .text_color(c.accent);
-    // A small Hay window: frame, paper and a selected row.
+    // A small H-files window: frame, paper and a selected row.
     let hay = div()
         .w(px(26.))
         .h(px(20.))

@@ -302,7 +302,7 @@ fn opening_files_and_loading_places_run_off_ui_thread(cx: &mut TestAppContext) {
     );
 }
 
-/// A file opens in the view's order, so Photos' previous and next follow Hay's sort.
+/// A file opens in the view's order, so Photos' previous and next follow H-files's sort.
 #[gpui::test]
 fn opened_files_carry_the_view_sort(cx: &mut TestAppContext) {
     let fs = FakeFs::new();

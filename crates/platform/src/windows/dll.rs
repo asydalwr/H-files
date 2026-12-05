@@ -1,7 +1,7 @@
 //! Optional system DLLs.
 //!
 //! A few Windows components are missing on stripped installs (a "debloat" script that deleted
-//! `cldapi.dll`, for one). Hay delay-loads them (see `build.rs`), and a delayed load that fails
+//! `cldapi.dll`, for one). H-files delay-loads them (see `build.rs`), and a delayed load that fails
 //! is an exception that kills the process. Every entry point of such a DLL asks [`system_dll`]
 //! first and turns its feature off when the answer is no.
 

@@ -1,6 +1,6 @@
 [package]
 name = "xtask"
-description = "Hay release tooling: changesets, versioning, packaging and publishing (cargo xtask)"
+description = "H-files release tooling: changesets, versioning, packaging and publishing (cargo xtask)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

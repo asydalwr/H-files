@@ -1,4 +1,4 @@
-//! Hay's optional background service `hay-indexd`, plus the parts Hay itself uses (protocol,
+//! H-files's optional background service `hay-indexd`, plus the parts H-files itself uses (protocol,
 //! client).
 //!
 //! The service (journal reading, pipe server, install) also lives here, entered through

@@ -1,4 +1,4 @@
-//! The plain data the platform layer and the rest of Hay hand each other: file operations and
+//! The plain data the platform layer and the rest of H-files hand each other: file operations and
 //! their progress, undo records, Recycle Bin items, the system's context menu, failures and
 //! system errors. No behavior of its own beyond small helpers; the user-facing text for these
 //! (failure reports, error messages) is the app's (`shell.rs`).
@@ -283,7 +283,7 @@ pub enum FileOp {
         dest: PathBuf,
     },
     /// `recycle` moves to the Recycle Bin; false deletes permanently. Permanent deletes do not prompt
-    /// again, so the caller must confirm first (Hay's own dialog).
+    /// again, so the caller must confirm first (H-files's own dialog).
     Delete {
         /// The items deleted.
         paths: Vec<PathBuf>,
@@ -503,11 +503,11 @@ impl Seen {
     }
 }
 
-/// A file operation whose name conflicts Hay has settled with the user before it runs, so the
+/// A file operation whose name conflicts H-files has settled with the user before it runs, so the
 /// copy engine never asks about one. For a copy or move, `items` says where every item lands;
 /// skipped items are left out. Before each item the engine is about to write, the progress sink
 /// refuses a target that is taken by anything but what the user chose to replace (`replaced`), so
-/// a name taken after Hay looked is reported, never written over.
+/// a name taken after H-files looked is reported, never written over.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SettledOp {
     /// The operation as asked, without the top-level items the user skipped.
@@ -657,7 +657,7 @@ pub struct RecycledItem {
     pub is_dir: bool,
 }
 
-/// File operation progress. Hay draws its own progress instead of the Windows progress window.
+/// File operation progress. H-files draws its own progress instead of the Windows progress window.
 /// Written by the background thread, read by the UI thread.
 #[derive(Default)]
 pub struct OpProgress {
@@ -687,7 +687,7 @@ pub struct OpProgress {
     pub asking: std::sync::atomic::AtomicBool,
 }
 
-/// Parameters for connecting to a share, collected by Hay's dialog.
+/// Parameters for connecting to a share, collected by H-files's dialog.
 #[derive(Clone, PartialEq, Eq)]
 pub struct NetConnect {
     /// `\\server\share`
@@ -919,7 +919,7 @@ mod tests {
         assert!(SettledOp::may_write(&replaced, Some(source), target, None));
         assert!(
             !SettledOp::may_write(&replaced, Some(source), target, Some(&file(10, then))),
-            "taken after Hay looked"
+            "taken after H-files looked"
         );
         assert!(!SettledOp::may_write(
             &[],

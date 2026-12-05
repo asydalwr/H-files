@@ -139,7 +139,7 @@ pub(super) struct SettingsPage {
     backdrop: Option<BackdropThumb>,
     /// Whether the opacity slider is being dragged.
     slider_drag: std::rc::Rc<std::cell::Cell<bool>>,
-    /// "Remove Hay from this PC" confirmation, when open.
+    /// "Remove H-files from this PC" confirmation, when open.
     #[cfg(windows)]
     pub(super) uninstall: Option<super::uninstall_page::UninstallAsk>,
     /// The search box in the title bar and what it found (#400).
@@ -295,7 +295,7 @@ fn set_dropdown(workspace: &WeakEntity<Workspace>, dropdown: Option<Dropdown>, c
 const HUE_STEP: f32 = 10.;
 const HUE_STEPS: usize = 36;
 
-/// Accent color for the hex input; defaults to Hay orange.
+/// Accent color for the hex input; defaults to H-files orange.
 fn accent_color(accent: Accent) -> u32 {
     chosen_accent(accent).unwrap_or(theme::HAY_ACCENT)
 }
@@ -315,7 +315,7 @@ const STARTUP: usize = 3;
 const SEARCH: usize = 4;
 const CONTEXT_MENU: usize = 5;
 const SHORTCUTS: usize = 6;
-/// Index of the About category; the "Import Hay settings" context menu opens it directly.
+/// Index of the About category; the "Import H-files settings" context menu opens it directly.
 pub(super) const ABOUT: usize = 7;
 
 /// Changes a setting: applies now, saves in the background shortly after.
@@ -1650,7 +1650,7 @@ impl Workspace {
                     st.swipe_nav = !st.swipe_nav;
                 }),
             ),
-            // One card: the Recycle Bin, and under it copies, both done by Hay on local drives.
+            // One card: the Recycle Bin, and under it copies, both done by H-files on local drives.
             div()
                 .flex()
                 .flex_col()
@@ -1843,7 +1843,7 @@ impl Workspace {
                 Some(t!("settings.keep_running_desc")),
                 switch("keep-running", s.keep_running, |st| {
                     st.keep_running = !st.keep_running;
-                    // Taking over Explorer only works while Hay stays in the background.
+                    // Taking over Explorer only works while H-files stays in the background.
                     if !st.keep_running {
                         st.open_folders_in_hay = false;
                     }
@@ -1866,7 +1866,7 @@ impl Workspace {
                 Some(t!("settings.win_e_desc")),
                 switch("win-e", s.win_e_opens_hay, |st| {
                     st.win_e_opens_hay = !st.win_e_opens_hay;
-                    // Only means something while Hay opens folders.
+                    // Only means something while H-files opens folders.
                     if st.win_e_opens_hay {
                         st.open_folders_in_hay = true;
                         st.keep_running = true;
@@ -1897,7 +1897,7 @@ impl Workspace {
                 })
                 .collect();
         }
-        // The installer made its own Start menu shortcut; Hay's would only duplicate it.
+        // The installer made its own Start menu shortcut; H-files's would only duplicate it.
         if crate::update::installed_by_setup() {
             startup.remove(0);
             search::forget(&t!("settings.start_menu"));
@@ -2073,7 +2073,7 @@ impl Workspace {
     }
 
     /// Closes Settings and shows the settings file, selected, in the active tab (not in File
-    /// Explorer: someone who opens folders in Hay expects Hay here too).
+    /// Explorer: someone who opens folders in H-files expects H-files here too).
     fn reveal_settings_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(path) = crate::settings::default_path() else {
             return;
@@ -2297,7 +2297,7 @@ fn about_header() -> AnyElement {
                     div()
                         .text_size(theme::fs_20())
                         .font_weight(theme::FW_STRONG)
-                        .child("Hay"),
+                        .child("H-files"),
                 )
                 .child(
                     div()
@@ -2328,7 +2328,7 @@ fn about_header() -> AnyElement {
         .into_any_element()
 }
 
-/// "Star Hay on GitHub": only opens the repository in the browser. Nothing is recorded and
+/// "Star H-files on GitHub": only opens the repository in the browser. Nothing is recorded and
 /// nothing depends on it.
 fn about_star() -> AnyElement {
     // A row of its own so the button keeps its width instead of filling the column.
@@ -2386,7 +2386,7 @@ fn about_link(
         .into_any_element()
 }
 
-/// "Licenses": writes the embedded third-party notices and license texts to `%LOCALAPPDATA%\Hay`
+/// "Licenses": writes the embedded third-party notices and license texts to `%LOCALAPPDATA%\H-files`
 /// as a `.txt`, which every PC can open (Notepad by default), and opens it. On a background thread.
 fn open_licenses() {
     crate::explorer::spawn_thread("open-licenses", || {
@@ -3434,7 +3434,7 @@ pub(super) fn theme_tiles(
                 ),
         )
         .into_any_element();
-    // Dark gray is the dark theme with Hay 0.4's gray; System uses whichever dark was picked last.
+    // Dark gray is the dark theme with H-files 0.4's gray; System uses whichever dark was picked last.
     let options = [
         (
             ThemeMode::Light,
@@ -3504,7 +3504,7 @@ fn theme_label(mode: ThemeMode, shade: DarkShade) -> String {
 /// Name of the current accent: the swatch name, or the hex value for a custom color.
 fn accent_label(accent: Accent) -> String {
     match accent {
-        Accent::Hay => t!("accent.hay").into_owned(),
+        Accent::H-files => t!("accent.hay").into_owned(),
         Accent::Windows => t!("settings.accent_windows").into_owned(),
         Accent::Color(color) => color_label(color),
     }
@@ -3565,7 +3565,7 @@ fn accent_body(
     let mut options = vec![(
         ("accent", 0),
         t!("accent.hay").into_owned(),
-        Accent::Hay,
+        Accent::H-files,
         theme::accent_default(),
     )];
     options.extend(
@@ -4408,7 +4408,7 @@ fn service_control(cx: &App) -> AnyElement {
     if !(installed && outdated) {
         return toggle;
     }
-    // Installing again copies this Hay's program over the service's and keeps its settings.
+    // Installing again copies this H-files's program over the service's and keeps its settings.
     let update = text_button(
         "search-service-update",
         t!("settings.service_update"),
@@ -4427,7 +4427,7 @@ fn service_control(cx: &App) -> AnyElement {
         .into_any_element()
 }
 
-/// The service row's description: what it does, or that it's from another version of Hay.
+/// The service row's description: what it does, or that it's from another version of H-files.
 fn service_desc(cx: &App) -> Cow<'static, str> {
     let outdated = crate::global_search::GlobalSearch::global(cx).and_then(|g| {
         let g = g.read(cx);

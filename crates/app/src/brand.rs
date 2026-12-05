@@ -1,4 +1,4 @@
-//! Hay's mark in the UI: 16 px at the top of the sidebar and a larger one on the About page.
+//! H-files's mark in the UI: 16 px at the top of the sidebar and a larger one on the About page.
 //!
 //! The mark is multi-color, so it is a PNG (`cargo run -p genicon` renders it from the SVGs at 2x)
 //! rather than an SVG drawn as a one-color mask like the UI icons.

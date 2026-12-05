@@ -1,7 +1,7 @@
 //! Per-folder view memory, like Windows File Explorer: the view mode, icon size and sort the user
 //! picked in a folder come back whenever that folder is opened again, in any tab and after a restart.
 //!
-//! Stored in its own file, `%APPDATA%\Hay\folder_views.json`, next to `settings.json` rather than
+//! Stored in its own file, `%APPDATA%\H-files\folder_views.json`, next to `settings.json` rather than
 //! inside it:
 //! - it can hold up to [`MAX_FOLDERS`] entries; inside `settings.json` they would bury the settings a
 //!   person might want to read or edit by hand;
@@ -110,7 +110,7 @@ struct StoredFolder {
     sort_by: SortBy,
     #[serde(default)]
     descending: bool,
-    /// Secondary and tertiary sort keys; left out when there are none. Older Hay ignores it.
+    /// Secondary and tertiary sort keys; left out when there are none. Older H-files ignores it.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     then_by: Vec<StoredKey>,
 }
@@ -156,7 +156,7 @@ fn then_keys(primary: SortColumn, stored: &[StoredKey]) -> [Option<SortKey>; MAX
     out
 }
 
-/// An unknown icon size (edited by hand, or from a newer Hay) falls back to the default rather
+/// An unknown icon size (edited by hand, or from a newer H-files) falls back to the default rather
 /// than dropping the folder.
 fn lenient_icon_size<'de, D: serde::Deserializer<'de>>(d: D) -> Result<IconSize, D::Error> {
     let value = serde_json::Value::deserialize(d)?;
@@ -317,7 +317,7 @@ impl FolderViews {
     }
 }
 
-/// Parse the file. Entries that can't be read (an unknown view mode from a newer Hay, a mangled
+/// Parse the file. Entries that can't be read (an unknown view mode from a newer H-files, a mangled
 /// hand edit) are skipped one by one instead of losing every folder.
 fn parse(bytes: &[u8], path: &Path) -> Result<Vec<StoredFolder>, FolderViewsError> {
     // Notepad and PowerShell add a byte order mark when saving UTF-8; serde_json rejects it
@@ -367,7 +367,7 @@ fn save(path: &Path, file: &StoredFile) -> Result<(), FolderViewsError> {
     hay_core::fs::replace_file(path, &tmp, json).map_err(write_err)
 }
 
-/// `%APPDATA%\Hay\folder_views.json`, next to the settings (string work only).
+/// `%APPDATA%\H-files\folder_views.json`, next to the settings (string work only).
 pub(crate) fn default_path() -> Option<PathBuf> {
     crate::paths::roaming_file("folder_views.json")
 }

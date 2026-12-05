@@ -1,11 +1,11 @@
 //! Name order as File Explorer has it (#331): Windows' sort keys for the user's language, with
-//! numbers compared as numbers and case ignored. Hay's own order (`sort::natural_cmp`) compared
+//! numbers compared as numbers and case ignored. H-files's own order (`sort::natural_cmp`) compared
 //! everything that isn't ASCII by code point, so names in Japanese, Chinese and other scripts came
 //! out in a different order than in File Explorer, most of all with Japanese as the system
 //! language.
 //!
 //! A sort key is bytes that compare the way the names do (`LCMapStringEx` with `LCMAP_SORTKEY`).
-//! Comparing two names through Windows on every comparison is five times slower than Hay's order;
+//! Comparing two names through Windows on every comparison is five times slower than H-files's order;
 //! a key made once per name and compared as bytes makes sorting faster than before. The keys live
 //! only in memory, next to the entry ([`crate::entry::Entry::collation`]); they are never written
 //! to disk, since Windows updates can change them. A folder's listing makes them on its own
@@ -148,7 +148,7 @@ mod tests {
         v.iter().map(|e| e.name.to_string()).collect()
     }
 
-    /// Hay's name order is File Explorer's: `StrCmpLogicalW`, in the user's language, for names
+    /// H-files's name order is File Explorer's: `StrCmpLogicalW`, in the user's language, for names
     /// in several scripts, with numbers, symbols, case and full-width forms (#331).
     #[cfg(windows)]
     #[test]

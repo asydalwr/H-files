@@ -11,7 +11,7 @@
 # setup can confirm) is asked to try it instead, and stays open.
 #
 # The comment quotes what the release says about the issue: its lines in the changelog (a stable
-# release) or the changesets (an RC), in the issue's language. That is the Locale line of Hay's
+# release) or the changesets (an RC), in the issue's language. That is the Locale line of H-files's
 # report when the issue has one; otherwise Chinese when the reporter wrote in Chinese, Japanese or
 # Korean and English when in English; both English and Chinese when it can't be told.
 #
@@ -30,12 +30,12 @@ version="${TAG#v}"
 if [ "$(gh release view "$TAG" --json isPrerelease --jq .isPrerelease)" = true ]; then
   seen="/releases/tag/v${version%%-*}-"
   marker="<!-- release-notice:preview -->"
-  text="The fix is in the preview [Hay $version]($url). To try it now, set Settings › Updates › Channel to RC; the stable release will follow."
+  text="The fix is in the preview [H-files $version]($url). To try it now, set Settings › Updates › Channel to RC; the stable release will follow."
 else
   seen="/releases/tag/$TAG)"
   marker="<!-- release-notice:stable -->"
-  text="The fix is out in [Hay $version]($url). Hay updates itself, or you can get it from the release page. If it still happens for you, please say so here."
-  ask="A fix is out in [Hay $version]($url). Hay updates itself, or you can get it from the release page. Could you try it and say here whether it works for you? This issue stays open until then."
+  text="The fix is out in [H-files $version]($url). H-files updates itself, or you can get it from the release page. If it still happens for you, please say so here."
+  ask="A fix is out in [H-files $version]($url). H-files updates itself, or you can get it from the release page. Could you try it and say here whether it works for you? This issue stays open until then."
 fi
 
 # "(#N)", or several fixed together: "(#253, #255)".
@@ -89,7 +89,7 @@ lines_for() {
 export ISSUE
 
 # Which language to quote for an issue body (stdin): "<en|zh-TW|zh-CN|both> <rule> <why>".
-# (a) Hay's report has a Locale line; (b) the text the reporter wrote, without the template's
+# (a) H-files's report has a Locale line; (b) the text the reporter wrote, without the template's
 # headings, the version fields and the log, is Chinese/Japanese/Korean or English; (c) neither, or
 # both about as much.
 pick_language() {
@@ -107,7 +107,7 @@ pick_language() {
     my $skip = 0;
     for (split /\n/, $b) {
       if (/^###\s*(.*)$/) {
-        $skip = $1 =~ /^(Hay version|Windows version|Build|Log|Before you submit)\b/i;
+        $skip = $1 =~ /^(H-files version|Windows version|Build|Log|Before you submit)\b/i;
         next;
       }
       push @keep, $_ unless $skip;

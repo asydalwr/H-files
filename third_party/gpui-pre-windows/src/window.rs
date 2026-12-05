@@ -59,7 +59,7 @@ pub struct WindowsWindowState {
 
     pub callbacks: Callbacks,
     pub frame_signal: Arc<PlatformFrameSignal>,
-    /// Hay: whether the vsync thread should keep ticking this window (see `frame_gate.rs`).
+    /// H-files: whether the vsync thread should keep ticking this window (see `frame_gate.rs`).
     pub(crate) frames: Arc<WindowFrames>,
     pub input_handler: Cell<Option<PlatformInputHandler>>,
     pub ime_enabled: Cell<bool>,
@@ -93,7 +93,7 @@ pub struct WindowsWindowState {
     /// Buttons pressed in the client area and not yet released, one bit each (see
     /// `handle_capture_changed_msg` in `events.rs`).
     pub pressed_buttons: Cell<u8>,
-    /// Hay: touch screen contacts in progress, reported to GPUI as touch events (see
+    /// H-files: touch screen contacts in progress, reported to GPUI as touch events (see
     /// `touch.rs`).
     pub touches: Touches,
 
@@ -104,7 +104,7 @@ pub struct WindowsWindowState {
     /// Shared with [`WindowsPlatformState::draw_coordinator`] and every other window.
     pub(crate) draw_coordinator: Rc<DrawCoordinator>,
     fullscreen: Cell<Option<StyleAndBounds>>,
-    /// Hay: the window's placement when it went fullscreen, put back when it leaves.
+    /// H-files: the window's placement when it went fullscreen, put back when it leaves.
     fullscreen_placement: Cell<Option<WINDOWPLACEMENT>>,
     initial_placement: Cell<Option<WindowOpenStatus>>,
     hwnd: HWND,
@@ -128,10 +128,10 @@ pub(crate) struct WindowsWindowInner {
     pub(crate) main_receiver: PriorityQueueReceiver<RunnableVariant>,
     pub(crate) platform_window_handle: HWND,
     pub(crate) parent_hwnd: Option<HWND>,
-    /// Hay: a `WindowKind::AnchoredPopup` (a menu level). It is owned by its parent window,
+    /// H-files: a `WindowKind::AnchoredPopup` (a menu level). It is owned by its parent window,
     /// never activated, and never takes focus.
     pub(crate) popup: bool,
-    /// Hay: mouse input goes to the window below this popup (see `set_popup_mouse_passthrough`).
+    /// H-files: mouse input goes to the window below this popup (see `set_popup_mouse_passthrough`).
     pub(crate) mouse_passthrough: Cell<bool>,
 }
 
@@ -252,7 +252,7 @@ impl WindowsWindowState {
                 ..Default::default()
             };
             // A window being destroyed has no placement any more: only a live one is worth an
-            // error in the log (Hay: these filled the log on every close).
+            // error in the log (H-files: these filled the log on every close).
             if GetWindowPlacement(self.hwnd, &mut placement).is_err()
                 && IsWindow(Some(self.hwnd)).as_bool()
             {
@@ -357,7 +357,7 @@ impl WindowsWindowInner {
                     None => {
                         let (window_bounds, _) = this.state.calculate_window_bounds();
                         this.state.fullscreen_restore_bounds.set(window_bounds);
-                        // Hay: the whole placement (maximized or not, the restored bounds), put
+                        // H-files: the whole placement (maximized or not, the restored bounds), put
                         // back as it was when fullscreen ends.
                         let mut placement = WINDOWPLACEMENT {
                             length: std::mem::size_of::<WINDOWPLACEMENT>() as u32,
@@ -411,7 +411,7 @@ impl WindowsWindowInner {
                     )
                 }
                 .log_err();
-                // Hay: leaving fullscreen puts the placement back exactly (a window that was
+                // H-files: leaving fullscreen puts the placement back exactly (a window that was
                 // maximized is maximized again, with its restored bounds as before).
                 if !this.state.is_fullscreen()
                     && let Some(placement) = this.state.fullscreen_placement.take()
@@ -504,7 +504,7 @@ impl WindowsWindow {
         creation_info: WindowCreationInfo,
         popup_owner: Option<HWND>,
     ) -> Result<Self> {
-        // Hay: a popup is an owned, non-activating `WS_POPUP` placed at its anchor (see
+        // H-files: a popup is an owned, non-activating `WS_POPUP` placed at its anchor (see
         // `popup_rect`). Upstream rejects popups on Windows.
         let popup = match (&params.kind, popup_owner) {
             (WindowKind::AnchoredPopup(options), Some(owner)) => {
@@ -738,7 +738,7 @@ impl rwh::HasDisplayHandle for WindowsWindow {
 impl Drop for WindowsWindow {
     fn drop(&mut self) {
         self.0.dialog_owner.close();
-        // Hay: a window closed from its title bar is already destroyed by Windows. Hiding,
+        // H-files: a window closed from its title bar is already destroyed by Windows. Hiding,
         // revoking and destroying it again only logs "invalid window handle" errors.
         if unsafe { IsWindow(Some(self.0.hwnd)) }.as_bool() {
             unsafe { ShowWindowAsync(self.0.hwnd, SW_HIDE).ok().log_err() };
@@ -757,7 +757,7 @@ impl Drop for WindowsWindow {
                     return;
                 }
                 unsafe {
-                    // Hay: popups take no drops (see `WindowsWindow::new`).
+                    // H-files: popups take no drops (see `WindowsWindow::new`).
                     if !this.popup {
                         RevokeDragDrop(handle).log_err();
                     }
@@ -831,7 +831,7 @@ impl PlatformWindow for WindowsWindow {
         let point = unsafe {
             let mut point: POINT = std::mem::zeroed();
             // Fails while the screen is locked (another desktop has the cursor): not an error
-            // (Hay: logged as one on every lock).
+            // (H-files: logged as one on every lock).
             if let Err(err) = GetCursorPos(&mut point) {
                 log::debug!("no cursor position: {err}");
             }
@@ -954,7 +954,7 @@ impl PlatformWindow for WindowsWindow {
     fn activate(&self) {
         let hwnd = self.0.hwnd;
         if self.0.popup {
-            // Hay: a popup is shown, never activated; focus stays in its parent.
+            // H-files: a popup is shown, never activated; focus stays in its parent.
             unsafe { ShowWindowAsync(hwnd, SW_SHOWNOACTIVATE).ok().log_err() };
             return;
         }
@@ -1081,7 +1081,7 @@ impl PlatformWindow for WindowsWindow {
                 // DWMSBT_TABBEDWINDOW => MicaAlt
                 dwm_set_window_composition_attribute(hwnd, 4);
             }
-            // Hay: DWMSBT_TRANSIENTWINDOW => Acrylic. Like Mica, Windows shows it opaque while
+            // H-files: DWMSBT_TRANSIENTWINDOW => Acrylic. Like Mica, Windows shows it opaque while
             // the window is inactive.
             WindowBackgroundAppearance::AcrylicBackdrop => {
                 dwm_set_window_composition_attribute(hwnd, 3);
@@ -1104,7 +1104,7 @@ impl PlatformWindow for WindowsWindow {
         }
     }
 
-    // Hay: the window follows the pointer, as if the title bar (`HTCAPTION`) had been pressed.
+    // H-files: the window follows the pointer, as if the title bar (`HTCAPTION`) had been pressed.
     // Posted rather than sent, since this runs inside the handler of a mouse move and the move
     // loop must not start in the middle of it.
     fn start_window_move(&self) {
@@ -1147,7 +1147,7 @@ impl PlatformWindow for WindowsWindow {
         self.state.callbacks.request_frame.set(Some(callback));
     }
 
-    // Hay: GPUI calls the frame waker whenever a window needs a frame, so the vsync thread can
+    // H-files: GPUI calls the frame waker whenever a window needs a frame, so the vsync thread can
     // stop ticking idle windows (see `frame_gate.rs`).
     fn frame_waker(&self) -> Option<Rc<dyn Fn()>> {
         let frames = Arc::downgrade(&self.state.frames);
@@ -1164,7 +1164,7 @@ impl PlatformWindow for WindowsWindow {
     }
 
     fn on_input(&self, mut callback: Box<dyn FnMut(PlatformInput) -> DispatchEventResult>) {
-        // Hay: noted while it runs, so a hit test arriving meanwhile doesn't ask the app (see
+        // H-files: noted while it runs, so a hit test arriving meanwhile doesn't ask the app (see
         // `begin_modal_drag`).
         self.state.callbacks.input.set(Some(Box::new(move |input| {
             let _dispatching = DispatchingInput::enter();
@@ -1241,7 +1241,7 @@ impl PlatformWindow for WindowsWindow {
                 top_border_height,
             )
             .log_err();
-        // Hay: a window that presented gets one more tick, which serves anything GPUI deferred
+        // H-files: a window that presented gets one more tick, which serves anything GPUI deferred
         // meanwhile (a request that came in during a synchronous draw) before it goes idle.
         self.state.frames.wake();
     }
@@ -1283,7 +1283,7 @@ impl PlatformWindow for WindowsWindow {
     }
 
     fn a11y_init(&self, callbacks: gpui::A11yCallbacks) {
-        // Hay: without uiautomationcore.dll (missing on some stripped Windows installs) the
+        // H-files: without uiautomationcore.dll (missing on some stripped Windows installs) the
         // adapter could never answer a screen reader, and its first call into the DLL, which is
         // delay-loaded, would end the process. With no adapter every a11y path here is a no-op.
         // See third_party/README.md.
@@ -1377,7 +1377,7 @@ struct WindowsDragDropHandler(
     pub Rc<WindowsWindowInner>,
     /// The files as the source listed them when the drag entered.
     RefCell<SmallVec<[PathBuf; 2]>>,
-    /// Hay: the keys last reported to GPUI from the drag's key state (`drop_effect.rs`).
+    /// H-files: the keys last reported to GPUI from the drag's key state (`drop_effect.rs`).
     Cell<Option<Modifiers>>,
 );
 
@@ -1389,7 +1389,7 @@ impl WindowsDragDropHandler {
         }
     }
 
-    /// Hay: tells GPUI the keys held during the drag, when they changed. Another program has
+    /// H-files: tells GPUI the keys held during the drag, when they changed. Another program has
     /// the keyboard while it drags, so the window hears them from nowhere else (#609).
     fn report_keys(&self, keys: MODIFIERKEYS_FLAGS) {
         let modifiers = crate::drop_effect::drag_modifiers(keys);
@@ -1440,7 +1440,7 @@ unsafe fn listed_paths(idata_obj: &IDataObject) -> Option<SmallVec<[PathBuf; 2]>
         if idata_obj.QueryGetData(&config as _) != S_OK {
             return None;
         }
-        // Hay: some sources (WeChat) say they have CF_HDROP while the drag passes over but only
+        // H-files: some sources (WeChat) say they have CF_HDROP while the drag passes over but only
         // hand it over on the drop (#482); that refusal isn't an error.
         let mut idata = match idata_obj.GetData(&config as _) {
             Ok(idata) => idata,
@@ -1481,7 +1481,7 @@ impl IDropTarget_Impl for WindowsDragDropHandler_Impl {
             let idata_obj = pdataobj.ok()?;
             let cursor_position = POINT { x: pt.x, y: pt.y };
             if let Some(paths) = dropped_paths(idata_obj) {
-                // Hay: what the source allows comes in; the effect a drop here would have goes
+                // H-files: what the source allows comes in; the effect a drop here would have goes
                 // back, as the app answers with the keys held (`drop_effect.rs`, #609).
                 let allowed = *pdweffect;
                 *self.1.borrow_mut() = paths.clone();
@@ -1534,7 +1534,7 @@ impl IDropTarget_Impl for WindowsDragDropHandler_Impl {
                 scale_factor,
             ),
         });
-        // Hay: the keys first, then the move, whose handlers say what a drop would do
+        // H-files: the keys first, then the move, whose handlers say what a drop would do
         // (`drop_effect.rs`, #609); the cursor shows that.
         self.report_keys(grfkeystate);
         unsafe {
@@ -1570,11 +1570,11 @@ impl IDropTarget_Impl for WindowsDragDropHandler_Impl {
     ) -> windows::core::Result<()> {
         let idata_obj = pdataobj.ok()?;
         let mut cursor_position = POINT { x: pt.x, y: pt.y };
-        // Hay: what the source allows, for the app to keep to (`drop_effect.rs`).
+        // H-files: what the source allows, for the app to keep to (`drop_effect.rs`).
         // SAFETY: OLE passes a valid pointer.
         let allowed = unsafe { *pdweffect };
         unsafe {
-            // Hay: always reported as a copy, whatever Hay does: Hay moves the files itself,
+            // H-files: always reported as a copy, whatever H-files does: H-files moves the files itself,
             // and a source told "moved" may delete them.
             *pdweffect = DROPEFFECT_COPY;
             self.0
@@ -1607,7 +1607,7 @@ impl IDropTarget_Impl for WindowsDragDropHandler_Impl {
             }));
         }
         crate::virtual_drop::log_drop(idata_obj, &self.1.borrow());
-        // Hay: the keys held as the button was released decide what the drop does (#609).
+        // H-files: the keys held as the button was released decide what the drop does (#609).
         self.report_keys(grfkeystate);
         self.2.set(None);
         let input = PlatformInput::FileDrop(FileDropEvent::Submit { position });
@@ -1762,14 +1762,14 @@ enum WindowOpenState {
     Windowed,
 }
 
-/// Hay: the class of normal windows, which other programs find Hay's windows by
+/// H-files: the class of normal windows, which other programs find H-files's windows by
 /// (`ahk_class HayWindow`). Upstream registers every window as `Zed::Window`.
 const WINDOW_CLASS_NAME: PCWSTR = w!("HayWindow");
-/// Hay: the class of every other kind (menus, tooltips, dialogs), so a search for
+/// H-files: the class of every other kind (menus, tooltips, dialogs), so a search for
 /// `HayWindow` never lands on a popup.
 const POPUP_CLASS_NAME: PCWSTR = w!("HayWindow.Popup");
 
-/// Hay: the class a window of `kind` is made with.
+/// H-files: the class a window of `kind` is made with.
 fn window_class_for(kind: &WindowKind) -> PCWSTR {
     if matches!(kind, WindowKind::Normal) {
         WINDOW_CLASS_NAME
@@ -1796,7 +1796,7 @@ fn register_window_class(icon_handle: HICON) {
     });
 }
 
-/// Hay: `COPYDATASTRUCT::dwData` of the integration API's `WM_COPYDATA` messages ("HAY"), both
+/// H-files: `COPYDATASTRUCT::dwData` of the integration API's `WM_COPYDATA` messages ("HAY"), both
 /// requests and replies.
 pub const COPYDATA_ID: usize = 0x454B_5241;
 
@@ -1809,7 +1809,7 @@ static COPYDATA_HANDLER: std::sync::OnceLock<CopyDataHandler> = std::sync::OnceL
 /// How long a reply waits for the sender's window to take it.
 const COPYDATA_REPLY_TIMEOUT_MS: u32 = 5000;
 
-/// Hay: answers `WM_COPYDATA` messages tagged [`COPYDATA_ID`] sent to any of this process's
+/// H-files: answers `WM_COPYDATA` messages tagged [`COPYDATA_ID`] sent to any of this process's
 /// windows. `handler` gets the HWND the message was sent to and the request bytes, and returns
 /// the reply bytes (`None`: not answered, the message gets the default handling). The reply goes
 /// straight back to the sender's window (the message's `wParam`) as a `WM_COPYDATA` tagged
@@ -1829,7 +1829,7 @@ type DestroyHandler = Box<dyn Fn(isize) + Send + Sync>;
 
 static DESTROY_HANDLER: std::sync::OnceLock<DestroyHandler> = std::sync::OnceLock::new();
 
-/// Hay: `handler` runs with the HWND of each of this process's windows as it is destroyed
+/// H-files: `handler` runs with the HWND of each of this process's windows as it is destroyed
 /// (`WM_DESTROY`), while the window still exists: what the app set on a window that Windows
 /// keeps until it is taken off again (the taskbar's relaunch properties) is taken off there.
 ///
@@ -1839,7 +1839,7 @@ pub fn set_destroy_handler(handler: impl Fn(isize) + Send + Sync + 'static) {
     let _ = DESTROY_HANDLER.set(Box::new(handler));
 }
 
-/// Hay: a `WM_COPYDATA` for [`set_copydata_handler`]; `None` leaves the message to the default
+/// H-files: a `WM_COPYDATA` for [`set_copydata_handler`]; `None` leaves the message to the default
 /// handling.
 unsafe fn answer_copydata(hwnd: HWND, wparam: WPARAM, lparam: LPARAM) -> Option<LRESULT> {
     use windows::Win32::System::DataExchange::COPYDATASTRUCT;
@@ -1912,14 +1912,14 @@ unsafe extern "system" fn window_procedure(
         };
     }
 
-    // Hay: the integration API. It never touches the window state, which may be borrowed.
+    // H-files: the integration API. It never touches the window state, which may be borrowed.
     if msg == WM_COPYDATA
         && let Some(answer) = unsafe { answer_copydata(hwnd, wparam, lparam) }
     {
         return answer;
     }
 
-    // Hay: the app's cleanup for a window going away (see `set_destroy_handler`). It never
+    // H-files: the app's cleanup for a window going away (see `set_destroy_handler`). It never
     // touches the window state either; the message then goes on as usual.
     if msg == WM_DESTROY
         && let Some(handler) = DESTROY_HANDLER.get()
@@ -1949,7 +1949,7 @@ unsafe extern "system" fn window_procedure(
     result
 }
 
-/// Hay: lets mouse input through a popup (`WindowKind::AnchoredPopup`) to the window below it in
+/// H-files: lets mouse input through a popup (`WindowKind::AnchoredPopup`) to the window below it in
 /// this thread, as while a closed menu fades out, or stops letting it through. `hwnd` is the
 /// popup's window handle; other windows are left alone.
 pub fn set_popup_mouse_passthrough(hwnd: isize, passthrough: bool) {
@@ -1961,11 +1961,11 @@ pub fn set_popup_mouse_passthrough(hwnd: isize, passthrough: bool) {
 }
 
 thread_local! {
-    /// Hay: an OLE drag started from inside GPUI's event dispatch is running on this thread.
+    /// H-files: an OLE drag started from inside GPUI's event dispatch is running on this thread.
     static IN_MODAL_DRAG: Cell<bool> = const { Cell::new(false) };
 }
 
-/// Hay: marks this thread as running Windows' modal drag loop (`DoDragDrop`) until the guard is
+/// H-files: marks this thread as running Windows' modal drag loop (`DoDragDrop`) until the guard is
 /// dropped. The loop is entered from inside GPUI's event dispatch, so the app is borrowed and
 /// asking it where the window controls are can only fail: each `WM_NCHITTEST` (every mouse move
 /// over the window) logged a "RefCell already borrowed" error (#338, #343). Meanwhile the hit
@@ -1986,11 +1986,11 @@ impl Drop for ModalDragGuard {
 }
 
 thread_local! {
-    /// Hay: how many input callbacks are running on this thread (nested ones included).
+    /// H-files: how many input callbacks are running on this thread (nested ones included).
     static DISPATCHING_INPUT: Cell<u32> = const { Cell::new(0) };
 }
 
-/// Hay: marks an input callback as running. The app is borrowed for as long as one runs, so a
+/// H-files: marks an input callback as running. The app is borrowed for as long as one runs, so a
 /// `WM_NCHITTEST` that something inside it lets through (a message loop run by a handler, such as
 /// Windows' drag loop) can't ask the app where the window controls are: that only failed and
 /// logged a "RefCell already borrowed" error on every mouse move (#338, #343).
@@ -2102,10 +2102,10 @@ fn calculate_client_rect(
     }
 }
 
-/// Hay: where a popup is made, in physical screen pixels: the `anchor` point of `anchor_rect`
+/// H-files: where a popup is made, in physical screen pixels: the `anchor` point of `anchor_rect`
 /// (in the owner's client area, logical pixels) plus `offset`, extending toward `gravity`. `size`
 /// is in logical pixels of the monitor at that point. `constraint_adjustment` is not applied:
-/// Hay places its menus itself against the monitor's work area and moves them there with
+/// H-files places its menus itself against the monitor's work area and moves them there with
 /// `SetWindowPos`.
 fn popup_rect(owner: HWND, options: &popup::PopupOptions, size: Size<Pixels>) -> RECT {
     use popup::{PopupAnchor as A, PopupGravity as G};

@@ -1,4 +1,4 @@
-Hay's changes to src/text_system/line.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/text_system/line.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/text_system/line.rs b/src/text_system/line.rs
 index 1b0c8e6df49c9bf2146ccf6e2b572abcb7394d66..ed3d4a7bb3ecb3a35c92673a612594b472fb489f 100644

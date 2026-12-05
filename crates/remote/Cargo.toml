@@ -1,6 +1,6 @@
 [package]
 name = "hay-remote"
-description = "Remote locations for Hay: SFTP, WebDAV and phones (WPD) behind the Fs trait"
+description = "Remote locations for H-files: SFTP, WebDAV and phones (WPD) behind the Fs trait"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -286,7 +286,7 @@ pub(crate) struct OpFollowUp {
     /// administrator again.
     elevated: bool,
     /// For a copy or move, the items that failed only because the destination can't keep some
-    /// of their properties, placed to run again without them ([`lossy_rerun`]): Hay asks about
+    /// of their properties, placed to run again without them ([`lossy_rerun`]): H-files asks about
     /// them instead of reporting them.
     lossy: Option<Box<SettledOp>>,
 }
@@ -336,7 +336,7 @@ pub(crate) struct PendingCreate {
 #[derive(Default)]
 pub(crate) struct Running {
     count: usize,
-    /// Progress of the running file operation (drawn by Hay) and which operation it is.
+    /// Progress of the running file operation (drawn by H-files) and which operation it is.
     pub(crate) progress: Option<(Arc<crate::shell::OpProgress>, &'static str)>,
 }
 
@@ -559,7 +559,7 @@ impl JobEnv {
             let refused = std::io::Error::other(t!("error.share_list").into_owned());
             return (Err(refused.into()), None, false, None, None);
         }
-        // Servers (SFTP, WebDAV) are Hay's own: the external copy program and verify-after-copy
+        // Servers (SFTP, WebDAV) are H-files's own: the external copy program and verify-after-copy
         // only see local and network-share paths.
         let remote = op_paths(op).iter().any(|p| hay_core::remote::is_remote(p));
         if let Some(program) = &self.external_copy
@@ -569,7 +569,7 @@ impl JobEnv {
             match program.hand_off(&*self.shell, op) {
                 Ok(()) => return (Ok(OpOutcome::Done), None, true, None, None),
                 Err(err) => log::warn!(
-                    "the external copy program ({}) did not start, copying in Hay: {err}",
+                    "the external copy program ({}) did not start, copying in H-files: {err}",
                     program.program.display()
                 ),
             }
@@ -688,7 +688,7 @@ impl JobEnv {
     }
 }
 
-/// Writes virtual files to a folder of Hay's own, then moves them into `dest`: what a drop and
+/// Writes virtual files to a folder of H-files's own, then moves them into `dest`: what a drop and
 /// a paste of virtual files (#206, #221) share. Background thread with COM.
 fn stage_and_move_virtual(
     drop: crate::platform::VirtualDrop,
@@ -1089,12 +1089,12 @@ fn verify_copies(
 }
 
 /// The external copy program setting, read for one job: `None` when it is off or can't be used
-/// (said in the log; Hay then copies by itself).
+/// (said in the log; H-files then copies by itself).
 fn external_copy(line: &str) -> Option<crate::external::Command> {
     match crate::external::Command::parse(line, crate::external::Use::Copy)? {
         Ok(program) => Some(program),
         Err(err) => {
-            log::warn!("the external copy program setting can't be used, copying in Hay: {err}");
+            log::warn!("the external copy program setting can't be used, copying in H-files: {err}");
             None
         }
     }
@@ -1410,7 +1410,7 @@ impl Explorer {
     }
 
     /// Virtual files dropped into `dest` (see `platform/src/windows/virtual_drop.rs`): written to a folder of
-    /// Hay's own on a background thread, then moved into `dest` like any drop, so conflicts
+    /// H-files's own on a background thread, then moved into `dest` like any drop, so conflicts
     /// ask the same question. Listed in the progress center as a copy, and undone like one.
     pub(crate) fn drop_virtual_files(
         &mut self,
@@ -2227,7 +2227,7 @@ impl Explorer {
 
     // ───────────────────────── Execution and results ─────────────────────────
 
-    /// Starts tracking an operation's progress (drawn by Hay instead of the Windows progress
+    /// Starts tracking an operation's progress (drawn by H-files instead of the Windows progress
     /// dialog).
     /// The background thread writes counts into the returned handle. `listed` adds it to the
     /// progress
@@ -2560,7 +2560,7 @@ impl Explorer {
         // What a failure offers to try again: nothing after running as administrator.
         let failed_op = follow.op.as_deref().filter(|_| !follow.elevated);
         match result {
-            // Too big for the Recycle Bin: kept, and Hay asks about deleting them permanently
+            // Too big for the Recycle Bin: kept, and H-files asks about deleting them permanently
             // (instead of the error toast); other failures still show theirs.
             Err(ShellError::Items { failed }) if recycled && failed.iter().any(too_big) => {
                 let (big, rest): (Vec<_>, Vec<_>) = failed.into_iter().partition(too_big);
@@ -2582,7 +2582,7 @@ impl Explorer {
                     self.show_op_failure(verb, &rest, failed_op, follow.job, cx);
                 }
             }
-            // Properties the destination can't keep: kept back, and Hay asks about going on
+            // Properties the destination can't keep: kept back, and H-files asks about going on
             // without them, as File Explorer does (instead of the error toast); other failures
             // still show theirs.
             Err(ShellError::Items { failed })

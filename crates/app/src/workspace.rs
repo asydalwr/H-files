@@ -67,7 +67,7 @@ pub(crate) use sidebar::{
 };
 pub(crate) use tabmove::MovedTab;
 
-/// The Hay window used last, where folders from other programs open as tabs (#11). gpui has no
+/// The H-files window used last, where folders from other programs open as tabs (#11). gpui has no
 /// window order on Windows (`window_stack` is `None` there), so each window records activation.
 #[derive(Default)]
 pub(crate) struct LastActiveWindow(pub(crate) Option<gpui::AnyWindowHandle>);
@@ -83,7 +83,7 @@ actions!(
         /// A terminal in the current folder, as the menu's "Open in Terminal" with nothing
         /// selected (#632).
         OpenTerminal,
-        /// Ctrl+N: another Hay window, on the folder of this tab.
+        /// Ctrl+N: another H-files window, on the folder of this tab.
         NewWindow,
         OpenPalette,
         /// Ctrl+Shift+P: the same box, searching commands.
@@ -186,7 +186,7 @@ struct Pane {
     /// Folder this pane last finished opening, to tell what kind of move the next one was
     /// (synchronized browsing repeats it in the other pane).
     last: Option<PathBuf>,
-    /// The folder "Open folders in Hay" opened here after ending File Explorer's launcher (#285),
+    /// The folder "Open folders in H-files" opened here after ending File Explorer's launcher (#285),
     /// and the mark's place in order ([`next_early_mark`]), until this side moves elsewhere or a
     /// File Explorer window that came anyway used it ([`Workspace::merge_early`]).
     early: Option<(PathBuf, u64)>,
@@ -241,7 +241,7 @@ thread_local! {
     static PIN_FLASH_SERIAL: std::cell::Cell<u32> = const { std::cell::Cell::new(0) };
 }
 
-/// Orders the marks "Open folders in Hay" leaves on the tabs it opens early (#285), across windows:
+/// Orders the marks "Open folders in H-files" leaves on the tabs it opens early (#285), across windows:
 /// a late File Explorer window uses the newest. A count, not a clock.
 static EARLY_MARKS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
@@ -498,7 +498,7 @@ pub(crate) struct Workspace {
     /// The active tab's shared preview at the last render (split view with the preview on).
     shared_preview: Option<crate::explorer::SharedPreview>,
     _appearance: Subscription,
-    /// Rechecks network folders when Hay regains focus.
+    /// Rechecks network folders when H-files regains focus.
     _activation: Subscription,
     /// Any key in this window closes the sidebar, tab or history menu, wherever the focus is.
     _menu_keys: Subscription,
@@ -558,10 +558,10 @@ pub(crate) fn reopen_path_after_sign_in(asked: PathBuf, signed_in: &Path) -> Pat
     .to_path()
 }
 
-/// Actual accent color for the setting; `None` is the default Hay orange.
+/// Actual accent color for the setting; `None` is the default H-files orange.
 pub(crate) fn chosen_accent(accent: crate::settings::Accent) -> Option<u32> {
     match accent {
-        crate::settings::Accent::Hay => None,
+        crate::settings::Accent::H-files => None,
         // Fall back to the default if the system color cannot be read.
         crate::settings::Accent::Windows => crate::platform::sys::system_accent(),
         crate::settings::Accent::Color(color) => Some(color),
@@ -705,7 +705,7 @@ impl Workspace {
             crate::quick_access::refresh(&this.services.shell, places, cx);
             // Another program may have added or deleted files.
             this.refresh_disk_space(cx);
-            // Shelf items may have been moved or deleted outside Hay.
+            // Shelf items may have been moved or deleted outside H-files.
             let fs = Arc::clone(&this.services.fs);
             crate::shelf::ShelfStore::global(cx).update(cx, |s, cx| s.recheck(fs, cx));
             // Global search: probe network locations that were unreachable last time.
@@ -785,7 +785,7 @@ impl Workspace {
         if let Some(session) = restore {
             this.restore_session(&session, window, cx);
         }
-        // Settings may already be read (a resident Hay), or finish reading before the observer
+        // Settings may already be read (a resident H-files), or finish reading before the observer
         // above was in place: then no notification comes, and the window would stay on the user
         // folder whatever Startup says (#116). Check once now; the observer covers a later read.
         if this.startup == Startup::Default {
@@ -1552,7 +1552,7 @@ impl Workspace {
         })
     }
 
-    /// A folder or the Recycle Bin another program asked Hay to show, in this window (#11). A tab
+    /// A folder or the Recycle Bin another program asked H-files to show, in this window (#11). A tab
     /// already showing the folder is reused (repeated "Show in folder" from a browser's downloads
     /// shouldn't pile up tabs); otherwise a new tab opens at the end. `select` is selected there.
     pub(crate) fn open_external(
@@ -1581,7 +1581,7 @@ impl Workspace {
         }
     }
 
-    /// "Open folders in Hay" just showed `target` here after ending File Explorer's launcher
+    /// "Open folders in H-files" just showed `target` here after ending File Explorer's launcher
     /// (#285; [`Self::open_external`] or [`Self::show_taken_over`]): marks the side of the active
     /// tab showing it, or the Recycle Bin page. The mark lives with that tab: it goes when the tab
     /// closes or moves elsewhere, or the page closes, or a late window used it. Marked again, it
@@ -1632,7 +1632,7 @@ impl Workspace {
         }
     }
 
-    /// A File Explorer window on `target` came although "Open folders in Hay" ended its launcher
+    /// A File Explorer window on `target` came although "Open folders in H-files" ended its launcher
     /// (#285: the launcher had handed it over already), or some other program opened it then: if a
     /// tab marked by [`Self::mark_early`] still shows it, the newest such tab comes forward with
     /// `select` selected there, and nothing else opens. The mark is used up: one launch merges at
@@ -2942,7 +2942,7 @@ impl Workspace {
         )
     }
 
-    /// When dragged files leave the window, hand off from Hay's drag to Windows drag and drop so they can
+    /// When dragged files leave the window, hand off from H-files's drag to Windows drag and drop so they can
     /// land in browsers, mail, the desktop and so on. Mouse moves are only tracked while a drag is active.
     fn render_drag_out_watch(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         use crate::explorer::PendingDragOut;
@@ -2963,7 +2963,7 @@ impl Workspace {
                     let shell = Arc::clone(&shell);
                     let moved = Arc::clone(&shell);
                     window.on_mouse_event(move |e: &gpui::MouseMoveEvent, phase, window, cx| {
-                        // A finger's drag stays in Hay: Windows' drag loop reads the mouse
+                        // A finger's drag stays in H-files: Windows' drag loop reads the mouse
                         // button, which a finger doesn't hold, and would drop at once (#378).
                         if phase != gpui::DispatchPhase::Bubble
                             || e.pressed_button != Some(MouseButton::Left)
@@ -2972,7 +2972,7 @@ impl Workspace {
                             return;
                         }
                         let size = window.viewport_size();
-                        // Over another program's window on top of Hay (a launcher toolbar, an
+                        // Over another program's window on top of H-files (a launcher toolbar, an
                         // always-on-top window) counts as outside: the drop is for it (#128).
                         let inside = e.position.x >= px(0.)
                             && e.position.y >= px(0.)
@@ -2986,8 +2986,8 @@ impl Workspace {
                     // Another program took the mouse in the middle of the drag (Alt+Tab, #326):
                     // the window is told the press is over (`handle_capture_changed_msg` in our
                     // GPUI patch), though the button may still be down. Windows' drag goes on
-                    // across the switch, as File Explorer's does; Hay's own can't (GPUI ends it
-                    // on this release), so there is nothing to come back to. Hay, now in the
+                    // across the switch, as File Explorer's does; H-files's own can't (GPUI ends it
+                    // on this release), so there is nothing to come back to. H-files, now in the
                     // background, can't read the button (`GetAsyncKeyState` says up), so Windows'
                     // drag drops only once it has seen the button down itself.
                     window.on_mouse_event(move |e: &gpui::MouseUpEvent, phase, window, cx| {
@@ -3063,7 +3063,7 @@ fn hand_drag_to_windows(
         return;
     }
     let pending = cx.remove_global::<PendingDragOut>();
-    // Keep Hay's drag alive (just hidden) so it can resume if the cursor comes back.
+    // Keep H-files's drag alive (just hidden) so it can resume if the cursor comes back.
     cx.set_global(crate::explorer::DraggingOutside);
     window.refresh();
     let shell = Arc::clone(shell);
@@ -3083,7 +3083,7 @@ fn hand_drag_to_windows(
                 cx.remove_global::<crate::explorer::DraggingOutside>();
             }
             if matches!(end, Ok(crate::shell::DragOutEnd::Returned)) && cx.has_active_drag() {
-                // Dragged back in: Hay's drag continues, and leaving again hands off to Windows
+                // Dragged back in: H-files's drag continues, and leaving again hands off to Windows
                 // again.
                 cx.set_global(pending);
             } else {
@@ -3467,7 +3467,7 @@ impl Workspace {
         )
     }
 
-    /// Vertical tabs: the sidebar top row has the Hay mark, then back, forward and refresh for the
+    /// Vertical tabs: the sidebar top row has the H-files mark, then back, forward and refresh for the
     /// active pane (like Arc); the rest is window drag area. The mark sits on the sidebar's icon
     /// column; no name, since the taskbar and Alt+Tab already show it.
     fn render_brand_row(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -3680,7 +3680,7 @@ impl Workspace {
     }
 }
 
-/// Window drag area (the system handles double click to maximize); right click opens Hay's window menu.
+/// Window drag area (the system handles double click to maximize); right click opens H-files's window menu.
 fn drag_area(id: &'static str, cx: &mut Context<Workspace>) -> gpui::Stateful<gpui::Div> {
     div()
         .id(id)
@@ -3729,7 +3729,7 @@ fn note_menu_open(window: &Window, open: bool) {
     });
 }
 
-/// Whether another Hay window is open besides this one. Menus open in windows of their own
+/// Whether another H-files window is open besides this one. Menus open in windows of their own
 /// (`popup.rs`), so not every window counts.
 fn other_explorer_windows(cx: &App) -> bool {
     cx.windows()
@@ -3823,7 +3823,7 @@ impl Render for Tooltip {
 }
 
 /// How far below the mouse a tooltip starts: the height of the standard arrow pointer, which
-/// Hay's interface scale doesn't change.
+/// H-files's interface scale doesn't change.
 const POINTER_CLEARANCE: gpui::Pixels = px(20.);
 
 /// The tooltip bubble itself. It fades in where it is, as quickly as a context menu (it only

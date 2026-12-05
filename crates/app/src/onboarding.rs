@@ -1,7 +1,7 @@
 //! The setup guide's presets ("Where are you coming from?") and the folder handling choice.
 //!
-//! A preset is a list of existing Hay settings set to the defaults of another file manager, so
-//! someone moving from it finds Hay working the way they are used to. It sets exactly the fields
+//! A preset is a list of existing H-files settings set to the defaults of another file manager, so
+//! someone moving from it finds H-files working the way they are used to. It sets exactly the fields
 //! of Settings that the same options in Settings set: nothing here is a setting of its own.
 //! Where each value comes from is in `docs/onboarding-presets.md`; only values the program's
 //! documentation, its source code or its well-known out-of-the-box behavior back are mapped, and
@@ -124,7 +124,7 @@ const OPUS: &[Item] = &[
 ];
 
 /// macOS Finder: icons, folders mixed with files, extensions and dot files hidden, sizes in
-/// base 1000, no folder sizes, new windows and tabs on Recents (Hay's Home page).
+/// base 1000, no folder sizes, new windows and tabs on Recents (H-files's Home page).
 const FINDER: &[Item] = &[
     Item::SingleClick(false),
     Item::Folders(FolderOrder::Mixed),
@@ -322,15 +322,15 @@ fn sort_name(by: SortBy) -> Cow<'static, str> {
     }
 }
 
-/// How Hay takes over from File Explorer (the guide's third step). The same three switches as
-/// Settings › Startup, with the same rules: taking over needs Hay to keep running in the
-/// background, and Win+E only means something while Hay opens folders.
+/// How H-files takes over from File Explorer (the guide's third step). The same three switches as
+/// Settings › Startup, with the same rules: taking over needs H-files to keep running in the
+/// background, and Win+E only means something while H-files opens folders.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) enum Takeover {
     /// File Explorer keeps opening folders; nothing is registered.
     #[default]
     Off,
-    /// "Open folders in Hay": folders other programs open come to Hay.
+    /// "Open folders in H-files": folders other programs open come to H-files.
     Folders,
     /// Also Win+E and the File Explorer icon.
     FoldersAndWinE,
@@ -348,7 +348,7 @@ impl Takeover {
         }
     }
 
-    /// Whether Hay has to keep running in the background for it.
+    /// Whether H-files has to keep running in the background for it.
     pub(crate) const fn needs_background(self) -> bool {
         !matches!(self, Self::Off)
     }
@@ -380,7 +380,7 @@ impl Connect {
         }
     }
 
-    /// Whether Hay will keep running in the background: as ticked, and always while it takes
+    /// Whether H-files will keep running in the background: as ticked, and always while it takes
     /// over from File Explorer.
     pub(crate) const fn background(&self) -> bool {
         self.keep_running || self.takeover.needs_background()

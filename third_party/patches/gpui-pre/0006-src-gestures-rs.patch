@@ -1,4 +1,4 @@
-Hay's changes to src/gestures.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
+H-files's changes to src/gestures.rs. (First export: one patch per file. Regroup them by change, see third_party/README.md.)
 
 diff --git a/src/gestures.rs b/src/gestures.rs
 index 665da3dd0e51ba3edef60e1ec0e22f5645c4fafc..ff8360afecd1f0631fbdce746d452a035919e324 100644

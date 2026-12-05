@@ -2,8 +2,8 @@
 setlocal EnableExtensions EnableDelayedExpansion
 
 :: ============================================================================
-:: Hay 1.0.0 - One-Click Windows Installer Builder (Inno Setup)
-:: Place this script in the root of the Hay repository (next to installer\).
+:: H-files 1.0.0 - One-Click Windows Installer Builder (Inno Setup)
+:: Place this script in the root of the H-files repository (next to installer\).
 :: Put your built hay.exe (or hay-1.0.0.exe) inside dist\ and double-click.
 :: ============================================================================
 
@@ -14,18 +14,18 @@ set "ARCH=x64"
 set "ISS_FILE=installer\hay.iss"
 set "DIST_DIR=dist"
 set "TARGET_EXE=%DIST_DIR%\hay-%APP_VERSION%.exe"
-set "SETUP_EXE=%DIST_DIR%\hay-%APP_VERSION%-setup.exe"
+set "SETUP_EXE=%DIST_DIR%\h-files-%APP_VERSION%-setup.exe"
 
 echo.
 echo ============================================================================
-echo   Hay %APP_VERSION% (%ARCH%) - Building Windows Installer
+echo   H-files %APP_VERSION% (%ARCH%) - Building Windows Installer
 echo ============================================================================
 echo.
 
 :: 1. Verify installer\hay.iss exists
 if not exist "%ISS_FILE%" (
     echo [ERROR] Could not find "%ISS_FILE%".
-    echo         Make sure build-setup.bat is placed in the root Hay folder
+    echo         Make sure build-setup.bat is placed in the root H-files folder
     echo         (the folder that contains installer\hay.iss and dist\).
     goto :fail
 )

@@ -306,7 +306,7 @@ fn a_confirmation_blocks_the_list_behind_it(cx: &mut TestAppContext) {
     });
 }
 
-/// Items on a drive without a Recycle Bin are never deleted silently: Hay asks like a
+/// Items on a drive without a Recycle Bin are never deleted silently: H-files asks like a
 /// permanent delete and says why. (Items on other drives still go to the Recycle Bin; see
 /// `split_by_recycle_bin` in `explorer/ops.rs`.)
 #[gpui::test]

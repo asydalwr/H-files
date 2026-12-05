@@ -1,4 +1,4 @@
-//! [`Remotes`]: every remote server Hay talks to, and the phones on this PC (`mtp.rs`), behind
+//! [`Remotes`]: every remote server H-files talks to, and the phones on this PC (`mtp.rs`), behind
 //! one blocking API for background threads. Keeps one SFTP connection per server (reconnecting once if it dropped), the
 //! passwords typed this session, and a download cache for previews and opened files.
 

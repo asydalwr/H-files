@@ -11,7 +11,7 @@
 use super::*;
 use zip::CompressionMethod;
 
-const BODY: &[u8] = b"Hay reads this back unchanged. ";
+const BODY: &[u8] = b"H-files reads this back unchanged. ";
 
 fn body() -> Vec<u8> {
     BODY.repeat(500)
@@ -120,7 +120,7 @@ fn protected_archives_take_their_password() {
     );
 }
 
-/// A method Hay doesn't decode is named, not called damage (#341): the app then offers another
+/// A method H-files doesn't decode is named, not called damage (#341): the app then offers another
 /// program.
 #[test]
 fn a_zip_method_hay_cant_read_is_named() {

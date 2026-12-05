@@ -1,5 +1,5 @@
 //! GPUI tests for items a copy or move leaves out because the destination can't keep some of
-//! their properties (alternate data streams on an exFAT drive, #613): Hay asks, as File Explorer
+//! their properties (alternate data streams on an exFAT drive, #613): H-files asks, as File Explorer
 //! does, and runs just those again without them, or skips them. The fake shell stands in for the
 //! copy engine; the engine's flag is tested in `windows/fileops.rs`.
 
@@ -18,7 +18,7 @@ fn settled(shell: &FakeShell) -> Vec<SettledOp> {
 }
 
 /// Lists `C:\src` (`plain.txt`, `tagged.txt`) and copies or moves both to `C:\usb`, which can't
-/// keep `tagged.txt`'s properties. Returns once the operation is over and Hay asks.
+/// keep `tagged.txt`'s properties. Returns once the operation is over and H-files asks.
 fn transfer_both<'a>(
     cx: &'a mut TestAppContext,
     shell: &Arc<FakeShell>,
@@ -34,7 +34,7 @@ fn transfer_both<'a>(
     view.update(cx, |v, cx| {
         v.run_transfer(sources, PathBuf::from(USB), is_move, cx);
     });
-    wait_until(cx, &view, "the operation is over, and Hay asks", |v| {
+    wait_until(cx, &view, "the operation is over, and H-files asks", |v| {
         v.running.count() == 0 && v.confirm_title().is_some()
     });
     let runs = settled(shell);
@@ -76,7 +76,7 @@ fn rerun_of_tagged(is_move: bool) -> SettledOp {
 }
 
 /// The rest is copied; the item whose properties the destination can't keep is left out, and
-/// instead of an error toast Hay asks once. "Copy without them" runs just that item again,
+/// instead of an error toast H-files asks once. "Copy without them" runs just that item again,
 /// without them, and Ctrl+Z can undo it.
 #[gpui::test]
 fn properties_lost_asks_then_copies_just_that_without_them(cx: &mut TestAppContext) {

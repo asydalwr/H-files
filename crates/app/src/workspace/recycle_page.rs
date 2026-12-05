@@ -21,7 +21,7 @@ pub(super) struct RecyclePage {
     view: Entity<RecycleBin>,
     /// Tab that owns the page.
     pub(super) owner: super::pages::Owner,
-    /// "Open folders in Hay" showed it after ending File Explorer's launcher (#285), with the
+    /// "Open folders in H-files" showed it after ending File Explorer's launcher (#285), with the
     /// mark's place in order: a File Explorer window on the Recycle Bin that comes anyway shows
     /// here once (`Workspace::merge_early`). Goes with the page.
     pub(super) early: Option<u64>,

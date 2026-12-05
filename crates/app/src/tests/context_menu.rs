@@ -71,7 +71,7 @@ fn background_menu_new_text_file_and_more_options(cx: &mut TestAppContext) {
     );
 }
 
-/// Shortcuts to folders open inside Hay; shortcuts to files go to the default app. The menu has
+/// Shortcuts to folders open inside H-files; shortcuts to files go to the default app. The menu has
 /// "Open file location" (select the target in its folder) and "Open with...".
 #[gpui::test]
 fn shortcuts_to_folders_open_inside_hay(cx: &mut TestAppContext) {
@@ -421,7 +421,7 @@ fn context_menu_items_selection_and_keyboard(cx: &mut TestAppContext) {
     let wanted = vec![PathBuf::from(r"C:\c\a.txt"), PathBuf::from(r"C:\c\b.txt")];
     assert!(shell.system_menus.lock().contains(&wanted));
     let session = view.update(cx, |v, _| shell_state(v)).unwrap().1.unwrap();
-    // The Windows menu is drawn as an Hay menu: arrow keys enter and leave submenus, and the
+    // The Windows menu is drawn as an H-files menu: arrow keys enter and leave submenus, and the
     // choice
     // is sent back to the background.
     let at = |v: &Explorer, level| {

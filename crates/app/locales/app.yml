@@ -1597,14 +1597,14 @@ material.solid:
   ja: 単色
   ar: مصمت
 accent.hay:
-  en: Hay orange
-  zh-TW: Hay 橘
-  zh-CN: Hay 橙
-  de: Hay-Orange
-  es: Naranja Hay
-  pt-BR: Laranja Hay
-  ja: Hay オレンジ
-  ar: برتقالي Hay
+  en: H-files orange
+  zh-TW: H-files 橘
+  zh-CN: H-files 橙
+  de: H-files-Orange
+  es: Naranja H-files
+  pt-BR: Laranja H-files
+  ja: H-files オレンジ
+  ar: برتقالي H-files
 accent.blue:
   en: Blue
   zh-TW: "藍色"
@@ -1696,14 +1696,14 @@ settings.font:
   ja: フォント
   ar: الخط
 settings.font_sample:
-  en: "Hay File Explorer Aa 123"
-  zh-TW: "Hay 檔案總管 Aa 123"
-  zh-CN: "Hay 文件管理器 Aa 123"
-  de: Hay Datei-Explorer Aa 123
-  es: Hay Explorador de archivos Aa 123
-  pt-BR: Hay Explorador de Arquivos Aa 123
-  ja: Hay エクスプローラー Aa 123
-  ar: "مستكشف ملفات Hay أ ب 123"
+  en: "H-files File Explorer Aa 123"
+  zh-TW: "H-files 檔案總管 Aa 123"
+  zh-CN: "H-files 文件管理器 Aa 123"
+  de: H-files Datei-Explorer Aa 123
+  es: H-files Explorador de archivos Aa 123
+  pt-BR: H-files Explorador de Arquivos Aa 123
+  ja: H-files エクスプローラー Aa 123
+  ar: "مستكشف ملفات H-files أ ب 123"
 settings.font_default:
   en: Default
   zh-TW: 預設
@@ -1813,32 +1813,32 @@ settings.background_preview:
   ja: "左のプレビュー: この不透明度で画像の上に重ねたファイル一覧"
   ar: "معاينة على اليسار: قائمة الملفات فوق الصورة بهذه العتامة"
 settings.background_hint:
-  en: "You can also right-click an image › Set as Hay background"
-  zh-TW: "也可以在圖片上按右鍵 →「設為 Hay 背景」"
-  zh-CN: "也可以右键单击图片 →“设为 Hay 背景”"
-  de: Sie können auch ein Bild mit der rechten Maustaste anklicken › Als Hay-Hintergrund festlegen
-  es: También puede hacer clic derecho en una imagen › Establecer como fondo de Hay
-  pt-BR: Você também pode clicar com o botão direito em uma imagem › Definir como plano de fundo do Hay
-  ja: 画像を右クリック › Hay の背景に設定 でも設定できます
-  ar: "يمكنك أيضاً النقر بزر الماوس الأيمن على صورة ‹ تعيين كخلفية Hay"
+  en: "You can also right-click an image › Set as H-files background"
+  zh-TW: "也可以在圖片上按右鍵 →「設為 H-files 背景」"
+  zh-CN: "也可以右键单击图片 →“设为 H-files 背景”"
+  de: Sie können auch ein Bild mit der rechten Maustaste anklicken › Als H-files-Hintergrund festlegen
+  es: También puede hacer clic derecho en una imagen › Establecer como fondo de H-files
+  pt-BR: Você também pode clicar com o botão direito em uma imagem › Definir como plano de fundo do H-files
+  ja: 画像を右クリック › H-files の背景に設定 でも設定できます
+  ar: "يمكنك أيضاً النقر بزر الماوس الأيمن على صورة ‹ تعيين كخلفية H-files"
 menu.set_background:
-  en: Set as Hay background
-  zh-TW: "設為 Hay 背景"
-  zh-CN: 设为 Hay 背景
-  de: Als Hay-Hintergrund festlegen
-  es: Establecer como fondo de Hay
-  pt-BR: Definir como plano de fundo do Hay
-  ja: Hay の背景に設定
-  ar: تعيين كخلفية Hay
+  en: Set as H-files background
+  zh-TW: "設為 H-files 背景"
+  zh-CN: 设为 H-files 背景
+  de: Als H-files-Hintergrund festlegen
+  es: Establecer como fondo de H-files
+  pt-BR: Definir como plano de fundo do H-files
+  ja: H-files の背景に設定
+  ar: تعيين كخلفية H-files
 menu.import_settings:
-  en: Import as Hay settings
-  zh-TW: 匯入 Hay 設定
-  zh-CN: 导入 Hay 设置
-  de: Als Hay-Einstellungen importieren
-  es: Importar como configuración de Hay
-  pt-BR: Importar como configurações do Hay
-  ja: Hay の設定としてインポート
-  ar: استيراد كإعدادات Hay
+  en: Import as H-files settings
+  zh-TW: 匯入 H-files 設定
+  zh-CN: 导入 H-files 设置
+  de: Als H-files-Einstellungen importieren
+  es: Importar como configuración de H-files
+  pt-BR: Importar como configurações do H-files
+  ja: H-files の設定としてインポート
+  ar: استيراد كإعدادات H-files
 settings.checkboxes:
   en: Item check boxes
   zh-TW: 顯示核取方塊
@@ -2344,14 +2344,14 @@ report.saved:
   ja: "保存しました: %{path}"
   ar: "تم الحفظ: %{path}"
 report.file_stem:
-  en: Hay problem report
-  zh-TW: Hay 問題回報
-  zh-CN: Hay 问题反馈
-  de: Hay-Problembericht
-  es: Informe de problema de Hay
-  pt-BR: Relatório de problema do Hay
-  ja: Hay 問題レポート
-  ar: تقرير مشكلة Hay
+  en: H-files problem report
+  zh-TW: H-files 問題回報
+  zh-CN: H-files 问题反馈
+  de: H-files-Problembericht
+  es: Informe de problema de H-files
+  pt-BR: Relatório de problema do H-files
+  ja: H-files 問題レポート
+  ar: تقرير مشكلة H-files
 report.environment:
   en: Environment
   zh-TW: 環境
@@ -2371,14 +2371,14 @@ report.settings:
   ja: 設定
   ar: الإعدادات
 report.shell:
-  en: "Open folders in Hay and Win+E"
-  zh-TW: "用 Hay 開啟資料夾與 Win+E"
-  zh-CN: "用 Hay 打开文件夹与 Win+E"
-  de: Ordner in Hay öffnen und Win+E
-  es: Abrir carpetas en Hay y Win+E
-  pt-BR: Abrir pastas no Hay e Win+E
-  ja: Hay でフォルダーを開く / Win+E
-  ar: "فتح المجلدات في Hay واختصار Win+E"
+  en: "Open folders in H-files and Win+E"
+  zh-TW: "用 H-files 開啟資料夾與 Win+E"
+  zh-CN: "用 H-files 打开文件夹与 Win+E"
+  de: Ordner in H-files öffnen und Win+E
+  es: Abrir carpetas en H-files y Win+E
+  pt-BR: Abrir pastas no H-files e Win+E
+  ja: H-files でフォルダーを開く / Win+E
+  ar: "فتح المجلدات في H-files واختصار Win+E"
 report.log:
   en: Recent log
   zh-TW: 最近的記錄
@@ -2425,14 +2425,14 @@ update.desc_short:
   ja: リリース チャネル、自動チェック、新しいバージョンのインストール
   ar: "قناة الإصدار، والتحقق التلقائي، وتثبيت الإصدارات الجديدة"
 update.desc:
-  en: "Current version: Hay %{version}"
-  zh-TW: "目前版本：Hay %{version}"
-  zh-CN: "当前版本：Hay %{version}"
-  de: "Aktuelle Version: Hay %{version}"
-  es: "Versión actual: Hay %{version}"
-  pt-BR: "Versão atual: Hay %{version}"
-  ja: "現在のバージョン: Hay %{version}"
-  ar: "الإصدار الحالي: Hay %{version}"
+  en: "Current version: H-files %{version}"
+  zh-TW: "目前版本：H-files %{version}"
+  zh-CN: "当前版本：H-files %{version}"
+  de: "Aktuelle Version: H-files %{version}"
+  es: "Versión actual: H-files %{version}"
+  pt-BR: "Versão atual: H-files %{version}"
+  ja: "現在のバージョン: H-files %{version}"
+  ar: "الإصدار الحالي: H-files %{version}"
 update.channel:
   en: Channel
   zh-TW: "更新通道"
@@ -2461,14 +2461,14 @@ update.auto:
   ja: 自動的に更新
   ar: التحديث تلقائيًا
 update.auto_desc:
-  en: "Checks once a day and downloads in the background; installs the next time Hay restarts"
-  zh-TW: "一天檢查一次並在背景下載，下次 Hay 重新啟動時安裝"
-  zh-CN: "每天检查一次并在后台下载，下次 Hay 重启时安装"
-  de: Sucht einmal täglich und lädt im Hintergrund herunter; installiert beim nächsten Neustart von Hay
-  es: Comprueba una vez al día y descarga en segundo plano; se instala al reiniciar Hay
-  pt-BR: Verifica uma vez por dia e baixa em segundo plano; instala na próxima vez que o Hay reiniciar
-  ja: 1 日 1 回確認してバックグラウンドでダウンロードし、次回 Hay の再起動時にインストールします
-  ar: "يتحقق مرة يوميًا ويحمل في الخلفية؛ ويُثبّت عند إعادة تشغيل Hay في المرة القادمة"
+  en: "Checks once a day and downloads in the background; installs the next time H-files restarts"
+  zh-TW: "一天檢查一次並在背景下載，下次 H-files 重新啟動時安裝"
+  zh-CN: "每天检查一次并在后台下载，下次 H-files 重启时安装"
+  de: Sucht einmal täglich und lädt im Hintergrund herunter; installiert beim nächsten Neustart von H-files
+  es: Comprueba una vez al día y descarga en segundo plano; se instala al reiniciar H-files
+  pt-BR: Verifica uma vez por dia e baixa em segundo plano; instala na próxima vez que o H-files reiniciar
+  ja: 1 日 1 回確認してバックグラウンドでダウンロードし、次回 H-files の再起動時にインストールします
+  ar: "يتحقق مرة يوميًا ويحمل في الخلفية؛ ويُثبّت عند إعادة تشغيل H-files في المرة القادمة"
 update.check:
   en: Check now
   zh-TW: "立即檢查"
@@ -2506,14 +2506,14 @@ update.up_to_date:
   ja: 最新の状態です
   ar: "لديك أحدث إصدار"
 update.available:
-  en: "Hay %{version} is available"
-  zh-TW: 有新版：Hay %{version}
-  zh-CN: 有新版本：Hay %{version}
-  de: Hay %{version} ist verfügbar
-  es: Hay %{version} está disponible
-  pt-BR: O Hay %{version} está disponível
-  ja: Hay %{version} が利用できます
-  ar: "الإصدار Hay %{version} متوفر"
+  en: "H-files %{version} is available"
+  zh-TW: 有新版：H-files %{version}
+  zh-CN: 有新版本：H-files %{version}
+  de: H-files %{version} ist verfügbar
+  es: H-files %{version} está disponible
+  pt-BR: O H-files %{version} está disponível
+  ja: H-files %{version} が利用できます
+  ar: "الإصدار H-files %{version} متوفر"
 update.notes:
   en: What's new
   zh-TW: "查看更新內容"
@@ -2551,14 +2551,14 @@ update.downloading_short:
   ja: ダウンロード中…
   ar: جارٍ التنزيل…
 update.ready:
-  en: "%{version} downloaded; restart Hay to update"
-  zh-TW: "%{version} 已下載，重新啟動 Hay 後套用"
-  zh-CN: "%{version} 已下载，重启 Hay 后生效"
-  de: "%{version} heruntergeladen; Hay neu starten, um zu aktualisieren"
-  es: "%{version} descargada; reinicie Hay para actualizar"
-  pt-BR: "%{version} baixada; reinicie o Hay para atualizar"
-  ja: "%{version} をダウンロードしました。更新するには Hay を再起動してください"
-  ar: "تم تنزيل %{version}؛ أعد تشغيل Hay للتحديث"
+  en: "%{version} downloaded; restart H-files to update"
+  zh-TW: "%{version} 已下載，重新啟動 H-files 後套用"
+  zh-CN: "%{version} 已下载，重启 H-files 后生效"
+  de: "%{version} heruntergeladen; H-files neu starten, um zu aktualisieren"
+  es: "%{version} descargada; reinicie H-files para actualizar"
+  pt-BR: "%{version} baixada; reinicie o H-files para atualizar"
+  ja: "%{version} をダウンロードしました。更新するには H-files を再起動してください"
+  ar: "تم تنزيل %{version}؛ أعد تشغيل H-files للتحديث"
 update.ready_short:
   en: Restart to update
   zh-TW: "重新啟動以更新"
@@ -2596,23 +2596,23 @@ update.failed:
   ja: "更新できませんでした: %{error}"
   ar: "تعذّر التحديث: %{error}"
 update.rolled_back:
-  en: "the new version couldn't start (antivirus software may have blocked it), so Hay stays on this version. Allow hay.exe in your antivirus and update again. (%{error})"
-  zh-TW: 新版本無法啟動（可能被防毒軟體擋下），Hay 維持在目前版本。請在防毒軟體中允許 hay.exe 後再更新一次。（%{error}）
-  zh-CN: 新版本无法启动（可能被杀毒软件拦截），Hay 保持在当前版本。请在杀毒软件中允许 hay.exe 后再更新一次。（%{error}）
-  de: Die neue Version konnte nicht gestartet werden (möglicherweise von Antivirensoftware blockiert); Hay bleibt auf dieser Version. Erlauben Sie hay.exe in Ihrer Antivirensoftware und aktualisieren Sie erneut. (%{error})
-  es: la nueva versión no pudo iniciarse (puede que el antivirus la haya bloqueado), por lo que Hay se queda en esta versión. Permita hay.exe en su antivirus y actualice de nuevo. (%{error})
-  pt-BR: a nova versão não pôde iniciar (um antivírus pode tê-la bloqueado), então o Hay permanece nesta versão. Permita o hay.exe no seu antivírus e atualize novamente. (%{error})
-  ja: 新しいバージョンを起動できませんでした（ウイルス対策ソフトがブロックした可能性があります）。Hay はこのバージョンのままです。ウイルス対策ソフトで hay.exe を許可してから、もう一度更新してください。(%{error})
-  ar: "تعذّر بدء تشغيل الإصدار الجديد (ربما منعه برنامج مكافحة الفيروسات)، لذا سيبقى Hay على هذا الإصدار. اسمح لـ hay.exe في برنامج مكافحة الفيروسات ثم حدّث مجددًا. (%{error})"
+  en: "the new version couldn't start (antivirus software may have blocked it), so H-files stays on this version. Allow hay.exe in your antivirus and update again. (%{error})"
+  zh-TW: 新版本無法啟動（可能被防毒軟體擋下），H-files 維持在目前版本。請在防毒軟體中允許 hay.exe 後再更新一次。（%{error}）
+  zh-CN: 新版本无法启动（可能被杀毒软件拦截），H-files 保持在当前版本。请在杀毒软件中允许 hay.exe 后再更新一次。（%{error}）
+  de: Die neue Version konnte nicht gestartet werden (möglicherweise von Antivirensoftware blockiert); H-files bleibt auf dieser Version. Erlauben Sie hay.exe in Ihrer Antivirensoftware und aktualisieren Sie erneut. (%{error})
+  es: la nueva versión no pudo iniciarse (puede que el antivirus la haya bloqueado), por lo que H-files se queda en esta versión. Permita hay.exe en su antivirus y actualice de nuevo. (%{error})
+  pt-BR: a nova versão não pôde iniciar (um antivírus pode tê-la bloqueado), então o H-files permanece nesta versão. Permita o hay.exe no seu antivírus e atualize novamente. (%{error})
+  ja: 新しいバージョンを起動できませんでした（ウイルス対策ソフトがブロックした可能性があります）。H-files はこのバージョンのままです。ウイルス対策ソフトで hay.exe を許可してから、もう一度更新してください。(%{error})
+  ar: "تعذّر بدء تشغيل الإصدار الجديد (ربما منعه برنامج مكافحة الفيروسات)، لذا سيبقى H-files على هذا الإصدار. اسمح لـ hay.exe في برنامج مكافحة الفيروسات ثم حدّث مجددًا. (%{error})"
 update.setup_canceled:
-  en: "the installer stopped before installing (for example, the Windows approval prompt was declined), so Hay stays on this version. Update again to retry."
-  zh-TW: 安裝程式在安裝前就結束了（例如在 Windows 的權限確認視窗按了「否」），Hay 維持在目前版本。再更新一次即可重試。
-  zh-CN: 安装程序在安装前就退出了（例如在 Windows 的权限确认窗口点了“否”），Hay 保持在当前版本。再更新一次即可重试。
-  de: Das Installationsprogramm wurde vor der Installation beendet (z. B. weil die Windows-Bestätigung abgelehnt wurde); Hay bleibt auf dieser Version. Aktualisieren Sie erneut, um es noch einmal zu versuchen.
-  es: el instalador se detuvo antes de instalar (por ejemplo, se rechazó el aviso de aprobación de Windows), por lo que Hay se queda en esta versión. Actualice de nuevo para reintentar.
-  pt-BR: o instalador parou antes de instalar (por exemplo, a solicitação de aprovação do Windows foi recusada), então o Hay permanece nesta versão. Atualize novamente para tentar de novo.
-  ja: インストールの前にインストーラーが停止しました（Windows の承認画面が拒否された場合など）。Hay はこのバージョンのままです。もう一度更新してください。
-  ar: "توقف المثبّت قبل التثبيت (على سبيل المثال، تم رفض طلب الموافقة من Windows)، لذا سيبقى Hay على هذا الإصدار. حدّث مجددًا للمحاولة مرة أخرى."
+  en: "the installer stopped before installing (for example, the Windows approval prompt was declined), so H-files stays on this version. Update again to retry."
+  zh-TW: 安裝程式在安裝前就結束了（例如在 Windows 的權限確認視窗按了「否」），H-files 維持在目前版本。再更新一次即可重試。
+  zh-CN: 安装程序在安装前就退出了（例如在 Windows 的权限确认窗口点了“否”），H-files 保持在当前版本。再更新一次即可重试。
+  de: Das Installationsprogramm wurde vor der Installation beendet (z. B. weil die Windows-Bestätigung abgelehnt wurde); H-files bleibt auf dieser Version. Aktualisieren Sie erneut, um es noch einmal zu versuchen.
+  es: el instalador se detuvo antes de instalar (por ejemplo, se rechazó el aviso de aprobación de Windows), por lo que H-files se queda en esta versión. Actualice de nuevo para reintentar.
+  pt-BR: o instalador parou antes de instalar (por exemplo, a solicitação de aprovação do Windows foi recusada), então o H-files permanece nesta versão. Atualize novamente para tentar de novo.
+  ja: インストールの前にインストーラーが停止しました（Windows の承認画面が拒否された場合など）。H-files はこのバージョンのままです。もう一度更新してください。
+  ar: "توقف المثبّت قبل التثبيت (على سبيل المثال، تم رفض طلب الموافقة من Windows)، لذا سيبقى H-files على هذا الإصدار. حدّث مجددًا للمحاولة مرة أخرى."
 update.canceled_short:
   en: Not updated
   zh-TW: 未更新
@@ -2623,14 +2623,14 @@ update.canceled_short:
   ja: 未更新
   ar: لم يتم التحديث
 update.canceled:
-  en: "%{version} wasn't installed: the installer stopped before installing (for example, the Windows approval prompt was declined). Hay stays on this version."
-  zh-TW: 沒有安裝 %{version}：安裝程式在安裝前就結束了（例如在 Windows 的權限確認視窗按了「否」）。Hay 維持在目前版本。
-  zh-CN: 没有安装 %{version}：安装程序在安装前就退出了（例如在 Windows 的权限确认窗口点了“否”）。Hay 保持在当前版本。
-  de: "%{version} wurde nicht installiert: Das Installationsprogramm wurde vor der Installation beendet (z. B. weil die Windows-Bestätigung abgelehnt wurde). Hay bleibt auf dieser Version."
-  es: "%{version} no se instaló: el instalador se detuvo antes de instalar (por ejemplo, se rechazó el aviso de aprobación de Windows). Hay se queda en esta versión."
-  pt-BR: "%{version} não foi instalada: o instalador parou antes de instalar (por exemplo, a solicitação de aprovação do Windows foi recusada). O Hay permanece nesta versão."
-  ja: "%{version} はインストールされませんでした。インストールの前にインストーラーが停止しました（Windows の承認画面が拒否された場合など）。Hay はこのバージョンのままです。"
-  ar: "لم يُثبّت %{version}: توقف المثبّت قبل التثبيت (على سبيل المثال، تم رفض طلب الموافقة من Windows). سيبقى Hay على هذا الإصدار."
+  en: "%{version} wasn't installed: the installer stopped before installing (for example, the Windows approval prompt was declined). H-files stays on this version."
+  zh-TW: 沒有安裝 %{version}：安裝程式在安裝前就結束了（例如在 Windows 的權限確認視窗按了「否」）。H-files 維持在目前版本。
+  zh-CN: 没有安装 %{version}：安装程序在安装前就退出了（例如在 Windows 的权限确认窗口点了“否”）。H-files 保持在当前版本。
+  de: "%{version} wurde nicht installiert: Das Installationsprogramm wurde vor der Installation beendet (z. B. weil die Windows-Bestätigung abgelehnt wurde). H-files bleibt auf dieser Version."
+  es: "%{version} no se instaló: el instalador se detuvo antes de instalar (por ejemplo, se rechazó el aviso de aprobación de Windows). H-files se queda en esta versión."
+  pt-BR: "%{version} não foi instalada: o instalador parou antes de instalar (por exemplo, a solicitação de aprovação do Windows foi recusada). O H-files permanece nesta versão."
+  ja: "%{version} はインストールされませんでした。インストールの前にインストーラーが停止しました（Windows の承認画面が拒否された場合など）。H-files はこのバージョンのままです。"
+  ar: "لم يُثبّت %{version}: توقف المثبّت قبل التثبيت (على سبيل المثال، تم رفض طلب الموافقة من Windows). سيبقى H-files على هذا الإصدار."
 update.retry:
   en: Try again
   zh-TW: 再試一次
@@ -2677,14 +2677,14 @@ update.bad_hash:
   ja: ダウンロードしたファイルがチェックサムと一致しません
   ar: التنزيل لا يطابق المجموع الاختباري الخاص به
 update.bad_signature:
-  en: the download isn't signed by Hay, so it wasn't installed
-  zh-TW: "下載的檔案沒有 Hay 的簽章，所以沒有安裝"
-  zh-CN: 下载的文件没有 Hay 的签名，所以没有安装
-  de: Der Download ist nicht von Hay signiert und wurde daher nicht installiert
-  es: la descarga no está firmada por Hay, así que no se instaló
-  pt-BR: o download não está assinado pelo Hay, por isso não foi instalado
-  ja: ダウンロードしたファイルに Hay の署名がないため、インストールしませんでした
-  ar: التنزيل غير موقّع من Hay، لذا لم يتم تثبيته
+  en: the download isn't signed by H-files, so it wasn't installed
+  zh-TW: "下載的檔案沒有 H-files 的簽章，所以沒有安裝"
+  zh-CN: 下载的文件没有 H-files 的签名，所以没有安装
+  de: Der Download ist nicht von H-files signiert und wurde daher nicht installiert
+  es: la descarga no está firmada por H-files, así que no se instaló
+  pt-BR: o download não está assinado pelo H-files, por isso não foi instalado
+  ja: ダウンロードしたファイルに H-files の署名がないため、インストールしませんでした
+  ar: التنزيل غير موقّع من H-files، لذا لم يتم تثبيته
 update.route:
   en: Download route
   zh-TW: "下載線路"
@@ -2776,14 +2776,14 @@ update.badge:
   ja: 更新
   ar: تحديث
 update.notice_body:
-  en: "Nothing changes until you choose to update; the new version starts when Hay restarts"
-  zh-TW: "按下更新之前不會有任何變動；Hay 重新啟動後才會換成新版本"
-  zh-CN: "点击更新之前不会有任何变化；Hay 重启后才会换成新版本"
-  de: Es ändert sich nichts, bis Sie aktualisieren; die neue Version startet beim Neustart von Hay
-  es: No cambia nada hasta que decida actualizar; la nueva versión se inicia al reiniciar Hay
-  pt-BR: Nada muda até você escolher atualizar; a nova versão inicia quando o Hay reiniciar
-  ja: 更新を選ぶまで何も変わりません。新しいバージョンは Hay の再起動時に開始されます
-  ar: "لا يتغير شيء حتى تختار التحديث؛ يبدأ الإصدار الجديد عند إعادة تشغيل Hay"
+  en: "Nothing changes until you choose to update; the new version starts when H-files restarts"
+  zh-TW: "按下更新之前不會有任何變動；H-files 重新啟動後才會換成新版本"
+  zh-CN: "点击更新之前不会有任何变化；H-files 重启后才会换成新版本"
+  de: Es ändert sich nichts, bis Sie aktualisieren; die neue Version startet beim Neustart von H-files
+  es: No cambia nada hasta que decida actualizar; la nueva versión se inicia al reiniciar H-files
+  pt-BR: Nada muda até você escolher atualizar; a nova versão inicia quando o H-files reiniciar
+  ja: 更新を選ぶまで何も変わりません。新しいバージョンは H-files の再起動時に開始されます
+  ar: "لا يتغير شيء حتى تختار التحديث؛ يبدأ الإصدار الجديد عند إعادة تشغيل H-files"
 whats_new.title:
   en: "What's new"
   zh-TW: "新功能"
@@ -2821,23 +2821,23 @@ whats_new.auto:
   ja: 更新後に新機能を表示
   ar: "إظهار ما الجديد بعد التحديث"
 whats_new.auto_desc:
-  en: "Opens a tab once, the first time Hay runs after an update"
+  en: "Opens a tab once, the first time H-files runs after an update"
   zh-TW: "更新後第一次啟動時開一個分頁，只開一次"
   zh-CN: "更新后第一次启动时打开一个标签页，只打开一次"
-  de: Öffnet einmalig eine Registerkarte, wenn Hay nach einem Update zum ersten Mal läuft
-  es: Abre una pestaña una sola vez, la primera vez que se ejecuta Hay tras una actualización
-  pt-BR: Abre uma guia uma vez, na primeira execução do Hay após uma atualização
+  de: Öffnet einmalig eine Registerkarte, wenn H-files nach einem Update zum ersten Mal läuft
+  es: Abre una pestaña una sola vez, la primera vez que se ejecuta H-files tras una actualización
+  pt-BR: Abre uma guia uma vez, na primeira execução do H-files após uma atualização
   ja: 更新後の初回起動時に、タブを一度だけ開きます
-  ar: "يفتح علامة تبويب مرة واحدة، في أول تشغيل لـ Hay بعد التحديث"
+  ar: "يفتح علامة تبويب مرة واحدة، في أول تشغيل لـ H-files بعد التحديث"
 whats_new.updated:
-  en: "Hay is now %{version}"
-  zh-TW: "Hay 已更新到 %{version}"
-  zh-CN: "Hay 已更新到 %{version}"
-  de: Hay ist jetzt %{version}
-  es: Hay ahora es %{version}
-  pt-BR: O Hay agora é %{version}
-  ja: Hay は %{version} になりました
-  ar: "أصبح Hay الآن %{version}"
+  en: "H-files is now %{version}"
+  zh-TW: "H-files 已更新到 %{version}"
+  zh-CN: "H-files 已更新到 %{version}"
+  de: H-files ist jetzt %{version}
+  es: H-files ahora es %{version}
+  pt-BR: O H-files agora é %{version}
+  ja: H-files は %{version} になりました
+  ar: "أصبح H-files الآن %{version}"
 whats_new.since:
   en: "What changed since %{version}"
   zh-TW: "自 %{version} 以來的改動"
@@ -2902,14 +2902,14 @@ whats_new.changelog:
   ja: 変更履歴の全文
   ar: "سجل التغييرات الكامل"
 whats_new.star:
-  en: "If Hay is useful to you, a ⭐ on GitHub helps other people find it."
-  zh-TW: "覺得 Hay 好用的話，到 GitHub 點個 ⭐，能讓更多人找到它。"
-  zh-CN: "觉得 Hay 好用的话，到 GitHub 点个 ⭐，能让更多人找到它。"
-  de: "Wenn Hay Ihnen nützlich ist, hilft ein ⭐ auf GitHub anderen, es zu finden."
-  es: "Si Hay le resulta útil, una ⭐ en GitHub ayuda a que otras personas lo encuentren."
-  pt-BR: "Se o Hay for útil para você, uma ⭐ no GitHub ajuda outras pessoas a encontrá-lo."
-  ja: "Hay が役に立ったら、GitHub で ⭐ を付けると、ほかの人が見つけやすくなります。"
-  ar: "إذا كان Hay مفيدًا لك، فإن وضع ⭐ على GitHub يساعد الآخرين في العثور عليه."
+  en: "If H-files is useful to you, a ⭐ on GitHub helps other people find it."
+  zh-TW: "覺得 H-files 好用的話，到 GitHub 點個 ⭐，能讓更多人找到它。"
+  zh-CN: "觉得 H-files 好用的话，到 GitHub 点个 ⭐，能让更多人找到它。"
+  de: "Wenn H-files Ihnen nützlich ist, hilft ein ⭐ auf GitHub anderen, es zu finden."
+  es: "Si H-files le resulta útil, una ⭐ en GitHub ayuda a que otras personas lo encuentren."
+  pt-BR: "Se o H-files for útil para você, uma ⭐ no GitHub ajuda outras pessoas a encontrá-lo."
+  ja: "H-files が役に立ったら、GitHub で ⭐ を付けると、ほかの人が見つけやすくなります。"
+  ar: "إذا كان H-files مفيدًا لك، فإن وضع ⭐ على GitHub يساعد الآخرين في العثور عليه."
 channel.stable:
   en: Stable
   zh-TW: 正式版
@@ -3010,32 +3010,32 @@ backup.import_title:
   ja: インポート
   ar: استيراد
 backup.import_desc:
-  en: "Browse for a .json file or paste its path and press Enter. You can also right-click the file › Import as Hay settings"
-  zh-TW: "瀏覽選擇 .json 檔，或貼上路徑後按 Enter；也可以在檔案上按右鍵 →「匯入 Hay 設定」"
-  zh-CN: "浏览选择 .json 文件，或粘贴路径后按 Enter；也可以右键单击该文件 →“导入 Hay 设置”"
-  de: Wählen Sie eine .json-Datei aus oder fügen Sie ihren Pfad ein und drücken Sie die Eingabetaste. Sie können auch mit der rechten Maustaste auf die Datei klicken › Als Hay-Einstellungen importieren
-  es: Busque un archivo .json o pegue su ruta y presione Intro. También puede hacer clic derecho en el archivo › Importar como configuración de Hay
-  pt-BR: Procure um arquivo .json ou cole o caminho e pressione Enter. Você também pode clicar com o botão direito no arquivo › Importar como configurações do Hay
-  ja: ".json ファイルを参照するか、パスを貼り付けて Enter を押してください。ファイルを右クリック › Hay の設定としてインポート でも可能です"
-  ar: "استعرض للوصول إلى ملف .json أو الصق مساره واضغط على Enter. يمكنك أيضًا النقر بزر الماوس الأيمن على الملف › استيراد كإعدادات Hay"
+  en: "Browse for a .json file or paste its path and press Enter. You can also right-click the file › Import as H-files settings"
+  zh-TW: "瀏覽選擇 .json 檔，或貼上路徑後按 Enter；也可以在檔案上按右鍵 →「匯入 H-files 設定」"
+  zh-CN: "浏览选择 .json 文件，或粘贴路径后按 Enter；也可以右键单击该文件 →“导入 H-files 设置”"
+  de: Wählen Sie eine .json-Datei aus oder fügen Sie ihren Pfad ein und drücken Sie die Eingabetaste. Sie können auch mit der rechten Maustaste auf die Datei klicken › Als H-files-Einstellungen importieren
+  es: Busque un archivo .json o pegue su ruta y presione Intro. También puede hacer clic derecho en el archivo › Importar como configuración de H-files
+  pt-BR: Procure um arquivo .json ou cole o caminho e pressione Enter. Você também pode clicar com o botão direito no arquivo › Importar como configurações do H-files
+  ja: ".json ファイルを参照するか、パスを貼り付けて Enter を押してください。ファイルを右クリック › H-files の設定としてインポート でも可能です"
+  ar: "استعرض للوصول إلى ملف .json أو الصق مساره واضغط على Enter. يمكنك أيضًا النقر بزر الماوس الأيمن على الملف › استيراد كإعدادات H-files"
 backup.pick_title:
-  en: Choose an Hay settings file
-  zh-TW: 選擇 Hay 設定檔
-  zh-CN: 选择 Hay 设置文件
-  de: Hay-Einstellungsdatei auswählen
-  es: Elegir un archivo de configuración de Hay
-  pt-BR: Escolher um arquivo de configurações do Hay
-  ja: Hay の設定ファイルを選択
-  ar: اختر ملف إعدادات Hay
+  en: Choose an H-files settings file
+  zh-TW: 選擇 H-files 設定檔
+  zh-CN: 选择 H-files 设置文件
+  de: H-files-Einstellungsdatei auswählen
+  es: Elegir un archivo de configuración de H-files
+  pt-BR: Escolher um arquivo de configurações do H-files
+  ja: H-files の設定ファイルを選択
+  ar: اختر ملف إعدادات H-files
 backup.filter:
-  en: Hay settings (JSON)
-  zh-TW: Hay 設定（JSON）
-  zh-CN: Hay 设置（JSON）
-  de: Hay-Einstellungen (JSON)
-  es: Configuración de Hay (JSON)
-  pt-BR: Configurações do Hay (JSON)
-  ja: Hay の設定 (JSON)
-  ar: إعدادات Hay ‏(JSON)
+  en: H-files settings (JSON)
+  zh-TW: H-files 設定（JSON）
+  zh-CN: H-files 设置（JSON）
+  de: H-files-Einstellungen (JSON)
+  es: Configuración de H-files (JSON)
+  pt-BR: Configurações do H-files (JSON)
+  ja: H-files の設定 (JSON)
+  ar: إعدادات H-files ‏(JSON)
 backup.import_placeholder:
   en: Path to the .json file
   zh-TW: .json 檔的路徑
@@ -3046,23 +3046,23 @@ backup.import_placeholder:
   ja: ".json ファイルのパス"
   ar: مسار ملف .json
 backup.file_stem:
-  en: Hay settings
-  zh-TW: Hay 設定
-  zh-CN: Hay 设置
-  de: Hay-Einstellungen
-  es: Configuración de Hay
-  pt-BR: Configurações do Hay
-  ja: Hay の設定
-  ar: إعدادات Hay
+  en: H-files settings
+  zh-TW: H-files 設定
+  zh-CN: H-files 设置
+  de: H-files-Einstellungen
+  es: Configuración de H-files
+  pt-BR: Configurações do H-files
+  ja: H-files の設定
+  ar: إعدادات H-files
 backup.file_stem_dated:
-  en: Hay settings %{date}
-  zh-TW: Hay 設定 %{date}
-  zh-CN: Hay 设置 %{date}
-  de: Hay-Einstellungen %{date}
-  es: Configuración de Hay %{date}
-  pt-BR: Configurações do Hay %{date}
-  ja: Hay の設定 %{date}
-  ar: إعدادات Hay %{date}
+  en: H-files settings %{date}
+  zh-TW: H-files 設定 %{date}
+  zh-CN: H-files 设置 %{date}
+  de: H-files-Einstellungen %{date}
+  es: Configuración de H-files %{date}
+  pt-BR: Configurações do H-files %{date}
+  ja: H-files の設定 %{date}
+  ar: إعدادات H-files %{date}
 backup.exported:
   en: "Exported: %{path}"
   zh-TW: 已匯出：%{path}
@@ -3073,14 +3073,14 @@ backup.exported:
   ja: "エクスポートしました: %{path}"
   ar: "تم التصدير: %{path}"
 backup.reveal:
-  en: Show in Hay
-  zh-TW: 在 Hay 裡顯示
-  zh-CN: 在 Hay 中显示
-  de: In Hay anzeigen
-  es: Mostrar en Hay
-  pt-BR: Mostrar no Hay
-  ja: Hay で表示
-  ar: إظهار في Hay
+  en: Show in H-files
+  zh-TW: 在 H-files 裡顯示
+  zh-CN: 在 H-files 中显示
+  de: In H-files anzeigen
+  es: Mostrar en H-files
+  pt-BR: Mostrar no H-files
+  ja: H-files で表示
+  ar: إظهار في H-files
 backup.imported:
   en: Imported settings from “%{name}”
   zh-TW: 已從「%{name}」匯入設定
@@ -3154,14 +3154,14 @@ backup.not_json:
   ja: JSON ファイルではありません
   ar: هذا ليس ملف JSON
 backup.not_hay:
-  en: this isn't an Hay settings backup
-  zh-TW: 這不是 Hay 的設定備份
-  zh-CN: 这不是 Hay 的设置备份
-  de: Dies ist keine Hay-Einstellungssicherung
-  es: no es una copia de seguridad de la configuración de Hay
-  pt-BR: isto não é um backup de configurações do Hay
-  ja: Hay の設定バックアップではありません
-  ar: هذا ليس نسخًا احتياطيًا لإعدادات Hay
+  en: this isn't an H-files settings backup
+  zh-TW: 這不是 H-files 的設定備份
+  zh-CN: 这不是 H-files 的设置备份
+  de: Dies ist keine H-files-Einstellungssicherung
+  es: no es una copia de seguridad de la configuración de H-files
+  pt-BR: isto não é um backup de configurações do H-files
+  ja: H-files の設定バックアップではありません
+  ar: هذا ليس نسخًا احتياطيًا لإعدادات H-files
 backup.broken:
   en: "the backup is damaged (%{error})"
   zh-TW: 備份的內容有問題（%{error}）
@@ -3937,23 +3937,23 @@ settings.keep_running_desc:
   ja: 次回の起動が速くなります
   ar: "يفتح بشكل أسرع في المرة القادمة"
 settings.takeover:
-  en: "Open folders in Hay"
-  zh-TW: "用 Hay 開啟資料夾"
-  zh-CN: "用 Hay 打开文件夹"
-  de: Ordner in Hay öffnen
-  es: Abrir carpetas en Hay
-  pt-BR: Abrir pastas no Hay
-  ja: フォルダーを Hay で開く
-  ar: "فتح المجلدات في Hay"
+  en: "Open folders in H-files"
+  zh-TW: "用 H-files 開啟資料夾"
+  zh-CN: "用 H-files 打开文件夹"
+  de: Ordner in H-files öffnen
+  es: Abrir carpetas en H-files
+  pt-BR: Abrir pastas no H-files
+  ja: フォルダーを H-files で開く
+  ar: "فتح المجلدات في H-files"
 settings.takeover_desc:
-  en: "Registers Hay as the folder handler for this Windows account, so \"Show in folder\" in other apps opens Hay too. Turn it off to undo it"
-  zh-TW: "將 Hay 登錄為這個 Windows 帳戶的資料夾開啟程式，其他程式的「在資料夾中顯示」也會開 Hay，關閉即還原"
-  zh-CN: "将 Hay 注册为这个 Windows 账户的文件夹打开程序，其他程序的“在文件夹中显示”也会打开 Hay，关闭即还原"
-  de: Registriert Hay als Ordner-Handler für dieses Windows-Konto, sodass „Im Ordner anzeigen“ in anderen Apps ebenfalls Hay öffnet. Zum Rückgängigmachen ausschalten
-  es: Registra Hay como controlador de carpetas de esta cuenta de Windows, de modo que «Mostrar en carpeta» en otras aplicaciones también abra Hay. Desactívelo para deshacerlo
-  pt-BR: "Registra o Hay como manipulador de pastas desta conta do Windows, para que \"Mostrar na pasta\" em outros aplicativos também abra o Hay. Desative para desfazer"
-  ja: この Windows アカウントのフォルダー ハンドラーとして Hay を登録し、他のアプリの「フォルダーを開く」でも Hay を開きます。オフにすると元に戻ります
-  ar: "تسجيل Hay كمعالج للمجلدات لحساب Windows هذا، لكي يفتح خيار \"إظهار في المجلد\" في التطبيقات الأخرى تطبيق Hay أيضًا. يمكنك إيقافه لإلغاء ذلك"
+  en: "Registers H-files as the folder handler for this Windows account, so \"Show in folder\" in other apps opens H-files too. Turn it off to undo it"
+  zh-TW: "將 H-files 登錄為這個 Windows 帳戶的資料夾開啟程式，其他程式的「在資料夾中顯示」也會開 H-files，關閉即還原"
+  zh-CN: "将 H-files 注册为这个 Windows 账户的文件夹打开程序，其他程序的“在文件夹中显示”也会打开 H-files，关闭即还原"
+  de: Registriert H-files als Ordner-Handler für dieses Windows-Konto, sodass „Im Ordner anzeigen“ in anderen Apps ebenfalls H-files öffnet. Zum Rückgängigmachen ausschalten
+  es: Registra H-files como controlador de carpetas de esta cuenta de Windows, de modo que «Mostrar en carpeta» en otras aplicaciones también abra H-files. Desactívelo para deshacerlo
+  pt-BR: "Registra o H-files como manipulador de pastas desta conta do Windows, para que \"Mostrar na pasta\" em outros aplicativos também abra o H-files. Desative para desfazer"
+  ja: この Windows アカウントのフォルダー ハンドラーとして H-files を登録し、他のアプリの「フォルダーを開く」でも H-files を開きます。オフにすると元に戻ります
+  ar: "تسجيل H-files كمعالج للمجلدات لحساب Windows هذا، لكي يفتح خيار \"إظهار في المجلد\" في التطبيقات الأخرى تطبيق H-files أيضًا. يمكنك إيقافه لإلغاء ذلك"
 settings.single_window:
   en: "Single window"
   zh-TW: "單一視窗"
@@ -3964,23 +3964,23 @@ settings.single_window:
   ja: シングル ウィンドウ
   ar: "نافذة واحدة"
 settings.single_window_desc:
-  en: "Folders from other apps, Win+E and starting Hay again add a tab to the window you used last. Off: each gets a new window"
-  zh-TW: "從其他程式開啟的資料夾、Win+E 和再次啟動 Hay 都加成最近使用視窗的分頁。關閉則每次都開新視窗"
-  zh-CN: "从其他程序打开的文件夹、Win+E 和再次启动 Hay 都加为最近使用窗口的标签页。关闭则每次都开新窗口"
-  de: "Ordner aus anderen Apps, Win+E und ein erneuter Start von Hay fügen dem zuletzt verwendeten Fenster eine Registerkarte hinzu. Aus: Jeweils ein neues Fenster"
-  es: "Las carpetas de otras aplicaciones, Win+E y volver a iniciar Hay añaden una pestaña a la última ventana usada. Desactivado: cada una abre una ventana nueva"
-  pt-BR: "Pastas de outros aplicativos, Win+E e iniciar o Hay novamente adicionam uma guia à última janela usada. Desativado: cada um abre uma nova janela"
-  ja: "他のアプリからのフォルダー、Win+E、Hay の再起動は、最後に使ったウィンドウにタブとして追加されます。オフ: それぞれ新しいウィンドウで開きます"
-  ar: "فتح المجلدات من تطبيقات أخرى، أو Win+E، أو تشغيل Hay مجددًا يضيف علامة تبويب إلى آخر نافذة مستخدمة. عند التعطيل: تفتح كل منها في نافذة جديدة"
+  en: "Folders from other apps, Win+E and starting H-files again add a tab to the window you used last. Off: each gets a new window"
+  zh-TW: "從其他程式開啟的資料夾、Win+E 和再次啟動 H-files 都加成最近使用視窗的分頁。關閉則每次都開新視窗"
+  zh-CN: "从其他程序打开的文件夹、Win+E 和再次启动 H-files 都加为最近使用窗口的标签页。关闭则每次都开新窗口"
+  de: "Ordner aus anderen Apps, Win+E und ein erneuter Start von H-files fügen dem zuletzt verwendeten Fenster eine Registerkarte hinzu. Aus: Jeweils ein neues Fenster"
+  es: "Las carpetas de otras aplicaciones, Win+E y volver a iniciar H-files añaden una pestaña a la última ventana usada. Desactivado: cada una abre una ventana nueva"
+  pt-BR: "Pastas de outros aplicativos, Win+E e iniciar o H-files novamente adicionam uma guia à última janela usada. Desativado: cada um abre uma nova janela"
+  ja: "他のアプリからのフォルダー、Win+E、H-files の再起動は、最後に使ったウィンドウにタブとして追加されます。オフ: それぞれ新しいウィンドウで開きます"
+  ar: "فتح المجلدات من تطبيقات أخرى، أو Win+E، أو تشغيل H-files مجددًا يضيف علامة تبويب إلى آخر نافذة مستخدمة. عند التعطيل: تفتح كل منها في نافذة جديدة"
 settings.win_e:
-  en: "Win+E and the File Explorer icon open Hay too"
-  zh-TW: "Win+E 和檔案總管圖示也開 Hay"
-  zh-CN: "Win+E 和文件资源管理器图标也打开 Hay"
-  de: Win+E und das Datei-Explorer-Symbol öffnen ebenfalls Hay
-  es: Win+E y el icono del Explorador de archivos también abren Hay
-  pt-BR: Win+E e o ícone do Explorador de Arquivos também abrem o Hay
-  ja: Win+E とエクスプローラーのアイコンでも Hay を開く
-  ar: "فتح Hay أيضًا عند الضغط على Win+E أو أيقونة مستكشف الملفات"
+  en: "Win+E and the File Explorer icon open H-files too"
+  zh-TW: "Win+E 和檔案總管圖示也開 H-files"
+  zh-CN: "Win+E 和文件资源管理器图标也打开 H-files"
+  de: Win+E und das Datei-Explorer-Symbol öffnen ebenfalls H-files
+  es: Win+E y el icono del Explorador de archivos también abren H-files
+  pt-BR: Win+E e o ícone do Explorador de Arquivos também abrem o H-files
+  ja: Win+E とエクスプローラーのアイコンでも H-files を開く
+  ar: "فتح H-files أيضًا عند الضغط على Win+E أو أيقونة مستكشف الملفات"
 settings.win_e_desc:
   en: "Off: File Explorer you start yourself stays File Explorer"
   zh-TW: "關閉時，自己開的檔案總管仍是檔案總管"
@@ -4333,14 +4333,14 @@ settings.about_owner:
   ja: "© Eng. Hayder Fuad — Phone/WhatsApp: +967776797221 — Email: asydalwr@gmail.com"
   ar: "© Eng. Hayder Fuad — Phone/WhatsApp: +967776797221 — Email: asydalwr@gmail.com"
 settings.about_legal:
-  en: "Hay is free software under the AGPL-3.0 and comes with no warranty."
-  zh-TW: "Hay 是採用 AGPL-3.0 授權的自由軟體，不提供任何擔保。"
-  zh-CN: "Hay 是采用 AGPL-3.0 许可证的自由软件，不提供任何担保。"
-  de: Hay ist freie Software unter der AGPL-3.0 und wird ohne Gewährleistung bereitgestellt.
-  es: Hay es software libre bajo la AGPL-3.0 y se ofrece sin garantía.
-  pt-BR: O Hay é software livre sob a AGPL-3.0 e não oferece nenhuma garantia.
-  ja: Hay は AGPL-3.0 に基づくフリーソフトウェアで、無保証です。
-  ar: "إن Hay هو برنامج حر بموجب ترخيص AGPL-3.0، ويأتي دون أي ضمان."
+  en: "H-files is free software under the AGPL-3.0 and comes with no warranty."
+  zh-TW: "H-files 是採用 AGPL-3.0 授權的自由軟體，不提供任何擔保。"
+  zh-CN: "H-files 是采用 AGPL-3.0 许可证的自由软件，不提供任何担保。"
+  de: H-files ist freie Software unter der AGPL-3.0 und wird ohne Gewährleistung bereitgestellt.
+  es: H-files es software libre bajo la AGPL-3.0 y se ofrece sin garantía.
+  pt-BR: O H-files é software livre sob a AGPL-3.0 e não oferece nenhuma garantia.
+  ja: H-files は AGPL-3.0 に基づくフリーソフトウェアで、無保証です。
+  ar: "إن H-files هو برنامج حر بموجب ترخيص AGPL-3.0، ويأتي دون أي ضمان."
 settings.source_code:
   en: "Source code"
   zh-TW: "原始碼"
@@ -4360,14 +4360,14 @@ settings.licenses:
   ja: ライセンス
   ar: "التراخيص"
 settings.star_on_github:
-  en: "Star Hay on GitHub"
-  zh-TW: "到 GitHub 幫 Hay 點星"
-  zh-CN: "到 GitHub 给 Hay 点星"
-  de: Hay auf GitHub einen Stern geben
-  es: Dar una estrella a Hay en GitHub
-  pt-BR: Dar uma estrela ao Hay no GitHub
-  ja: GitHub で Hay にスターを付ける
-  ar: "إضافة نجمة لـ Hay على GitHub"
+  en: "Star H-files on GitHub"
+  zh-TW: "到 GitHub 幫 H-files 點星"
+  zh-CN: "到 GitHub 给 H-files 点星"
+  de: H-files auf GitHub einen Stern geben
+  es: Dar una estrella a H-files en GitHub
+  pt-BR: Dar uma estrela ao H-files no GitHub
+  ja: GitHub で H-files にスターを付ける
+  ar: "إضافة نجمة لـ H-files على GitHub"
 settings.settings_file:
   en: Settings file
   zh-TW: 設定檔
@@ -4378,14 +4378,14 @@ settings.settings_file:
   ja: 設定ファイル
   ar: ملف الإعدادات
 settings.version:
-  en: "Hay %{version}"
-  zh-TW: "Hay %{version}"
-  zh-CN: "Hay %{version}"
-  de: Hay %{version}
-  es: Hay %{version}
-  pt-BR: Hay %{version}
-  ja: Hay %{version}
-  ar: "Hay %{version}"
+  en: "H-files %{version}"
+  zh-TW: "H-files %{version}"
+  zh-CN: "H-files %{version}"
+  de: H-files %{version}
+  es: H-files %{version}
+  pt-BR: H-files %{version}
+  ja: H-files %{version}
+  ar: "H-files %{version}"
 settings.open_folder:
   en: Show settings file
   zh-TW: 開啟設定檔位置
@@ -4632,14 +4632,14 @@ list.blank_disc:
   ja: このディスクは空白です
   ar: هذا القرص فارغ
 list.blank_disc_hint:
-  en: Hay can't burn discs yet.
-  zh-TW: Hay 還不能燒錄光碟。
-  zh-CN: Hay 暂时还不能刻录光盘。
-  de: Hay kann noch keine Discs brennen.
-  es: Hay todavía no puede grabar discos.
-  pt-BR: O Hay ainda não consegue gravar discos.
-  ja: Hay はまだディスクに書き込めません。
-  ar: لا يمكن لـ Hay حرق الأقراص بعد.
+  en: H-files can't burn discs yet.
+  zh-TW: H-files 還不能燒錄光碟。
+  zh-CN: H-files 暂时还不能刻录光盘。
+  de: H-files kann noch keine Discs brennen.
+  es: H-files todavía no puede grabar discos.
+  pt-BR: O H-files ainda não consegue gravar discos.
+  ja: H-files はまだディスクに書き込めません。
+  ar: لا يمكن لـ H-files حرق الأقراص بعد.
 list.burn_in_explorer:
   en: Burn with File Explorer
   zh-TW: 用檔案總管燒錄
@@ -5383,23 +5383,23 @@ settings.service:
   ja: ライブ更新 (バックグラウンド サービス)
   ar: تحديثات مباشرة (خدمة تعمل في الخلفية)
 settings.service_desc:
-  en: Catches up on changes made while Hay is closed and builds the index faster. Needs administrator approval.
-  zh-TW: Hay 關閉期間的變更也能補上，建索引也更快。需要系統管理員同意。
-  zh-CN: Hay 关闭期间的更改也能补上，建立索引也更快。需要管理员批准。
-  de: Holt Änderungen nach, die bei geschlossenem Hay erfolgten, und erstellt den Index schneller. Erfordert Administratorgenehmigung.
-  es: Se pone al día con los cambios hechos mientras Hay está cerrado y crea el índice más rápido. Requiere aprobación de administrador.
-  pt-BR: Recupera as alterações feitas enquanto o Hay está fechado e cria o índice mais rápido. Requer aprovação de administrador.
-  ja: Hay を閉じている間の変更を反映し、インデックスをより速く作成します。管理者の承認が必要です。
-  ar: يتتبع التغييرات التي تمت أثناء إغلاق Hay ويبني الفهرس بشكل أسرع. يتطلب موافقة المسؤول.
+  en: Catches up on changes made while H-files is closed and builds the index faster. Needs administrator approval.
+  zh-TW: H-files 關閉期間的變更也能補上，建索引也更快。需要系統管理員同意。
+  zh-CN: H-files 关闭期间的更改也能补上，建立索引也更快。需要管理员批准。
+  de: Holt Änderungen nach, die bei geschlossenem H-files erfolgten, und erstellt den Index schneller. Erfordert Administratorgenehmigung.
+  es: Se pone al día con los cambios hechos mientras H-files está cerrado y crea el índice más rápido. Requiere aprobación de administrador.
+  pt-BR: Recupera as alterações feitas enquanto o H-files está fechado e cria o índice mais rápido. Requer aprovação de administrador.
+  ja: H-files を閉じている間の変更を反映し、インデックスをより速く作成します。管理者の承認が必要です。
+  ar: يتتبع التغييرات التي تمت أثناء إغلاق H-files ويبني الفهرس بشكل أسرع. يتطلب موافقة المسؤول.
 settings.service_outdated:
-  en: "Installed with another version of Hay, so it misses this version's improvements. Update it to match; needs administrator approval."
-  zh-TW: "是用另一個版本的 Hay 安裝的，沒有這個版本的改進。請更新成相同版本；需要系統管理員同意。"
-  zh-CN: "是用另一个版本的 Hay 安装的，没有这个版本的改进。请更新成相同版本；需要管理员批准。"
-  de: Mit einer anderen Hay-Version installiert und deshalb ohne die Verbesserungen dieser Version. Aktualisieren Sie ihn; erfordert Administratorgenehmigung.
-  es: Instalado con otra versión de Hay, por lo que no tiene las mejoras de esta versión. Actualícelo para que coincida; requiere aprobación de administrador.
-  pt-BR: Instalado com outra versão do Hay, por isso não tem as melhorias desta versão. Atualize para corresponder; requer aprovação de administrador.
-  ja: 別のバージョンの Hay でインストールされているため、このバージョンの改善が反映されません。更新して合わせてください。管理者の承認が必要です。
-  ar: "تم تثبيتها مع إصدار آخر من Hay، لذا تفتقر إلى تحسينات هذا الإصدار. قم بتحديثها للتطابق؛ يتطلب موافقة المسؤول."
+  en: "Installed with another version of H-files, so it misses this version's improvements. Update it to match; needs administrator approval."
+  zh-TW: "是用另一個版本的 H-files 安裝的，沒有這個版本的改進。請更新成相同版本；需要系統管理員同意。"
+  zh-CN: "是用另一个版本的 H-files 安装的，没有这个版本的改进。请更新成相同版本；需要管理员批准。"
+  de: Mit einer anderen H-files-Version installiert und deshalb ohne die Verbesserungen dieser Version. Aktualisieren Sie ihn; erfordert Administratorgenehmigung.
+  es: Instalado con otra versión de H-files, por lo que no tiene las mejoras de esta versión. Actualícelo para que coincida; requiere aprobación de administrador.
+  pt-BR: Instalado com outra versão do H-files, por isso não tem as melhorias desta versão. Atualize para corresponder; requer aprovação de administrador.
+  ja: 別のバージョンの H-files でインストールされているため、このバージョンの改善が反映されません。更新して合わせてください。管理者の承認が必要です。
+  ar: "تم تثبيتها مع إصدار آخر من H-files، لذا تفتقر إلى تحسينات هذا الإصدار. قم بتحديثها للتطابق؛ يتطلب موافقة المسؤول."
 settings.service_update:
   en: Update
   zh-TW: 更新
@@ -6139,14 +6139,14 @@ net.key_changed_title:
   ja: "警告: サーバーのキーが変更されました"
   ar: "تحذير: تغير مفتاح الخادم"
 net.key_changed_body:
-  en: "%{host} no longer has the key Hay saw before. Someone may be intercepting the connection. Only continue if you know the server was reinstalled or its key replaced."
-  zh-TW: "%{host} 的金鑰和 Hay 先前看到的不同，可能有人在攔截連線。只有確定伺服器重灌或換過金鑰時才繼續。"
-  zh-CN: "%{host} 的密钥与 Hay 之前看到的不同，可能有人在拦截连接。只有确定服务器重装或更换过密钥时才继续。"
-  de: "%{host} hat nicht mehr den Schlüssel, den Hay zuvor gesehen hat. Möglicherweise fängt jemand die Verbindung ab. Fahren Sie nur fort, wenn Sie wissen, dass der Server neu installiert oder sein Schlüssel ersetzt wurde."
-  es: "%{host} ya no tiene la clave que Hay vio antes. Es posible que alguien esté interceptando la conexión. Continúe solo si sabe que el servidor se reinstaló o que su clave se reemplazó."
-  pt-BR: "%{host} não tem mais a chave que o Hay viu antes. Alguém pode estar interceptando a conexão. Continue somente se souber que o servidor foi reinstalado ou que a chave foi substituída."
-  ja: "%{host} は、Hay が以前確認したキーを使っていません。接続が傍受されている可能性があります。サーバーを再インストールした、またはキーを入れ替えたと分かっている場合のみ続行してください。"
-  ar: "لم يعد %{host} يملك المفتاح الذي رآه Hay سابقًا. قد يكون هناك من يعترض الاتصال. لا تتابع إلا إذا كنت تعلم أنه تم إعادة تثبيت الخادم أو استبدال مفتاحه."
+  en: "%{host} no longer has the key H-files saw before. Someone may be intercepting the connection. Only continue if you know the server was reinstalled or its key replaced."
+  zh-TW: "%{host} 的金鑰和 H-files 先前看到的不同，可能有人在攔截連線。只有確定伺服器重灌或換過金鑰時才繼續。"
+  zh-CN: "%{host} 的密钥与 H-files 之前看到的不同，可能有人在拦截连接。只有确定服务器重装或更换过密钥时才继续。"
+  de: "%{host} hat nicht mehr den Schlüssel, den H-files zuvor gesehen hat. Möglicherweise fängt jemand die Verbindung ab. Fahren Sie nur fort, wenn Sie wissen, dass der Server neu installiert oder sein Schlüssel ersetzt wurde."
+  es: "%{host} ya no tiene la clave que H-files vio antes. Es posible que alguien esté interceptando la conexión. Continúe solo si sabe que el servidor se reinstaló o que su clave se reemplazó."
+  pt-BR: "%{host} não tem mais a chave que o H-files viu antes. Alguém pode estar interceptando a conexão. Continue somente se souber que o servidor foi reinstalado ou que a chave foi substituída."
+  ja: "%{host} は、H-files が以前確認したキーを使っていません。接続が傍受されている可能性があります。サーバーを再インストールした、またはキーを入れ替えたと分かっている場合のみ続行してください。"
+  ar: "لم يعد %{host} يملك المفتاح الذي رآه H-files سابقًا. قد يكون هناك من يعترض الاتصال. لا تتابع إلا إذا كنت تعلم أنه تم إعادة تثبيت الخادم أو استبدال مفتاحه."
 net.key_replace:
   en: Replace key and connect
   zh-TW: 取代金鑰並連線
@@ -6220,32 +6220,32 @@ tray.open:
   ja: 新しいウィンドウ
   ar: نافذة جديدة
 tray.takeover:
-  en: Open folders in Hay
-  zh-TW: 用 Hay 開啟資料夾
-  zh-CN: 用 Hay 打开文件夹
-  de: Ordner in Hay öffnen
-  es: Abrir carpetas en Hay
-  pt-BR: Abrir pastas no Hay
-  ja: フォルダーを Hay で開く
-  ar: فتح المجلدات في Hay
+  en: Open folders in H-files
+  zh-TW: 用 H-files 開啟資料夾
+  zh-CN: 用 H-files 打开文件夹
+  de: Ordner in H-files öffnen
+  es: Abrir carpetas en H-files
+  pt-BR: Abrir pastas no H-files
+  ja: フォルダーを H-files で開く
+  ar: فتح المجلدات في H-files
 tray.quit:
-  en: Quit Hay
-  zh-TW: 結束 Hay
-  zh-CN: 退出 Hay
-  de: Hay beenden
-  es: Salir de Hay
-  pt-BR: Sair do Hay
-  ja: Hay を終了
-  ar: إنهاء Hay
+  en: Quit H-files
+  zh-TW: 結束 H-files
+  zh-CN: 退出 H-files
+  de: H-files beenden
+  es: Salir de H-files
+  pt-BR: Sair do H-files
+  ja: H-files を終了
+  ar: إنهاء H-files
 tray.update:
-  en: "Update to Hay %{version}"
-  zh-TW: "更新到 Hay %{version}"
-  zh-CN: "更新到 Hay %{version}"
-  de: Auf Hay %{version} aktualisieren
-  es: Actualizar a Hay %{version}
-  pt-BR: Atualizar para o Hay %{version}
-  ja: Hay %{version} に更新
-  ar: "التحديث إلى Hay %{version}"
+  en: "Update to H-files %{version}"
+  zh-TW: "更新到 H-files %{version}"
+  zh-CN: "更新到 H-files %{version}"
+  de: Auf H-files %{version} aktualisieren
+  es: Actualizar a H-files %{version}
+  pt-BR: Atualizar para o H-files %{version}
+  ja: H-files %{version} に更新
+  ar: "التحديث إلى H-files %{version}"
 menu.host_blocked:
   en: "The Windows menu was blocked (usually by antivirus)"
   zh-TW: "Windows 選單遭到封鎖（通常是防毒軟體）"
@@ -6843,14 +6843,14 @@ ops.virtual_failed:
   ja: "取得元のプログラムから「%{name}」を取得できませんでした: %{error}"
   ar: "تعذر الحصول على \"%{name}\" من البرنامج المصدر: %{error}"
 ops.crashed:
-  en: "Something went wrong inside Hay; nothing more was done"
-  zh-TW: "Hay 內部發生錯誤，已停止這項作業"
-  zh-CN: "Hay 内部出错，已停止此操作"
-  de: In Hay ist etwas schiefgelaufen; es wurde nichts weiter getan
-  es: Algo falló dentro de Hay; no se hizo nada más
-  pt-BR: Algo deu errado dentro do Hay; nada mais foi feito
-  ja: Hay 内部で問題が発生しました。それ以降の処理は行われていません
-  ar: "حدث خطأ ما داخل Hay؛ لم يتم تنفيذ أي إجراء آخر"
+  en: "Something went wrong inside H-files; nothing more was done"
+  zh-TW: "H-files 內部發生錯誤，已停止這項作業"
+  zh-CN: "H-files 内部出错，已停止此操作"
+  de: In H-files ist etwas schiefgelaufen; es wurde nichts weiter getan
+  es: Algo falló dentro de H-files; no se hizo nada más
+  pt-BR: Algo deu errado dentro do H-files; nada mais foi feito
+  ja: H-files 内部で問題が発生しました。それ以降の処理は行われていません
+  ar: "حدث خطأ ما داخل H-files؛ لم يتم تنفيذ أي إجراء آخر"
 error.command_failed:
   en: "Couldn't run “%{name}”: %{error}"
   zh-TW: 無法執行「%{name}」：%{error}
@@ -7097,14 +7097,14 @@ clip.empty:
   ja: クリップボードにファイルがありません
   ar: لا توجد ملفات في الحافظة
 clip.remote_too_large:
-  en: More than 512 MB can't be downloaded for the clipboard. Drag the items into a folder in Hay instead
-  zh-TW: 超過 512 MB 無法下載到剪貼簿，請改成把項目拖曳到 Hay 裡的資料夾
-  zh-CN: 超过 512 MB 无法下载到剪贴板，请改为把项目拖动到 Hay 中的文件夹
-  de: Mehr als 512 MB können nicht für die Zwischenablage heruntergeladen werden. Ziehen Sie die Elemente stattdessen in einen Ordner in Hay
-  es: No se pueden descargar más de 512 MB para el Portapapeles. Arrastre los elementos a una carpeta de Hay
-  pt-BR: Não é possível baixar mais de 512 MB para a área de transferência. Arraste os itens para uma pasta no Hay
-  ja: 512 MB を超えるとクリップボード用にダウンロードできません。項目を Hay のフォルダーにドラッグしてください
-  ar: لا يمكن تنزيل أكثر من 512 ميجابايت للحافظة. اسحب العناصر إلى مجلد في Hay بدلاً من ذلك
+  en: More than 512 MB can't be downloaded for the clipboard. Drag the items into a folder in H-files instead
+  zh-TW: 超過 512 MB 無法下載到剪貼簿，請改成把項目拖曳到 H-files 裡的資料夾
+  zh-CN: 超过 512 MB 无法下载到剪贴板，请改为把项目拖动到 H-files 中的文件夹
+  de: Mehr als 512 MB können nicht für die Zwischenablage heruntergeladen werden. Ziehen Sie die Elemente stattdessen in einen Ordner in H-files
+  es: No se pueden descargar más de 512 MB para el Portapapeles. Arrastre los elementos a una carpeta de H-files
+  pt-BR: Não é possível baixar mais de 512 MB para a área de transferência. Arraste os itens para uma pasta no H-files
+  ja: 512 MB を超えるとクリップボード用にダウンロードできません。項目を H-files のフォルダーにドラッグしてください
+  ar: لا يمكن تنزيل أكثر من 512 ميجابايت للحافظة. اسحب العناصر إلى مجلد في H-files بدلاً من ذلك
 clip.busy:
   en: The clipboard is being used by another program
   zh-TW: 剪貼簿正被其他程式使用
@@ -8736,14 +8736,14 @@ search.index_live:
   ja: "PC: %{count} 個の項目 · ライブ"
   ar: "هذا الكمبيوتر الشخصي: %{count} من العناصر · مباشر"
 search.service_install:
-  en: "Live updates: install a background service so changes made while Hay is closed are picked up too (needs administrator approval)"
-  zh-TW: "即時更新：安裝背景服務，Hay 關閉期間的變更也能補上（需要系統管理員同意）"
-  zh-CN: "实时更新：安装后台服务，Hay 关闭期间的更改也能补上（需要管理员批准）"
-  de: "Live-Updates: Installieren Sie einen Hintergrunddienst, damit auch Änderungen bei geschlossenem Hay erfasst werden (erfordert Administratorgenehmigung)"
-  es: "Actualizaciones en vivo: instale un servicio en segundo plano para detectar también los cambios hechos con Hay cerrado (requiere aprobación de administrador)"
-  pt-BR: "Atualizações em tempo real: instale um serviço em segundo plano para captar também as alterações feitas com o Hay fechado (requer aprovação de administrador)"
-  ja: "ライブ更新: バックグラウンド サービスをインストールすると、Hay を閉じている間の変更も反映されます（管理者の承認が必要）"
-  ar: "التحديثات المباشرة: تثبيت خدمة في الخلفية لرصد التغييرات التي تتم أثناء إغلاق Hay أيضًا (يتطلب موافقة المسؤول)"
+  en: "Live updates: install a background service so changes made while H-files is closed are picked up too (needs administrator approval)"
+  zh-TW: "即時更新：安裝背景服務，H-files 關閉期間的變更也能補上（需要系統管理員同意）"
+  zh-CN: "实时更新：安装后台服务，H-files 关闭期间的更改也能补上（需要管理员批准）"
+  de: "Live-Updates: Installieren Sie einen Hintergrunddienst, damit auch Änderungen bei geschlossenem H-files erfasst werden (erfordert Administratorgenehmigung)"
+  es: "Actualizaciones en vivo: instale un servicio en segundo plano para detectar también los cambios hechos con H-files cerrado (requiere aprobación de administrador)"
+  pt-BR: "Atualizações em tempo real: instale um serviço em segundo plano para captar também as alterações feitas com o H-files fechado (requer aprovação de administrador)"
+  ja: "ライブ更新: バックグラウンド サービスをインストールすると、H-files を閉じている間の変更も反映されます（管理者の承認が必要）"
+  ar: "التحديثات المباشرة: تثبيت خدمة في الخلفية لرصد التغييرات التي تتم أثناء إغلاق H-files أيضًا (يتطلب موافقة المسؤول)"
 search.service_live:
   en: "Updating live. Click to remove the background service."
   zh-TW: "即時更新中。按一下移除背景服務。"
@@ -10793,23 +10793,23 @@ preview.sheets_n_other:
 
 # ─── Start menu (Settings > Startup, first-run card)
 settings.start_menu:
-  en: "Show Hay in the Start menu"
-  zh-TW: "在開始功能表顯示 Hay"
-  zh-CN: "在开始菜单中显示 Hay"
-  de: Hay im Startmenü anzeigen
-  es: Mostrar Hay en el menú Inicio
-  pt-BR: Mostrar o Hay no menu Iniciar
-  ja: スタート メニューに Hay を表示
-  ar: "إظهار Hay في قائمة \"ابدأ\""
+  en: "Show H-files in the Start menu"
+  zh-TW: "在開始功能表顯示 H-files"
+  zh-CN: "在开始菜单中显示 H-files"
+  de: H-files im Startmenü anzeigen
+  es: Mostrar H-files en el menú Inicio
+  pt-BR: Mostrar o H-files no menu Iniciar
+  ja: スタート メニューに H-files を表示
+  ar: "إظهار H-files في قائمة \"ابدأ\""
 settings.start_menu_desc:
-  en: "A shortcut in your Start menu folder; follows Hay if you move it"
-  zh-TW: "在開始功能表資料夾放一個捷徑；搬動 Hay 時會跟著更新"
-  zh-CN: "在开始菜单文件夹放一个快捷方式；移动 Hay 后会自动更新"
-  de: Eine Verknüpfung in Ihrem Startmenüordner; folgt Hay, wenn Sie es verschieben
-  es: Un acceso directo en la carpeta del menú Inicio; sigue a Hay si lo mueve
-  pt-BR: Um atalho na pasta do menu Iniciar; acompanha o Hay se você o mover
-  ja: スタート メニュー フォルダーにショートカットを作成します。Hay を移動しても追従します
-  ar: "اختصار في مجلد قائمة \"ابدأ\"؛ سينتقل مع Hay إذا قمت بنقله"
+  en: "A shortcut in your Start menu folder; follows H-files if you move it"
+  zh-TW: "在開始功能表資料夾放一個捷徑；搬動 H-files 時會跟著更新"
+  zh-CN: "在开始菜单文件夹放一个快捷方式；移动 H-files 后会自动更新"
+  de: Eine Verknüpfung in Ihrem Startmenüordner; folgt H-files, wenn Sie es verschieben
+  es: Un acceso directo en la carpeta del menú Inicio; sigue a H-files si lo mueve
+  pt-BR: Um atalho na pasta do menu Iniciar; acompanha o H-files se você o mover
+  ja: スタート メニュー フォルダーにショートカットを作成します。H-files を移動しても追従します
+  ar: "اختصار في مجلد قائمة \"ابدأ\"؛ سينتقل مع H-files إذا قمت بنقله"
 welcome.later_hint:
   en: "You can change this later in Settings › Startup"
   zh-TW: "之後可以在 設定 › 啟動 更改"
@@ -10822,14 +10822,14 @@ welcome.later_hint:
 
 # ─── Setup guide (first run, Settings > About, command palette)
 onboarding.welcome:
-  en: "Welcome to Hay"
-  zh-TW: "歡迎使用 Hay"
-  zh-CN: "欢迎使用 Hay"
-  de: "Willkommen bei Hay"
-  es: "Le damos la bienvenida a Hay"
-  pt-BR: "Boas-vindas ao Hay"
-  ja: "Hay へようこそ"
-  ar: "مرحبًا بك في Hay"
+  en: "Welcome to H-files"
+  zh-TW: "歡迎使用 H-files"
+  zh-CN: "欢迎使用 H-files"
+  de: "Willkommen bei H-files"
+  es: "Le damos la bienvenida a H-files"
+  pt-BR: "Boas-vindas ao H-files"
+  ja: "H-files へようこそ"
+  ar: "مرحبًا بك في H-files"
 onboarding.step:
   en: "Step %{n} of %{total}"
   zh-TW: "第 %{n} 步，共 %{total} 步"
@@ -10849,14 +10849,14 @@ onboarding.source_title:
   ja: "これまで使っていたファイル マネージャーは?"
   ar: "ما التطبيق الذي اعتدت استخدامه؟"
 onboarding.source_desc:
-  en: "Hay can work the way you're used to. Everything can be changed later in Settings."
-  zh-TW: "Hay 可以照你習慣的方式運作。之後都能在設定裡更改。"
-  zh-CN: "Hay 可以按你习惯的方式工作。之后都能在设置中更改。"
-  de: "Hay kann so arbeiten, wie Sie es gewohnt sind. Alles lässt sich später in den Einstellungen ändern."
-  es: "Hay puede funcionar como está acostumbrado. Puede cambiarlo todo más tarde en Configuración."
-  pt-BR: "O Hay pode funcionar do jeito que você está acostumado. Tudo pode ser mudado depois em Configurações."
+  en: "H-files can work the way you're used to. Everything can be changed later in Settings."
+  zh-TW: "H-files 可以照你習慣的方式運作。之後都能在設定裡更改。"
+  zh-CN: "H-files 可以按你习惯的方式工作。之后都能在设置中更改。"
+  de: "H-files kann so arbeiten, wie Sie es gewohnt sind. Alles lässt sich später in den Einstellungen ändern."
+  es: "H-files puede funcionar como está acostumbrado. Puede cambiarlo todo más tarde en Configuración."
+  pt-BR: "O H-files pode funcionar do jeito que você está acostumado. Tudo pode ser mudado depois em Configurações."
   ja: "使い慣れた動作に合わせられます。あとから [設定] ですべて変更できます。"
-  ar: "يمكن لـ Hay العمل بالطريقة التي اعتدت عليها. يمكنك تغيير كل شيء لاحقًا في الإعدادات."
+  ar: "يمكن لـ H-files العمل بالطريقة التي اعتدت عليها. يمكنك تغيير كل شيء لاحقًا في الإعدادات."
 onboarding.from_explorer:
   en: "Windows File Explorer"
   zh-TW: "Windows 檔案總管"
@@ -10867,14 +10867,14 @@ onboarding.from_explorer:
   ja: "Windows エクスプローラー"
   ar: "مستكشف ملفات Windows"
 onboarding.pick_hint:
-  en: "Or go on with Hay's own defaults."
-  zh-TW: "也可以直接用 Hay 的預設值繼續。"
-  zh-CN: "也可以直接使用 Hay 的默认设置继续。"
-  de: "Oder fahren Sie mit den Standardeinstellungen von Hay fort."
-  es: "O continúe con los valores predeterminados de Hay."
-  pt-BR: "Ou continue com os padrões do próprio Hay."
-  ja: "Hay の既定の設定のまま進むこともできます。"
-  ar: "أو المتابعة باستخدام الإعدادات الافتراضية الخاصة بـ Hay."
+  en: "Or go on with H-files's own defaults."
+  zh-TW: "也可以直接用 H-files 的預設值繼續。"
+  zh-CN: "也可以直接使用 H-files 的默认设置继续。"
+  de: "Oder fahren Sie mit den Standardeinstellungen von H-files fort."
+  es: "O continúe con los valores predeterminados de H-files."
+  pt-BR: "Ou continue com os padrões do próprio H-files."
+  ja: "H-files の既定の設定のまま進むこともできます。"
+  ar: "أو المتابعة باستخدام الإعدادات الافتراضية الخاصة بـ H-files."
 onboarding.changes:
   en: "Next changes:"
   zh-TW: "按「下一步」後會變更："
@@ -10885,14 +10885,14 @@ onboarding.changes:
   ja: "[次へ] で変わる設定:"
   ar: "التغييرات التالية:"
 onboarding.no_changes:
-  en: "Hay already works this way."
-  zh-TW: "Hay 已經是這樣設定了。"
-  zh-CN: "Hay 已经是这样设置的。"
-  de: "Hay ist bereits so eingestellt."
-  es: "Hay ya funciona así."
-  pt-BR: "O Hay já funciona assim."
-  ja: "Hay はすでにこの設定です。"
-  ar: "يعمل Hay بالفعل بهذه الطريقة."
+  en: "H-files already works this way."
+  zh-TW: "H-files 已經是這樣設定了。"
+  zh-CN: "H-files 已经是这样设置的。"
+  de: "H-files ist bereits so eingestellt."
+  es: "H-files ya funciona así."
+  pt-BR: "O H-files já funciona assim."
+  ja: "H-files はすでにこの設定です。"
+  ar: "يعمل H-files بالفعل بهذه الطريقة."
 onboarding.column:
   en: "%{name} column"
   zh-TW: "「%{name}」欄"
@@ -10939,23 +10939,23 @@ onboarding.look_desc:
   ja: "選ぶとすぐに反映されます。"
   ar: "تظهر التغييرات فورًا."
 onboarding.connect_title:
-  en: "Open folders in Hay?"
-  zh-TW: "要用 Hay 開啟資料夾嗎？"
-  zh-CN: "要用 Hay 打开文件夹吗？"
-  de: "Ordner in Hay öffnen?"
-  es: "¿Abrir carpetas en Hay?"
-  pt-BR: "Abrir pastas no Hay?"
-  ja: "フォルダーを Hay で開きますか?"
-  ar: "فتح المجلدات في Hay؟"
+  en: "Open folders in H-files?"
+  zh-TW: "要用 H-files 開啟資料夾嗎？"
+  zh-CN: "要用 H-files 打开文件夹吗？"
+  de: "Ordner in H-files öffnen?"
+  es: "¿Abrir carpetas en H-files?"
+  pt-BR: "Abrir pastas no H-files?"
+  ja: "フォルダーを H-files で開きますか?"
+  ar: "فتح المجلدات في H-files؟"
 onboarding.connect_desc:
-  en: "Choose how much of File Explorer's work Hay takes on."
-  zh-TW: "選擇要讓 Hay 接手多少檔案總管的工作。"
-  zh-CN: "选择让 Hay 接手多少文件资源管理器的工作。"
-  de: "Wählen Sie, wie viel Hay vom Datei-Explorer übernimmt."
-  es: "Elija cuánto del trabajo del Explorador de archivos asume Hay."
-  pt-BR: "Escolha quanto do trabalho do Explorador de Arquivos o Hay assume."
-  ja: "エクスプローラーの役割をどこまで Hay に任せるかを選びます。"
-  ar: "اختر مقدار العمل الذي يتولاه Hay بدلاً من مستكشف الملفات."
+  en: "Choose how much of File Explorer's work H-files takes on."
+  zh-TW: "選擇要讓 H-files 接手多少檔案總管的工作。"
+  zh-CN: "选择让 H-files 接手多少文件资源管理器的工作。"
+  de: "Wählen Sie, wie viel H-files vom Datei-Explorer übernimmt."
+  es: "Elija cuánto del trabajo del Explorador de archivos asume H-files."
+  pt-BR: "Escolha quanto do trabalho do Explorador de Arquivos o H-files assume."
+  ja: "エクスプローラーの役割をどこまで H-files に任せるかを選びます。"
+  ar: "اختر مقدار العمل الذي يتولاه H-files بدلاً من مستكشف الملفات."
 onboarding.takeover_off:
   en: "Keep File Explorer"
   zh-TW: "繼續用檔案總管"
@@ -10966,23 +10966,23 @@ onboarding.takeover_off:
   ja: "エクスプローラーのまま"
   ar: "الاحتفاظ بمستكشف الملفات"
 onboarding.takeover_off_desc:
-  en: "Hay opens only when you start it"
-  zh-TW: "只有你自己啟動時才開 Hay"
-  zh-CN: "只有你自己启动时才打开 Hay"
-  de: "Hay öffnet sich nur, wenn Sie es starten"
-  es: "Hay solo se abre cuando usted lo inicia"
-  pt-BR: "O Hay só abre quando você o inicia"
-  ja: "Hay は自分で起動したときだけ開きます"
-  ar: "يفتح Hay فقط عند تشغيله"
+  en: "H-files opens only when you start it"
+  zh-TW: "只有你自己啟動時才開 H-files"
+  zh-CN: "只有你自己启动时才打开 H-files"
+  de: "H-files öffnet sich nur, wenn Sie es starten"
+  es: "H-files solo se abre cuando usted lo inicia"
+  pt-BR: "O H-files só abre quando você o inicia"
+  ja: "H-files は自分で起動したときだけ開きます"
+  ar: "يفتح H-files فقط عند تشغيله"
 onboarding.takeover_folders_desc:
-  en: "Folders from other apps open in Hay"
-  zh-TW: "其他程式開的資料夾改用 Hay 開啟"
-  zh-CN: "其他程序打开的文件夹改用 Hay 打开"
-  de: "Ordner aus anderen Apps öffnen sich in Hay"
-  es: "Las carpetas de otras aplicaciones se abren en Hay"
-  pt-BR: "Pastas de outros apps abrem no Hay"
-  ja: "ほかのアプリのフォルダーを Hay で開きます"
-  ar: "تفتح المجلدات من التطبيقات الأخرى في Hay"
+  en: "Folders from other apps open in H-files"
+  zh-TW: "其他程式開的資料夾改用 H-files 開啟"
+  zh-CN: "其他程序打开的文件夹改用 H-files 打开"
+  de: "Ordner aus anderen Apps öffnen sich in H-files"
+  es: "Las carpetas de otras aplicaciones se abren en H-files"
+  pt-BR: "Pastas de outros apps abrem no H-files"
+  ja: "ほかのアプリのフォルダーを H-files で開きます"
+  ar: "تفتح المجلدات من التطبيقات الأخرى في H-files"
 onboarding.takeover_all:
   en: "Also Win+E"
   zh-TW: "連 Win+E 也是"
@@ -10993,23 +10993,23 @@ onboarding.takeover_all:
   ja: "Win+E も"
   ar: "وكذلك Win+E"
 onboarding.takeover_all_desc:
-  en: "Win+E and the File Explorer icon open Hay too"
-  zh-TW: "Win+E 和檔案總管圖示也開 Hay"
-  zh-CN: "Win+E 和文件资源管理器图标也打开 Hay"
-  de: "Win+E und das Datei-Explorer-Symbol öffnen ebenfalls Hay"
-  es: "Win+E y el icono del Explorador también abren Hay"
-  pt-BR: "Win+E e o ícone do Explorador também abrem o Hay"
-  ja: "Win+E とエクスプローラーのアイコンでも Hay を開きます"
-  ar: "يفتح الاختصار Win+E وأيقونة مستكشف الملفات برنامج Hay أيضًا"
+  en: "Win+E and the File Explorer icon open H-files too"
+  zh-TW: "Win+E 和檔案總管圖示也開 H-files"
+  zh-CN: "Win+E 和文件资源管理器图标也打开 H-files"
+  de: "Win+E und das Datei-Explorer-Symbol öffnen ebenfalls H-files"
+  es: "Win+E y el icono del Explorador también abren H-files"
+  pt-BR: "Win+E e o ícone do Explorador também abrem o H-files"
+  ja: "Win+E とエクスプローラーのアイコンでも H-files を開きます"
+  ar: "يفتح الاختصار Win+E وأيقونة مستكشف الملفات برنامج H-files أيضًا"
 onboarding.registry_note:
-  en: "Hay registers itself for your account only, under HKEY_CURRENT_USER\\Software\\Classes. Turning it off puts back exactly what was there."
-  zh-TW: "Hay 只為你的帳戶登錄，位置在 HKEY_CURRENT_USER\\Software\\Classes。關閉時會原樣還原。"
-  zh-CN: "Hay 只为你的账户注册，位置在 HKEY_CURRENT_USER\\Software\\Classes。关闭时会原样还原。"
-  de: "Hay registriert sich nur für Ihr Konto unter HKEY_CURRENT_USER\\Software\\Classes. Beim Ausschalten wird genau der vorherige Zustand wiederhergestellt."
-  es: "Hay se registra solo para su cuenta, en HKEY_CURRENT_USER\\Software\\Classes. Al desactivarlo se restaura exactamente lo que había."
-  pt-BR: "O Hay se registra só para a sua conta, em HKEY_CURRENT_USER\\Software\\Classes. Ao desativar, tudo volta exatamente como estava."
-  ja: "Hay は HKEY_CURRENT_USER\\Software\\Classes に、このアカウントだけを対象に登録します。オフにすると元の状態にそのまま戻ります。"
-  ar: "يسجل Hay نفسه لحسابك فقط، ضمن HKEY_CURRENT_USER\\Software\\Classes. وإيقاف تشغيله يعيد الوضع تمامًا كما كان."
+  en: "H-files registers itself for your account only, under HKEY_CURRENT_USER\\Software\\Classes. Turning it off puts back exactly what was there."
+  zh-TW: "H-files 只為你的帳戶登錄，位置在 HKEY_CURRENT_USER\\Software\\Classes。關閉時會原樣還原。"
+  zh-CN: "H-files 只为你的账户注册，位置在 HKEY_CURRENT_USER\\Software\\Classes。关闭时会原样还原。"
+  de: "H-files registriert sich nur für Ihr Konto unter HKEY_CURRENT_USER\\Software\\Classes. Beim Ausschalten wird genau der vorherige Zustand wiederhergestellt."
+  es: "H-files se registra solo para su cuenta, en HKEY_CURRENT_USER\\Software\\Classes. Al desactivarlo se restaura exactamente lo que había."
+  pt-BR: "O H-files se registra só para a sua conta, em HKEY_CURRENT_USER\\Software\\Classes. Ao desativar, tudo volta exatamente como estava."
+  ja: "H-files は HKEY_CURRENT_USER\\Software\\Classes に、このアカウントだけを対象に登録します。オフにすると元の状態にそのまま戻ります。"
+  ar: "يسجل H-files نفسه لحسابك فقط، ضمن HKEY_CURRENT_USER\\Software\\Classes. وإيقاف تشغيله يعيد الوضع تمامًا كما كان."
 onboarding.registry_none:
   en: "Nothing changes in Windows."
   zh-TW: "不會變更 Windows 的任何設定。"
@@ -11020,14 +11020,14 @@ onboarding.registry_none:
   ja: "Windows の設定は何も変わりません。"
   ar: "لن يتغير أي شيء في Windows."
 onboarding.background_needed:
-  en: "Needed to open folders in Hay"
-  zh-TW: "用 Hay 開啟資料夾時必須開著"
-  zh-CN: "用 Hay 打开文件夹时必须开启"
-  de: "Nötig, um Ordner in Hay zu öffnen"
-  es: "Necesario para abrir carpetas en Hay"
-  pt-BR: "Necessário para abrir pastas no Hay"
-  ja: "フォルダーを Hay で開くには必要です"
-  ar: "مطلوب لفتح المجلدات في Hay"
+  en: "Needed to open folders in H-files"
+  zh-TW: "用 H-files 開啟資料夾時必須開著"
+  zh-CN: "用 H-files 打开文件夹时必须开启"
+  de: "Nötig, um Ordner in H-files zu öffnen"
+  es: "Necesario para abrir carpetas en H-files"
+  pt-BR: "Necessário para abrir pastas no H-files"
+  ja: "フォルダーを H-files で開くには必要です"
+  ar: "مطلوب لفتح المجلدات في H-files"
 onboarding.pins_title:
   en: "Bring your Quick access folders"
   zh-TW: "帶入快速存取的資料夾"
@@ -11119,14 +11119,14 @@ onboarding.whats_new_title:
   ja: "新機能: セットアップ ガイド"
   ar: "جديد: دليل الإعداد"
 onboarding.whats_new_body:
-  en: "Tell Hay which file manager you used before, pick a look, and choose whether Hay opens your folders."
-  zh-TW: "告訴 Hay 你之前用的檔案管理工具、選擇外觀，並決定是否用 Hay 開啟資料夾。"
-  zh-CN: "告诉 Hay 你之前用的文件管理器、选择外观，并决定是否用 Hay 打开文件夹。"
-  de: "Sagen Sie Hay, welchen Dateimanager Sie bisher benutzt haben, wählen Sie das Aussehen und ob Hay Ihre Ordner öffnet."
-  es: "Indique a Hay qué administrador de archivos usaba, elija una apariencia y decida si Hay abre sus carpetas."
-  pt-BR: "Diga ao Hay qual gerenciador de arquivos você usava, escolha a aparência e decida se o Hay abre suas pastas."
-  ja: "これまでのファイル マネージャーを選び、外観を決めて、フォルダーを Hay で開くかどうかを選べます。"
-  ar: "أخبر Hay بمدير الملفات الذي كنت تستخدمه سابقًا، واختر مظهرًا، وحدد ما إذا كان Hay سيفتح مجلداتك."
+  en: "Tell H-files which file manager you used before, pick a look, and choose whether H-files opens your folders."
+  zh-TW: "告訴 H-files 你之前用的檔案管理工具、選擇外觀，並決定是否用 H-files 開啟資料夾。"
+  zh-CN: "告诉 H-files 你之前用的文件管理器、选择外观，并决定是否用 H-files 打开文件夹。"
+  de: "Sagen Sie H-files, welchen Dateimanager Sie bisher benutzt haben, wählen Sie das Aussehen und ob H-files Ihre Ordner öffnet."
+  es: "Indique a H-files qué administrador de archivos usaba, elija una apariencia y decida si H-files abre sus carpetas."
+  pt-BR: "Diga ao H-files qual gerenciador de arquivos você usava, escolha a aparência e decida se o H-files abre suas pastas."
+  ja: "これまでのファイル マネージャーを選び、外観を決めて、フォルダーを H-files で開くかどうかを選べます。"
+  ar: "أخبر H-files بمدير الملفات الذي كنت تستخدمه سابقًا، واختر مظهرًا، وحدد ما إذا كان H-files سيفتح مجلداتك."
 onboarding.whats_new_open:
   en: "Open the guide"
   zh-TW: "開啟導覽"
@@ -11146,14 +11146,14 @@ onboarding.settings_title:
   ja: "セットアップ ガイド"
   ar: "دليل الإعداد"
 onboarding.settings_desc:
-  en: "Where you're coming from, the look, and how Hay opens folders"
-  zh-TW: "之前用的工具、外觀，以及 Hay 如何開啟資料夾"
-  zh-CN: "之前用的工具、外观，以及 Hay 如何打开文件夹"
-  de: "Bisheriger Dateimanager, Aussehen und wie Hay Ordner öffnet"
-  es: "De dónde viene, la apariencia y cómo abre Hay las carpetas"
-  pt-BR: "De onde você vem, a aparência e como o Hay abre pastas"
-  ja: "以前のツール、外観、Hay でフォルダーを開く方法"
-  ar: "برنامجك السابق، والمظهر، وكيفية فتح Hay للمجلدات"
+  en: "Where you're coming from, the look, and how H-files opens folders"
+  zh-TW: "之前用的工具、外觀，以及 H-files 如何開啟資料夾"
+  zh-CN: "之前用的工具、外观，以及 H-files 如何打开文件夹"
+  de: "Bisheriger Dateimanager, Aussehen und wie H-files Ordner öffnet"
+  es: "De dónde viene, la apariencia y cómo abre H-files las carpetas"
+  pt-BR: "De onde você vem, a aparência e como o H-files abre pastas"
+  ja: "以前のツール、外観、H-files でフォルダーを開く方法"
+  ar: "برنامجك السابق، والمظهر، وكيفية فتح H-files للمجلدات"
 onboarding.settings_open:
   en: "Open"
   zh-TW: "開啟"
@@ -11166,14 +11166,14 @@ onboarding.settings_open:
 
 # ─── Uninstall (Settings > About, hay --uninstall)
 uninstall.title:
-  en: "Remove Hay from this PC"
-  zh-TW: "從這台電腦移除 Hay"
-  zh-CN: "从这台电脑卸载 Hay"
-  de: Hay von diesem PC entfernen
-  es: Quitar Hay de este equipo
-  pt-BR: Remover o Hay deste computador
-  ja: この PC から Hay を削除
-  ar: "إزالة Hay من هذا الكمبيوتر"
+  en: "Remove H-files from this PC"
+  zh-TW: "從這台電腦移除 H-files"
+  zh-CN: "从这台电脑卸载 H-files"
+  de: H-files von diesem PC entfernen
+  es: Quitar H-files de este equipo
+  pt-BR: Remover o H-files deste computador
+  ja: この PC から H-files を削除
+  ar: "إزالة H-files من هذا الكمبيوتر"
 uninstall.desc:
   en: "Removes the program, its shortcuts and everything it saved"
   zh-TW: "移除程式、捷徑和它存下的所有資料"
@@ -11193,14 +11193,14 @@ uninstall.button:
   ja: 削除…
   ar: "إزالة…"
 uninstall.confirm_title:
-  en: "Remove Hay from this PC?"
-  zh-TW: "要從這台電腦移除 Hay 嗎？"
-  zh-CN: "要从这台电脑卸载 Hay 吗？"
-  de: Hay von diesem PC entfernen?
-  es: "¿Quitar Hay de este equipo?"
-  pt-BR: Remover o Hay deste computador?
-  ja: この PC から Hay を削除しますか?
-  ar: "إزالة Hay من هذا الكمبيوتر؟"
+  en: "Remove H-files from this PC?"
+  zh-TW: "要從這台電腦移除 H-files 嗎？"
+  zh-CN: "要从这台电脑卸载 H-files 吗？"
+  de: H-files von diesem PC entfernen?
+  es: "¿Quitar H-files de este equipo?"
+  pt-BR: Remover o H-files deste computador?
+  ja: この PC から H-files を削除しますか?
+  ar: "إزالة H-files من هذا الكمبيوتر؟"
 uninstall.intro:
   en: "This removes:"
   zh-TW: "會移除："
@@ -11238,23 +11238,23 @@ uninstall.uac_note:
   ja: 検索サービスを削除するため、Windows が管理者の承認を求めます。
   ar: "سيطالب Windows بموافقة المسؤول لإزالة خدمة البحث."
 uninstall.closes_note:
-  en: "Hay closes now, finishes in the background and then shows what was removed."
-  zh-TW: "Hay 會先關閉，在背景完成後顯示移除了哪些項目。"
-  zh-CN: "Hay 会先关闭，在后台完成后显示删除了哪些内容。"
-  de: Hay wird jetzt geschlossen, beendet den Vorgang im Hintergrund und zeigt dann an, was entfernt wurde.
-  es: Hay se cierra ahora, termina en segundo plano y luego muestra lo que se quitó.
-  pt-BR: O Hay fecha agora, termina em segundo plano e depois mostra o que foi removido.
-  ja: Hay は今すぐ閉じ、バックグラウンドで処理を完了してから、削除した内容を表示します。
-  ar: "سيتم إغلاق Hay الآن، وينتهي العمل في الخلفية ثم يعرض ما تم إزالته."
+  en: "H-files closes now, finishes in the background and then shows what was removed."
+  zh-TW: "H-files 會先關閉，在背景完成後顯示移除了哪些項目。"
+  zh-CN: "H-files 会先关闭，在后台完成后显示删除了哪些内容。"
+  de: H-files wird jetzt geschlossen, beendet den Vorgang im Hintergrund und zeigt dann an, was entfernt wurde.
+  es: H-files se cierra ahora, termina en segundo plano y luego muestra lo que se quitó.
+  pt-BR: O H-files fecha agora, termina em segundo plano e depois mostra o que foi removido.
+  ja: H-files は今すぐ閉じ、バックグラウンドで処理を完了してから、削除した内容を表示します。
+  ar: "سيتم إغلاق H-files الآن، وينتهي العمل في الخلفية ثم يعرض ما تم إزالته."
 uninstall.ok:
-  en: "Remove Hay"
-  zh-TW: "移除 Hay"
-  zh-CN: "卸载 Hay"
-  de: Hay entfernen
-  es: Quitar Hay
-  pt-BR: Remover o Hay
-  ja: Hay を削除
-  ar: "إزالة Hay"
+  en: "Remove H-files"
+  zh-TW: "移除 H-files"
+  zh-CN: "卸载 H-files"
+  de: H-files entfernen
+  es: Quitar H-files
+  pt-BR: Remover o H-files
+  ja: H-files を削除
+  ar: "إزالة H-files"
 uninstall.start_failed:
   en: "Couldn't start the removal: %{error}"
   zh-TW: "無法開始移除：%{error}"
@@ -11265,14 +11265,14 @@ uninstall.start_failed:
   ja: "削除を開始できませんでした: %{error}"
   ar: "تعذر بدء الإزالة: %{error}"
 uninstall.step_quit:
-  en: "Close Hay"
-  zh-TW: "關閉 Hay"
-  zh-CN: "关闭 Hay"
-  de: Hay schließen
-  es: Cerrar Hay
-  pt-BR: Fechar o Hay
-  ja: Hay を閉じる
-  ar: "إغلاق Hay"
+  en: "Close H-files"
+  zh-TW: "關閉 H-files"
+  zh-CN: "关闭 H-files"
+  de: H-files schließen
+  es: Cerrar H-files
+  pt-BR: Fechar o H-files
+  ja: H-files を閉じる
+  ar: "إغلاق H-files"
 uninstall.step_service:
   en: "The search service"
   zh-TW: "搜尋服務"
@@ -11283,14 +11283,14 @@ uninstall.step_service:
   ja: 検索サービス
   ar: "خدمة البحث"
 uninstall.step_takeover:
-  en: "\"Open folders in Hay\" (folders open in File Explorer again)"
-  zh-TW: "「在 Hay 開啟資料夾」（資料夾改回由檔案總管開啟）"
-  zh-CN: "“在 Hay 中打开文件夹”（文件夹改回由文件资源管理器打开）"
-  de: "„Ordner in Hay öffnen“ (Ordner öffnen sich wieder im Datei-Explorer)"
-  es: "«Abrir carpetas en Hay» (las carpetas vuelven a abrirse en el Explorador de archivos)"
-  pt-BR: "\"Abrir pastas no Hay\" (as pastas voltam a abrir no Explorador de Arquivos)"
-  ja: "「フォルダーを Hay で開く」（フォルダーは再びエクスプローラーで開きます）"
-  ar: "خيار \"فتح المجلدات في Hay\" (تفتح المجلدات في مستكشف الملفات مجددًا)"
+  en: "\"Open folders in H-files\" (folders open in File Explorer again)"
+  zh-TW: "「在 H-files 開啟資料夾」（資料夾改回由檔案總管開啟）"
+  zh-CN: "“在 H-files 中打开文件夹”（文件夹改回由文件资源管理器打开）"
+  de: "„Ordner in H-files öffnen“ (Ordner öffnen sich wieder im Datei-Explorer)"
+  es: "«Abrir carpetas en H-files» (las carpetas vuelven a abrirse en el Explorador de archivos)"
+  pt-BR: "\"Abrir pastas no H-files\" (as pastas voltam a abrir no Explorador de Arquivos)"
+  ja: "「フォルダーを H-files で開く」（フォルダーは再びエクスプローラーで開きます）"
+  ar: "خيار \"فتح المجلدات في H-files\" (تفتح المجلدات في مستكشف الملفات مجددًا)"
 uninstall.step_start_menu:
   en: "The Start menu shortcut"
   zh-TW: "開始功能表的捷徑"
@@ -11301,14 +11301,14 @@ uninstall.step_start_menu:
   ja: スタート メニューのショートカット
   ar: "اختصار قائمة ابدأ"
 uninstall.step_startup:
-  en: "The shortcut that starts Hay when you sign in"
-  zh-TW: "登入時啟動 Hay 的捷徑"
-  zh-CN: "登录时启动 Hay 的快捷方式"
-  de: Die Verknüpfung, die Hay bei der Anmeldung startet
-  es: El acceso directo que inicia Hay al iniciar sesión
-  pt-BR: O atalho que inicia o Hay ao entrar no Windows
-  ja: サインイン時に Hay を起動するショートカット
-  ar: "الاختصار الذي يشغل Hay عند تسجيل الدخول"
+  en: "The shortcut that starts H-files when you sign in"
+  zh-TW: "登入時啟動 H-files 的捷徑"
+  zh-CN: "登录时启动 H-files 的快捷方式"
+  de: Die Verknüpfung, die H-files bei der Anmeldung startet
+  es: El acceso directo que inicia H-files al iniciar sesión
+  pt-BR: O atalho que inicia o H-files ao entrar no Windows
+  ja: サインイン時に H-files を起動するショートカット
+  ar: "الاختصار الذي يشغل H-files عند تسجيل الدخول"
 uninstall.step_passwords:
   en: "Saved SFTP and WebDAV passwords"
   zh-TW: "記住的 SFTP 與 WebDAV 密碼"
@@ -11391,32 +11391,32 @@ uninstall.step_keep_exe:
   ja: "%{manager} でインストールされたため、プログラムは残ります。%{command} で削除してください"
   ar: "يبقى البرنامج نظرًا لأن %{manager} هو من ثبّته: قم بإزالته باستخدام %{command}"
 uninstall.step_leave_to_setup:
-  en: "The program files, Start menu shortcut and entry in Settings › Apps go with Hay's uninstaller"
-  zh-TW: "程式檔案、開始功能表捷徑和「設定 › 應用程式」裡的項目，由 Hay 的解除安裝程式移除"
-  zh-CN: "程序文件、开始菜单快捷方式和“设置 › 应用”中的条目，由 Hay 的卸载程序移除"
-  de: Die Programmdateien, die Startmenü-Verknüpfung und der Eintrag unter Einstellungen › Apps werden vom Deinstallationsprogramm von Hay entfernt
-  es: Los archivos del programa, el acceso directo del menú Inicio y la entrada en Configuración › Aplicaciones se quitan con el desinstalador de Hay
-  pt-BR: Os arquivos do programa, o atalho do menu Iniciar e a entrada em Configurações › Aplicativos saem com o desinstalador do Hay
-  ja: プログラム ファイル、スタート メニューのショートカット、[設定] › [アプリ] の項目は、Hay のアンインストーラーで削除されます
-  ar: "ملفات البرنامج واختصار قائمة ابدأ والإدخال في الإعدادات › التطبيقات يتم حذفها بواسطة برنامج إزالة التثبيت الخاص بـ Hay"
+  en: "The program files, Start menu shortcut and entry in Settings › Apps go with H-files's uninstaller"
+  zh-TW: "程式檔案、開始功能表捷徑和「設定 › 應用程式」裡的項目，由 H-files 的解除安裝程式移除"
+  zh-CN: "程序文件、开始菜单快捷方式和“设置 › 应用”中的条目，由 H-files 的卸载程序移除"
+  de: Die Programmdateien, die Startmenü-Verknüpfung und der Eintrag unter Einstellungen › Apps werden vom Deinstallationsprogramm von H-files entfernt
+  es: Los archivos del programa, el acceso directo del menú Inicio y la entrada en Configuración › Aplicaciones se quitan con el desinstalador de H-files
+  pt-BR: Os arquivos do programa, o atalho do menu Iniciar e a entrada em Configurações › Aplicativos saem com o desinstalador do H-files
+  ja: プログラム ファイル、スタート メニューのショートカット、[設定] › [アプリ] の項目は、H-files のアンインストーラーで削除されます
+  ar: "ملفات البرنامج واختصار قائمة ابدأ والإدخال في الإعدادات › التطبيقات يتم حذفها بواسطة برنامج إزالة التثبيت الخاص بـ H-files"
 uninstall.step_keep_shared:
-  en: "Another Hay stays at %{path}, so the search service, settings, saved passwords and index are kept for it"
-  zh-TW: "另一份 Hay 還在（%{path}），所以搜尋服務、設定、儲存的密碼和索引都留給它"
-  zh-CN: "另一份 Hay 还在（%{path}），所以搜索服务、设置、保存的密码和索引都留给它"
-  de: Ein anderes Hay bleibt unter %{path}, daher werden Suchdienst, Einstellungen, gespeicherte Kennwörter und Index dafür beibehalten
-  es: Otro Hay permanece en %{path}, por lo que se conservan para él el servicio de búsqueda, la configuración, las contraseñas guardadas y el índice
-  pt-BR: Outro Hay permanece em %{path}, então o serviço de pesquisa, as configurações, as senhas salvas e o índice são mantidos para ele
-  ja: 別の Hay が %{path} に残っているため、検索サービス、設定、保存したパスワード、インデックスはそちら用に残します
-  ar: "توجد نسخة أخرى من Hay في %{path}، لذا تم الاحتفاظ بخدمة البحث والإعدادات وكلمات المرور المحفوظة والفهرس لأجلها"
+  en: "Another H-files stays at %{path}, so the search service, settings, saved passwords and index are kept for it"
+  zh-TW: "另一份 H-files 還在（%{path}），所以搜尋服務、設定、儲存的密碼和索引都留給它"
+  zh-CN: "另一份 H-files 还在（%{path}），所以搜索服务、设置、保存的密码和索引都留给它"
+  de: Ein anderes H-files bleibt unter %{path}, daher werden Suchdienst, Einstellungen, gespeicherte Kennwörter und Index dafür beibehalten
+  es: Otro H-files permanece en %{path}, por lo que se conservan para él el servicio de búsqueda, la configuración, las contraseñas guardadas y el índice
+  pt-BR: Outro H-files permanece em %{path}, então o serviço de pesquisa, as configurações, as senhas salvas e o índice são mantidos para ele
+  ja: 別の H-files が %{path} に残っているため、検索サービス、設定、保存したパスワード、インデックスはそちら用に残します
+  ar: "توجد نسخة أخرى من H-files في %{path}، لذا تم الاحتفاظ بخدمة البحث والإعدادات وكلمات المرور المحفوظة والفهرس لأجلها"
 uninstall.other_running:
-  en: "the Hay running now is another copy (%{path}), left open"
-  zh-TW: "正在執行的是另一份 Hay（%{path}），保持開著"
-  zh-CN: "正在运行的是另一份 Hay（%{path}），保持打开"
-  de: Das jetzt laufende Hay ist eine andere Kopie (%{path}) und bleibt geöffnet
-  es: el Hay en ejecución es otra copia (%{path}), se deja abierto
-  pt-BR: o Hay em execução agora é outra cópia (%{path}), deixada aberta
-  ja: 現在実行中の Hay は別のコピー (%{path}) のため、開いたままにします
-  ar: "نسخة Hay قيد التشغيل حاليًا هي نسخة أخرى (%{path}) تم تركها مفتوحة"
+  en: "the H-files running now is another copy (%{path}), left open"
+  zh-TW: "正在執行的是另一份 H-files（%{path}），保持開著"
+  zh-CN: "正在运行的是另一份 H-files（%{path}），保持打开"
+  de: Das jetzt laufende H-files ist eine andere Kopie (%{path}) und bleibt geöffnet
+  es: el H-files en ejecución es otra copia (%{path}), se deja abierto
+  pt-BR: o H-files em execução agora é outra cópia (%{path}), deixada aberta
+  ja: 現在実行中の H-files は別のコピー (%{path}) のため、開いたままにします
+  ar: "نسخة H-files قيد التشغيل حاليًا هي نسخة أخرى (%{path}) تم تركها مفتوحة"
 uninstall.none:
   en: "nothing to remove"
   zh-TW: "沒有需要移除的"
@@ -11445,23 +11445,23 @@ uninstall.passwords_removed_other:
   ja: "%{count} 件削除"
   ar: "تمت إزالة %{count}"
 uninstall.exe_later:
-  en: "deleted as soon as Hay has closed"
-  zh-TW: "Hay 關閉後就會刪除"
-  zh-CN: "Hay 关闭后即删除"
-  de: wird gelöscht, sobald Hay geschlossen ist
-  es: se elimina en cuanto Hay se cierre
-  pt-BR: excluído assim que o Hay fechar
-  ja: Hay を閉じた後すぐに削除されます
-  ar: "سيتم الحذف بمجرد إغلاق Hay"
+  en: "deleted as soon as H-files has closed"
+  zh-TW: "H-files 關閉後就會刪除"
+  zh-CN: "H-files 关闭后即删除"
+  de: wird gelöscht, sobald H-files geschlossen ist
+  es: se elimina en cuanto H-files se cierre
+  pt-BR: excluído assim que o H-files fechar
+  ja: H-files を閉じた後すぐに削除されます
+  ar: "سيتم الحذف بمجرد إغلاق H-files"
 uninstall.still_running:
-  en: "Hay is still running; close it and try again"
-  zh-TW: "Hay 還在執行，請關閉後再試一次"
-  zh-CN: "Hay 仍在运行，请关闭后再试一次"
-  de: Hay läuft noch; schließen Sie es und versuchen Sie es erneut
-  es: Hay sigue en ejecución; ciérrelo y vuelva a intentarlo
-  pt-BR: O Hay ainda está em execução; feche-o e tente novamente
-  ja: Hay がまだ実行中です。閉じてからもう一度お試しください
-  ar: "لا يزال Hay قيد التشغيل؛ يرجى إغلاقه والمحاولة مرة أخرى"
+  en: "H-files is still running; close it and try again"
+  zh-TW: "H-files 還在執行，請關閉後再試一次"
+  zh-CN: "H-files 仍在运行，请关闭后再试一次"
+  de: H-files läuft noch; schließen Sie es und versuchen Sie es erneut
+  es: H-files sigue en ejecución; ciérrelo y vuelva a intentarlo
+  pt-BR: O H-files ainda está em execução; feche-o e tente novamente
+  ja: H-files がまだ実行中です。閉じてからもう一度お試しください
+  ar: "لا يزال H-files قيد التشغيل؛ يرجى إغلاقه والمحاولة مرة أخرى"
 uninstall.exit_code:
   en: "not removed (exit code %{code})"
   zh-TW: "沒有移除（結束代碼 %{code}）"
@@ -11481,32 +11481,32 @@ uninstall.settings_unreadable:
   ja: 設定ファイルを読み取れなかったため、設定はそのままにしました
   ar: "تعذرت قراءة ملف الإعدادات، لذا تُرِك الإعداد كما كان"
 uninstall.refused:
-  en: "not deleted, %{path} is not Hay's own folder"
-  zh-TW: "沒有刪除，%{path} 不是 Hay 自己的資料夾"
-  zh-CN: "未删除，%{path} 不是 Hay 自己的文件夹"
-  de: nicht gelöscht, %{path} ist nicht der eigene Ordner von Hay
-  es: no se eliminó, %{path} no es la carpeta propia de Hay
-  pt-BR: não excluído, %{path} não é a pasta própria do Hay
-  ja: "%{path} は Hay 自身のフォルダーではないため、削除しませんでした"
-  ar: "لم يتم الحذف، %{path} ليس مجلد Hay الخاص"
+  en: "not deleted, %{path} is not H-files's own folder"
+  zh-TW: "沒有刪除，%{path} 不是 H-files 自己的資料夾"
+  zh-CN: "未删除，%{path} 不是 H-files 自己的文件夹"
+  de: nicht gelöscht, %{path} ist nicht der eigene Ordner von H-files
+  es: no se eliminó, %{path} no es la carpeta propia de H-files
+  pt-BR: não excluído, %{path} não é a pasta própria do H-files
+  ja: "%{path} は H-files 自身のフォルダーではないため、削除しませんでした"
+  ar: "لم يتم الحذف، %{path} ليس مجلد H-files الخاص"
 uninstall.summary_ok:
-  en: "Hay was removed from this PC."
-  zh-TW: "已從這台電腦移除 Hay。"
-  zh-CN: "已从这台电脑卸载 Hay。"
-  de: Hay wurde von diesem PC entfernt.
-  es: Hay se quitó de este equipo.
-  pt-BR: O Hay foi removido deste computador.
-  ja: この PC から Hay を削除しました。
-  ar: "تمت إزالة Hay من هذا الكمبيوتر."
+  en: "H-files was removed from this PC."
+  zh-TW: "已從這台電腦移除 H-files。"
+  zh-CN: "已从这台电脑卸载 H-files。"
+  de: H-files wurde von diesem PC entfernt.
+  es: H-files se quitó de este equipo.
+  pt-BR: O H-files foi removido deste computador.
+  ja: この PC から H-files を削除しました。
+  ar: "تمت إزالة H-files من هذا الكمبيوتر."
 uninstall.summary_failed:
-  en: "Hay was removed, but some steps didn't go through:"
-  zh-TW: "Hay 已移除，但有些步驟沒有完成："
-  zh-CN: "Hay 已卸载，但有些步骤没有完成："
-  de: "Hay wurde entfernt, aber einige Schritte sind fehlgeschlagen:"
-  es: "Hay se quitó, pero algunos pasos no se completaron:"
-  pt-BR: "O Hay foi removido, mas algumas etapas não foram concluídas:"
-  ja: "Hay を削除しましたが、完了しなかった手順があります:"
-  ar: "تمت إزالة Hay، ولكن تعذر إكمال بعض الخطوات:"
+  en: "H-files was removed, but some steps didn't go through:"
+  zh-TW: "H-files 已移除，但有些步驟沒有完成："
+  zh-CN: "H-files 已卸载，但有些步骤没有完成："
+  de: "H-files wurde entfernt, aber einige Schritte sind fehlgeschlagen:"
+  es: "H-files se quitó, pero algunos pasos no se completaron:"
+  pt-BR: "O H-files foi removido, mas algumas etapas não foram concluídas:"
+  ja: "H-files を削除しましたが、完了しなかった手順があります:"
+  ar: "تمت إزالة H-files، ولكن تعذر إكمال بعض الخطوات:"
 
 # ─── Report a problem: privacy
 report.mask_names:
@@ -11917,14 +11917,14 @@ cmd.focus_computer_search:
   ja: PC を検索
   ar: البحث في هذا الكمبيوتر الشخصي
 cmd.global_search:
-  en: Bring Hay forward and search this PC
-  zh-TW: 叫出 Hay 並搜尋這台電腦
-  zh-CN: 调出 Hay 并搜索这台电脑
-  de: Hay nach vorn holen und diesen PC durchsuchen
-  es: Traer Hay al frente y buscar en este equipo
-  pt-BR: Trazer o Hay para a frente e pesquisar neste computador
-  ja: Hay を前面に出して PC を検索
-  ar: إحضار Hay إلى المقدمة والبحث في هذا الكمبيوتر الشخصي
+  en: Bring H-files forward and search this PC
+  zh-TW: 叫出 H-files 並搜尋這台電腦
+  zh-CN: 调出 H-files 并搜索这台电脑
+  de: H-files nach vorn holen und diesen PC durchsuchen
+  es: Traer H-files al frente y buscar en este equipo
+  pt-BR: Trazer o H-files para a frente e pesquisar neste computador
+  ja: H-files を前面に出して PC を検索
+  ar: إحضار H-files إلى المقدمة والبحث في هذا الكمبيوتر الشخصي
 cmd.refresh:
   en: Refresh
   zh-TW: 重新整理
@@ -12205,7 +12205,7 @@ tabs.drop_into_window:
   ja: 離すとこのウィンドウに移動します
   ar: إفلات للنقل إلى هذه النافذة
 
-# ─── Access keys of Hay's own context menus: the letter only, in every language. The key is the
+# ─── Access keys of H-files's own context menus: the letter only, in every language. The key is the
 # first such letter in the matching menu.* label (the key names are in the access_tests of
 # explorer/menu.rs); Chinese and Japanese write it after the text, as "(C)". "-" is no key.
 # Within one menu level every letter must differ (a unit test checks it for each language).

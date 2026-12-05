@@ -38,7 +38,7 @@ hay-ui = { path = "crates/ui" }
 # Equivalent git source: `git = "https://github.com/zed-industries/zed", rev = "f126950"`.
 gpui = { package = "gpui-pre", version = "=0.3.14" }
 gpui_platform = { package = "gpui-pre-platform", version = "=0.3.14" }
-# Its Windows platform (patched, see `[patch.crates-io]`): Hay takes dropped virtual files from it
+# Its Windows platform (patched, see `[patch.crates-io]`): H-files takes dropped virtual files from it
 gpui_windows = { package = "gpui-pre-windows", version = "=0.3.14" }
 
 windows = "0.62"
@@ -99,12 +99,12 @@ anyhow = "1"
 tempfile = "3"
 # UI translations, embedded at compile time
 rust-i18n = "4"
-# Settings file (%APPDATA%\Hay\settings.json)
+# Settings file (%APPDATA%\H-files\settings.json)
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Release tooling and update verification
 sha2 = "0.11"
-# Update signatures (#249): Hay verifies, the release tooling signs.
+# Update signatures (#249): H-files verifies, the release tooling signs.
 minisign-verify = "0.2.5"
 minisign = { version = "0.7.9", default-features = false }
 # The release tooling reads the signing key's bytes itself (xtask `signing_key`).
@@ -195,7 +195,7 @@ codegen-units = 1
 opt-level = 3
 strip = "debuginfo"
 
-# GPUI and its Windows renderer with Hay's changes on top (third_party/README.md lists them).
+# GPUI and its Windows renderer with H-files's changes on top (third_party/README.md lists them).
 # Re-apply when gpui-pre is upgraded.
 [patch.crates-io]
 # Test windows build the accessibility tree, so tests can read it (#322).

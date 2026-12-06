@@ -886,6 +886,10 @@ fn cmd_publish(args: &[String]) -> Result<()> {
         .with_context(|| format!("uploading {}", file.display()))?;
         println!("uploaded {name}");
     }
+    promote_release_draft(&repo, &token, id)
+}
+
+fn promote_release_draft(repo: &str, token: &str, id: u64) -> Result<()> {
     let published = curl(&[
         "-sS",
         "-X",

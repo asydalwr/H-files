@@ -18,16 +18,16 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
+use gpui::{
+    AnimationExt as _, AnyElement, Bounds, ClickEvent, Context, Focusable as _, MouseButton,
+    MouseDownEvent, Pixels, Task, Window, canvas, div, prelude::*, px, svg,
+};
 use hay_core::content::{ContentMatcher, worth_reading};
 use hay_core::filter::filter_by_query;
 use hay_core::index_query::{
     self as iq, DatePreset, Facet, FacetState, Query, SizePreset, TypeFilter,
 };
 use hay_core::{Entry, Gen, SortSpec};
-use gpui::{
-    AnimationExt as _, AnyElement, Bounds, ClickEvent, Context, Focusable as _, MouseButton,
-    MouseDownEvent, Pixels, Task, Window, canvas, div, prelude::*, px, svg,
-};
 use rust_i18n::t;
 
 use super::scope::{PanelItem, Scope};

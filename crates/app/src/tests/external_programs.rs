@@ -136,7 +136,10 @@ fn space_goes_to_the_external_preview_program_when_set(cx: &mut TestAppContext) 
     let exe = r"C:\Users\u\AppData\Local\Programs\QuickLook\QuickLook.exe";
     set_programs(cx, "", &format!("\"{exe}\" {{file}}"));
     cx.simulate_keystrokes("space");
-    assert!(!view.update(cx, |v, _| v.quick_look.open), "on: not H-files's");
+    assert!(
+        !view.update(cx, |v, _| v.quick_look.open),
+        "on: not H-files's"
+    );
     wait_runs(cx, &shell, 1);
     let run = (PathBuf::from(exe), r#""C:\q\a b.txt""#.to_owned());
     assert_eq!(runs(&shell), std::slice::from_ref(&run));

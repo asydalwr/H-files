@@ -46,12 +46,12 @@ use hay_core::{Entry, Fs};
 use std::cell::Cell;
 use std::rc::Rc;
 
-use hay_core::exif::PhotoInfo;
 use gpui::{
     AnyElement, Bounds, ClickEvent, Context, DispatchPhase, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, ObjectFit, Pixels, Point, RenderImage, ScrollEvent, SharedString,
     Window, anchored, canvas, deferred, div, img, point, prelude::*, px,
 };
+use hay_core::exif::PhotoInfo;
 use rust_i18n::t;
 
 use super::{AppEvent, Explorer, kind_icon, spawn_thread};

@@ -8,8 +8,8 @@
 مُصيَّر بواجهة رسومية (GPU)، مكتوب بلغة Rust، ملف تنفيذي واحد صغير.</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=download" alt="أحدث إصدار"></a>
-  <a href="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml"><img src="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/asydalwr/H-files/releases"><img src="https://img.shields.io/github/v/release/asydalwr/H-files?label=download" alt="أحدث إصدار"></a>
+  <a href="https://github.com/asydalwr/H-files/actions/workflows/ci.yml"><img src="https://github.com/asydalwr/H-files/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 و 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
 </p>
@@ -21,7 +21,7 @@
 > **الملكية:** نسخة H-files مملوكة للمهندس Hayder Fuad.
 > © Eng. Hayder Fuad — Phone/WhatsApp: +967776797221 — Email: asydalwr@gmail.com
 >
-> ‏H-files مبني على [Arke](https://github.com/Koimsurai/Arke) للمطوّر Koimsurai، ويُوزَّع تحت رخصة [AGPL-3.0](LICENSE) نفسها. يضيف H-files دعمًا كاملًا للغة العربية إلى Arke.
+> [الرخصة والإشعارات القانونية](THIRD_PARTY_NOTICES.md).
 
 ## لماذا H-files؟
 
@@ -145,25 +145,12 @@
 
 ## التثبيت
 
-نزّل من [Releases](https://github.com/Koimsurai/Arke/releases). التنزيلان هما H-files نفسه، بالميزات والتحديثات نفسها، وكلاهما يحفظ الإعدادات في `%APPDATA%\H-files`:
+نزّل مثبّت Windows من [إصدارات H-files](https://github.com/asydalwr/H-files/releases).
+في الإصدار 1.0.0، ملف التنزيل العام هو مثبّت x64 باسم `h-files-1.0.0-setup.exe`.
+استخدم نسخة ARM64 أو النسخة المحمولة فقط إذا كانت مدرجة في صفحة إصدار H-files.
+تُحفظ الإعدادات في `%APPDATA%\H-files`.
 
-- **محمول**، `hay-<version>.exe`: ملف تنفيذي واحد بلا وقت تشغيل يعمل من أي مجلد. ولا يُثبَّت شيء، فلا يكون في قائمة ابدأ ولا في «الإعدادات › التطبيقات»؛ وتزيله «الإعدادات › حول › **إزالة H-files من هذا الكمبيوتر**».
-- **المثبِّت**، `hay-<version>-setup.exe`: يثبّت H-files لحسابك دون موافقة مسؤول، أو لجميع المستخدمين في Program Files، ويضيفه إلى قائمة ابدأ وإلى «الإعدادات › التطبيقات» حيث يمكنك إلغاء تثبيته.
-
-وعلى أجهزة ARM64 استخدم ملفات `-arm64` (‏`hay-<version>-arm64.exe` و`hay-<version>-arm64-setup.exe`).
-
-ومع [Scoop](https://scoop.sh):
-
-```bash
-scoop bucket add hay https://github.com/Koimsurai/scoop-bucket
-scoop install hay/hay
-```
-
-ثم يبقيه Scoop محدَّثًا (`scoop update hay`)، ويترك H-files التحديث له.
-
-البنَيات غير موقّعة بشيفرة بعد، فقد يطلب SmartScreen تأكيدًا في المرة الأولى. والتوقيع عبر SignPath Foundation في الطريق، انظر [سياسة توقيع الشيفرة](#سياسة-توقيع-الشيفرة).
-
-ويتحقق H-files من GitHub من إصدار جديد مرة واحدة في اليوم على الأكثر، ولا يثبّت واحدًا إلا عندما تقول ذلك (الإعدادات › حول). والتحديثات موقّعة: فلا يثبّت H-files إلا الملفات الموقّعة بمفتاحه الخاص. وحيث يكون GitHub بطيئًا يمكنك ضبط مسار تنزيل هناك (انظر [الخصوصية](#الخصوصية)).
+إذا ثبّت الإصدار 1.0.0، نزّل الإصدار التالي وثبّته يدويًا مرة واحدة، لأن الإصدار 1.0.0 يتحقق من قناة تحديث قديمة. التحديثات اللاحقة من داخل التطبيق تتطلب توقيعًا من H-files.
 
 <details>
 <summary><b>خدمة الخلفية الاختيارية</b></summary>
@@ -229,7 +216,7 @@ scoop install hay/hay
 
 وما يعمل، من لوحة المفاتيح ومع قارئ الشاشة: قائمة الملفات والشريط الجانبي والتبويبات وشريط المسار وشريط الأدوات والبحث والإعدادات والقوائم ونافذة الخصائص. وF6 وShift+F6 ينتقلان بين المناطق. وبعض الحوارات لم تُفحَص بعد.
 
-ويسرد [دليل لوحة المفاتيح](docs/keyboard.md) كل اختصار حسب المنطقة. وإذا تعذّر الوصول إلى شيء أو لم يُعلَن عنه، فيُرجى [فتح قضية](https://github.com/Koimsurai/Arke/issues) وذكر قارئ الشاشة وإصداره.
+ويسرد [دليل لوحة المفاتيح](docs/keyboard.md) كل اختصار حسب المنطقة. وإذا تعذّر الوصول إلى شيء أو لم يُعلَن عنه، فيُرجى [فتح قضية](https://github.com/asydalwr/H-files/issues) وذكر قارئ الشاشة وإصداره.
 
 ## الأسئلة الشائعة
 
@@ -254,7 +241,7 @@ scoop install hay/hay
 
 «الإعدادات › حول › **إزالة H-files من هذا الكمبيوتر**». ويزيل خدمة البحث إن ثبّتها (يطلب Windows موافقة مسؤول لذلك الجزء)، واختصاري قائمة ابدأ و«البدء عند تسجيل الدخول إلى Windows»، وكلمات مرور SFTP وWebDAV المحفوظة، وقائمة القفز، و`%LOCALAPPDATA%\H-files` و`%APPDATA%\H-files` (ما لم تفعّل «الاحتفاظ بإعداداتي») وأخيرًا الملف التنفيذي نفسه، ثم يعرض ما أزاله.
 
-ومن طرفية أو سكربت: `hay --uninstall`، مع `--keep-settings` و`--quiet` (بلا حوارات، عدا طلب المسؤول للخدمة) أو `--dry-run` (يعرض فقط ما سيزيله). وإن ثبّته Scoop أو winget (متى توفّر H-files على winget)؟ يترك `hay --uninstall` الملف التنفيذي لمدير الحزم؛ وأزله بـ `scoop uninstall hay` أو `winget uninstall Koimsurai.H-files`.
+ومن طرفية أو سكربت: `hay --uninstall`، مع `--keep-settings` و`--quiet` (بلا حوارات، عدا طلب المسؤول للخدمة) أو `--dry-run` (يعرض فقط ما سيزيله). وإن ثبّته Scoop أو winget (متى توفّر H-files على winget)؟ يترك `hay --uninstall` الملف التنفيذي لمدير الحزم؛ وأزله بـ `scoop uninstall hay` أو `winget uninstall --name H-files --exact`.
 
 ويوقف أيضًا «فتح المجلدات في H-files» ويعيد معالج المجلدات السابق. وإن أزلت H-files يدويًا بدل ذلك؟ أوقف ذلك الإعداد (أو شغّل `hay --restore-explorer`) **قبل** حذف الملف التنفيذي، لتستمر المجلدات في الفتح في مستكشف Windows.
 
@@ -264,7 +251,7 @@ scoop install hay/hay
 <summary><b>لماذا يحذّرني SmartScreen أو مكافح الفيروسات منه؟</b></summary>
 
 البنَيات غير موقّعة بشيفرة بعد، والملف التنفيذي الجديد غير الموقّع بلا سمعة لدى SmartScreen. ويأتي كل إصدار مع مجموع SHA-256 وفحص VirusTotal للملفات التنفيذية في ملاحظاته، ويمكنك دائمًا بناؤه من المصدر بنفسك. وبالنسبة للإصدارات بعد 0.1.0 يؤكد
-`gh attestation verify hay-<version>.exe -R Koimsurai/Arke` أن ملفًا تنفيذيًا بُنِي بواسطة سير عمل الإصدار الخاص بهذا المستودع.
+`gh attestation verify hay-<version>.exe -R asydalwr/H-files` أن ملفًا تنفيذيًا بُنِي بواسطة سير عمل الإصدار الخاص بهذا المستودع.
 
 وبعض برامج مكافح الفيروسات تحظر كل إصدار جديد حتى تسمح به. وإذا أوقفت الإصدار الجديد عند إعادة تشغيل H-files بعد التحديث، يعيد H-files الإصدار الذي كان لديك ويخبرك بذلك؛ فاسمح بـ `hay.exe` في مكافح الفيروسات وحدّث مجددًا.
 
@@ -306,7 +293,7 @@ cargo lint                     # clippy، بالصرامة نفسها كما ف�
 | `tools/xtask` | أدوات الإصدار: التغييرات والترقيم والتغليف والنشر |
 
 ولا يقبل H-files طلبات السحب حاليًا، لكن تقارير الأخطاء والأفكار مرحّب بها كثيرًا كـ
-[قضايا](https://github.com/Koimsurai/Arke/issues). انظر [CONTRIBUTING.md](CONTRIBUTING.md) للاتفاقيات وعملية الإصدار.
+[قضايا](https://github.com/asydalwr/H-files/issues). انظر [CONTRIBUTING.md](CONTRIBUTING.md) للاتفاقيات وعملية الإصدار.
 
 ## شكر وتقدير
 
@@ -317,17 +304,9 @@ cargo lint                     # clippy، بالصرامة نفسها كما ف�
 
 وشكرًا لمجتمع [LINUX DO](https://linux.do).
 
-واسم Arke مأخوذ من الأساطير اليونانية: Arke هي الأخت التوأم لإيريس، وكلتاهما رسولتان مجنّحتان. وH-files مبني على Arke ويحمل الاسم الجديد مع الحفاظ على الإرث نفسه.
-
 ## سياسة توقيع الشيفرة
 
-توقيع شيفرة مجاني تقدمه [SignPath.io](https://about.signpath.io/)، والشهادة من
-[SignPath Foundation](https://signpath.org/).
-
-- المسلِّمون والمراجعون: [Koimsurai](https://github.com/Koimsurai)
-- المعتمِدون: [Koimsurai](https://github.com/Koimsurai)
-
-ولا تُوقَّع إلا الملفات التنفيذية التي يبنيها سير عمل الإصدار في هذا المستودع على GitHub Actions من التزام موسوم، ويُعتمَد كل إصدار يدويًا قبل توقيعه.
+توقيع تحديثات H-files داخل التطبيق مستقل عن توقيع مثبّت Windows. تحقّق من تفاصيل الإصدار في [إصدارات H-files](https://github.com/asydalwr/H-files/releases). لا يفترض أن المثبّت موقّع بتوقيع Windows ما لم يُذكر ذلك.
 
 ## الخصوصية
 

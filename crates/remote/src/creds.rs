@@ -242,7 +242,8 @@ mod tests {
     #[test]
     fn only_hay_targets_are_forgotten() {
         assert!(is_hay_target("H-files:nas.local"));
-        assert!(is_hay_target("hay:files.example.com"));
+        assert!(is_hay_target("h-FILES:files.example.com"));
+        assert!(!is_hay_target("hay:files.example.com"));
         assert!(!is_hay_target("H-files:"));
         assert!(!is_hay_target("Hayey:host"));
         assert!(!is_hay_target("git:https://github.com"));

@@ -18,11 +18,11 @@ use rust_i18n::t;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use hay_core::filter::rank_paths;
 use gpui::{
     App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable, HighlightStyle,
     KeyBinding, SharedString, StyledText, Subscription, Window, actions, div, prelude::*, svg,
 };
+use hay_core::filter::rank_paths;
 
 use crate::a11y::A11yExt as _;
 use crate::assets::Icon;

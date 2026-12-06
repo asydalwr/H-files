@@ -16,11 +16,11 @@ use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use hay_core::History;
 use gpui::{
     AnyElement, App, Bounds, Context, DispatchPhase, IntoElement, MouseButton, MouseMoveEvent,
     MouseUpEvent, Pixels, Point, Styled, Window, WindowHandle, canvas, point, px,
 };
+use hay_core::History;
 
 use super::Workspace;
 use crate::explorer::Explorer;

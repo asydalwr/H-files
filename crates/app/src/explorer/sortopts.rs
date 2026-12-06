@@ -11,11 +11,11 @@
 
 use std::borrow::Cow;
 
-use hay_core::{SortColumn, SortSpec};
 use gpui::{
     AnyElement, ClickEvent, Context, ElementId, MouseButton, MouseDownEvent, Window, anchored,
     deferred, div, point, prelude::*, px, svg,
 };
+use hay_core::{SortColumn, SortSpec};
 use rust_i18n::t;
 
 use super::Explorer;

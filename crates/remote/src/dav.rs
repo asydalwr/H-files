@@ -8,9 +8,9 @@
 use std::io::{self, Read, Write};
 use std::time::{Duration, SystemTime};
 
+use base64::Engine as _;
 use hay_core::remote::{RemoteUrl, Scheme};
 use hay_core::{Entry, EntryKind};
-use base64::Engine as _;
 use percent_encoding::{AsciiSet, NON_ALPHANUMERIC, percent_decode_str, utf8_percent_encode};
 
 use crate::error::{RemoteError, RemoteResult};

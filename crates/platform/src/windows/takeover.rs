@@ -1289,7 +1289,9 @@ impl Early {
             return None;
         }
         let Some(launched) = takeover::launch_target(&launch, on_disk) else {
-            log::debug!("takeover: early: leaving explorer.exe {args} (not a folder H-files takes)");
+            log::debug!(
+                "takeover: early: leaving explorer.exe {args} (not a folder H-files takes)"
+            );
             return None;
         };
         let target = &launched.target;
@@ -1300,7 +1302,9 @@ impl Early {
         }
         // Before the parent check, so H-files's own launcher uses the mark up.
         if self.given_back.take(target) {
-            log::info!("takeover: early: H-files gave {target:?} back to File Explorer, leaving it");
+            log::info!(
+                "takeover: early: H-files gave {target:?} back to File Explorer, leaving it"
+            );
             return None;
         }
         // "Show in File Explorer": H-files started it.
@@ -1796,7 +1800,10 @@ mod tests {
         assert!(early.pending.is_empty());
         assert!(!early.given_back.take(&opened));
         assert!(!early.given_back.take(&silent));
-        assert!(early.given_back.take(&gone), "H-files dropped it: given back");
+        assert!(
+            early.given_back.take(&gone),
+            "H-files dropped it: given back"
+        );
     }
 
     /// #285: a network folder nobody looked at that H-files doesn't answer in time goes back to File

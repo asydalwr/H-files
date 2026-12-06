@@ -44,7 +44,12 @@ fn dragging_files_out_of_the_window_hands_them_to_windows(cx: &mut TestAppContex
         [Some((PathBuf::from(r"C:\o\b.txt"), 1))],
         "image should show the item under the cursor"
     );
-    cx.update(|_, cx| assert!(!cx.has_active_drag(), "H-files's own drag should have ended"));
+    cx.update(|_, cx| {
+        assert!(
+            !cx.has_active_drag(),
+            "H-files's own drag should have ended"
+        );
+    });
 }
 
 /// A drag over another program's window on top of H-files (a launcher toolbar, an always-on-top
@@ -83,7 +88,12 @@ fn dragging_over_a_window_on_top_of_hay_hands_off_to_windows(cx: &mut TestAppCon
         *shell.dragged_out.lock(),
         [vec![PathBuf::from(r"C:\o\b.txt")]]
     );
-    cx.update(|_, cx| assert!(!cx.has_active_drag(), "H-files's own drag should have ended"));
+    cx.update(|_, cx| {
+        assert!(
+            !cx.has_active_drag(),
+            "H-files's own drag should have ended"
+        );
+    });
     assert!(shell.ops().is_empty(), "nothing moved inside H-files");
 }
 
@@ -571,7 +581,10 @@ fn right_button_drag_asks_what_to_do_on_drop(cx: &mut TestAppContext) {
     );
     cx.run_until_parked();
     cx.update(|_, cx| {
-        assert!(cx.has_active_drag(), "the right button started H-files's drag");
+        assert!(
+            cx.has_active_drag(),
+            "the right button started H-files's drag"
+        );
         assert!(cx.has_global::<crate::explorer::RightDrag>());
     });
     cx.simulate_mouse_move(on_sub, Some(MouseButton::Right), Modifiers::none());

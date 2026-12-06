@@ -24,14 +24,14 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use hay_core::NavKind;
-use hay_core::entry::Entry;
-use hay_core::filetype::FileKind;
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, KeyBinding, MouseDownEvent,
     Pixels, SharedString, Window, actions, anchored, canvas, deferred, div, point, prelude::*, px,
     svg,
 };
+use hay_core::NavKind;
+use hay_core::entry::Entry;
+use hay_core::filetype::FileKind;
 use rust_i18n::t;
 
 use super::{AppEvent, Explorer, ExplorerEvent, kind_icon, spawn_thread};

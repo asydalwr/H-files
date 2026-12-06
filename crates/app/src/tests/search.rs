@@ -895,8 +895,8 @@ fn no_filter_match_offers_wider_scopes(cx: &mut TestAppContext) {
 /// panel, another filter (whose menu opens instead) or its own button.
 #[gpui::test]
 fn filter_menu_closes_on_a_press_outside(cx: &mut TestAppContext) {
-    use hay_core::index_query::Facet;
     use gpui::{Modifiers, point, px};
+    use hay_core::index_query::Facet;
     let fs = FakeFs::new();
     fs.insert_dir(r"C:\k", vec![file("a.jpg", 1), file("memo.txt", 1)]);
     let (view, cx) = setup(cx, fs, Arc::default(), r"C:\k");

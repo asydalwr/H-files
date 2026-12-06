@@ -531,10 +531,7 @@ mod tests {
             "GET https://api.github.com/repos/x/y/releases"
         );
         // Device paths and pipes are not servers.
-        assert_eq!(
-            scrub(r"\\.\pipe\hay.1.x", &who, false),
-            r"\\.\pipe\hay.1.x"
-        );
+        assert_eq!(scrub(r"\\.\pipe\hay.1.x", &who, false), r"\\.\pipe\hay.1.x");
         assert_eq!(scrub(r"\\?\C:\x", &who, false), r"\\?\C:\x");
     }
 

@@ -13,13 +13,13 @@ use std::collections::VecDeque;
 use std::ops::Range;
 use std::rc::Rc;
 
-use hay_core::filetype::{FileKind, kind_for_extension};
-use hay_core::format::{format_count, format_size};
 use gpui::{
     AnimationExt as _, App, ClickEvent, Context, FocusHandle, KeyBinding, ScrollStrategy,
     SharedString, UniformListScrollHandle, Window, actions, anchored, deferred, div, point,
     prelude::*, px, uniform_list,
 };
+use hay_core::filetype::{FileKind, kind_for_extension};
+use hay_core::format::{format_count, format_size};
 use rust_i18n::t;
 
 use super::Explorer;

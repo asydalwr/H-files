@@ -6,8 +6,8 @@
 Renderizado pela GPU, escrito em Rust, um único exe pequeno.</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=download" alt="Última versão"></a>
-  <a href="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml"><img src="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/asydalwr/H-files/releases"><img src="https://img.shields.io/github/v/release/asydalwr/H-files?label=download" alt="Última versão"></a>
+  <a href="https://github.com/asydalwr/H-files/actions/workflows/ci.yml"><img src="https://github.com/asydalwr/H-files/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 e 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
 </p>
@@ -244,27 +244,18 @@ Execute `hay --bench index` para medir o índice no seu computador.
 
 ## Instalação
 
-Baixe em [Releases](https://github.com/Koimsurai/Arke/releases). Os dois downloads são o mesmo
+Baixe em [Releases](https://github.com/asydalwr/H-files/releases). Os dois downloads são o mesmo
 H-files, com os mesmos recursos e atualizações, e ambos guardam as configurações em `%APPDATA%\H-files`:
 
 - **Portátil**, `hay-<version>.exe`: um único exe, sem runtime, que roda de qualquer pasta. Nada é
   instalado, então ele não aparece no menu Iniciar nem em Configurações › Aplicativos;
   Configurações › Sobre › **Remover o H-files deste computador** o remove.
-- **Instalador**, `hay-<version>-setup.exe`: instala o H-files para a sua conta sem aprovação de
+- **Instalador**, `h-files-<version>-setup.exe`: instala o H-files para a sua conta sem aprovação de
   administrador, ou para todos os usuários em Arquivos de Programas, e o adiciona ao menu Iniciar e
   a Configurações › Aplicativos, onde você pode desinstalá-lo.
 
 Em PCs ARM64, use os arquivos `-arm64` (`hay-<version>-arm64.exe`,
-`hay-<version>-arm64-setup.exe`).
-
-Com o [Scoop](https://scoop.sh):
-
-```bash
-scoop bucket add hay https://github.com/Koimsurai/scoop-bucket
-scoop install hay/hay
-```
-
-O Scoop passa a mantê-lo atualizado (`scoop update hay`), e o H-files deixa as atualizações com ele.
+`h-files-<version>-arm64-setup.exe`).
 
 As versões ainda não têm assinatura de código, então o SmartScreen pode pedir confirmação na
 primeira vez. A assinatura pela SignPath Foundation está em andamento, veja a
@@ -353,7 +344,7 @@ de caminho, a barra de ferramentas, a pesquisa, as Configurações, os menus e a
 Propriedades. F6 e Shift+F6 passam de uma área para outra. Alguns diálogos ainda não foram verificados.
 
 O [guia de teclado](docs/keyboard.md) (em inglês) lista todos os atalhos por área. Se algo não puder
-ser alcançado ou não for anunciado, [abra uma issue](https://github.com/Koimsurai/Arke/issues) e
+ser alcançado ou não for anunciado, [abra uma issue](https://github.com/asydalwr/H-files/issues) e
 informe seu leitor de tela e a versão.
 
 ## Perguntas frequentes
@@ -407,7 +398,7 @@ configurações") e, por fim, o próprio exe, e então mostra o que removeu.
 Em um terminal ou script: `hay --uninstall`, com `--keep-settings`, `--quiet` (sem diálogos,
 apenas o pedido de administrador para o serviço) ou `--dry-run` (apenas lista o que removeria).
 Instalou com Scoop ou winget (quando o H-files estiver disponível no winget)? `hay --uninstall` deixa o exe para o gerenciador de pacotes; remova-o
-com `scoop uninstall hay` ou `winget uninstall Koimsurai.H-files`.
+com `scoop uninstall hay` ou `winget uninstall --name H-files --exact`.
 
 Ele também desativa "Abrir pastas no H-files" e restaura o manipulador de pastas anterior. Vai remover o H-files manualmente? Desative essa configuração (ou execute `hay --restore-explorer`) **antes** de apagar o exe, para que as pastas continuem abrindo no Explorador de Arquivos.
 
@@ -420,7 +411,7 @@ As versões ainda não têm assinatura de código, e um exe novo sem assinatura 
 SmartScreen. Cada versão traz nas suas notas uma soma de verificação SHA-256 e uma análise do
 VirusTotal dos exes, e você sempre pode compilá-lo a partir do código-fonte por conta própria. Para
 versões posteriores à 0.1.0,
-`gh attestation verify hay-<version>.exe -R Koimsurai/Arke` confirma que um exe foi compilado pelo fluxo de trabalho de versões deste repositório.
+`gh attestation verify hay-<version>.exe -R asydalwr/H-files` confirma que um exe foi compilado pelo fluxo de trabalho de versões deste repositório.
 
 Alguns antivírus bloqueiam cada nova versão até que você a permita. Se ele impedir a nova versão
 quando o H-files reiniciar após uma atualização, o H-files restaura a versão que você tinha e avisa;
@@ -471,7 +462,7 @@ cargo lint                     # clippy, as strict as CI
 | `tools/xtask` | Ferramentas de lançamento: changesets, versionamento, empacotamento, publicação |
 
 Por enquanto, o H-files não aceita pull requests, mas relatos de bugs e ideias são muito bem-vindos
-como [issues](https://github.com/Koimsurai/Arke/issues). Veja [CONTRIBUTING.md](CONTRIBUTING.md)
+como [issues](https://github.com/asydalwr/H-files/issues). Veja [CONTRIBUTING.md](CONTRIBUTING.md)
 para as convenções e o processo de lançamento.
 
 ## Agradecimentos
@@ -488,15 +479,7 @@ O nome vem da mitologia grega: H-files é a irmã gêmea de Íris, ambas mensage
 
 ## Política de assinatura de código
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/) (assinatura de código gratuita da SignPath.io, certificado
-emitido pela SignPath Foundation).
-
-- Commits e revisão: [Koimsurai](https://github.com/Koimsurai)
-- Aprovação: [Koimsurai](https://github.com/Koimsurai)
-
-Só são assinados os exe que o fluxo de publicação deste repositório no GitHub Actions compila a
-partir de um commit com tag, e cada versão é aprovada manualmente antes de ser assinada.
+H-files update signatures are separate from Windows installer code signing. For verified release assets and signing details, see [H-files Releases](https://github.com/asydalwr/H-files/releases). Do not assume Windows code signing unless the release explicitly documents it.
 
 ## Privacidade
 

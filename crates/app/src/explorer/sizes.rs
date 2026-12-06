@@ -32,8 +32,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
-use hay_core::EntryKind;
 use gpui::{App, Context, Global};
+use hay_core::EntryKind;
 use parking_lot::{Condvar, Mutex};
 
 use super::{AppEvent, Explorer, spawn_thread};

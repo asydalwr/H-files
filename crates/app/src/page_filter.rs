@@ -14,11 +14,11 @@
 
 use std::sync::Arc;
 
-use hay_core::filter::{FieldMatch, filter_fields};
 use gpui::{
     AnyElement, App, ClickEvent, Context, Entity, EventEmitter, Focusable as _, KeyBinding,
     SharedString, Subscription, Task, WeakEntity, Window, actions, div, prelude::*, svg,
 };
+use hay_core::filter::{FieldMatch, filter_fields};
 use rust_i18n::t;
 
 use crate::a11y::A11yExt as _;

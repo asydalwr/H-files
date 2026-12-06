@@ -23,11 +23,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use gpui::{AnyElement, Pixels, ScrollHandle, SharedString, canvas, div, point, prelude::*, px};
 use hay_core::Fs;
 use hay_core::highlight::{Carry, Lang, Token, highlight_from};
 use hay_core::text::TextEncoding;
 use hay_core::text_lines::{LineIndex, read_lines};
-use gpui::{AnyElement, Pixels, ScrollHandle, SharedString, canvas, div, point, prelude::*, px};
 
 use super::{AppEvent, CodeLine, lines_with_marks, spawn_thread};
 use crate::shell::Shell;

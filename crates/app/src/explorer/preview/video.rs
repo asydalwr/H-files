@@ -30,13 +30,13 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use hay_core::Entry;
-use hay_core::filetype::{FileKind, file_kind};
 use gpui::{
     AnyElement, App, Bounds, ClickEvent, Context, DispatchPhase, Div, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Stateful, WeakEntity, Window, canvas, div,
     linear_color_stop, linear_gradient, point, prelude::*, px, size, svg,
 };
+use hay_core::Entry;
+use hay_core::filetype::{FileKind, file_kind};
 use rust_i18n::t;
 
 use super::{Explorer, Preview, floating, open_button};

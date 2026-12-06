@@ -22,12 +22,12 @@ use std::sync::Arc;
 use std::sync::Weak;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
 use hay_core::Fs;
 use hay_core::index::{IndexHit, ItemSink};
 use hay_core::index_query::{self as iq, NameMatch};
 use hay_core::index_service::{IndexOptions, IndexService, IndexStatus};
 use hay_core::journal::Journal;
-use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
 
 use crate::settings::SettingsStore;
 use crate::shell::{PlaceKind, Shell};
@@ -631,9 +631,7 @@ impl GlobalSearch {
                     names,
                     ..iq::Query::parse(&query, clock)
                 };
-                Some(hay_core::rank::merge(
-                    hits, extra, &parsed, &signals, limit,
-                ))
+                Some(hay_core::rank::merge(hits, extra, &parsed, &signals, limit))
             };
             let Some(exact) = pass(NameMatch::Exact) else {
                 return;

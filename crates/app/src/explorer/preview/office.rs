@@ -13,15 +13,15 @@
 use std::path::Path;
 use std::sync::Arc;
 
+use gpui::{
+    AnyElement, Bounds, ClickEvent, Context, FontStyle, FontWeight, HighlightStyle, ObjectFit,
+    Pixels, Point, RenderImage, SharedString, StyledText, div, img, point, prelude::*, px,
+};
 use hay_core::office::{
     self, Block, Document, OfficeError, OfficeKind, Presentation, Slide, Span, Workbook,
     column_name,
 };
 use hay_core::{Entry, Fs};
-use gpui::{
-    AnyElement, Bounds, ClickEvent, Context, FontStyle, FontWeight, HighlightStyle, ObjectFit,
-    Pixels, Point, RenderImage, SharedString, StyledText, div, img, point, prelude::*, px,
-};
 use rust_i18n::t;
 
 use super::super::{AppEvent, kind_icon, spawn_thread};

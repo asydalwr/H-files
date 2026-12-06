@@ -6,11 +6,11 @@
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
-use hay_core::filetype::FileKind;
 use gpui::{
     AnyElement, App, Context, IntoElement, ParentElement as _, Pixels, Point, SharedString, Styled,
     Window, div,
 };
+use hay_core::filetype::FileKind;
 use rust_i18n::t;
 
 use super::Workspace;

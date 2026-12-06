@@ -1,9 +1,9 @@
 //! The icons, from hay-ui, plus the colored place icon, which draws a plain folder as the file
 //! list does (`explorer::kind_icon`).
 
+use gpui::{AnyElement, Hsla, IntoElement, ParentElement, Pixels, Styled, div, svg};
 use hay_core::filetype::FileKind;
 pub(crate) use hay_ui::assets::{Assets, Icon, RING_TRACK, ring_arc};
-use gpui::{AnyElement, Hsla, IntoElement, ParentElement, Pixels, Styled, div, svg};
 
 use crate::theme;
 

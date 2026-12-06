@@ -25,15 +25,15 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use parking_lot::Mutex;
 use std::time::{Duration, Instant};
 
-use hay_core::archive::{
-    self, ExtractOptions, ExtractProgress, ExtractSummary, archive_kind, folder_name_for,
-};
 use gpui::{
     AnimationExt, AnyElement, AnyWindowHandle, App, Bounds, ClickEvent, Context, ElementId,
     FocusHandle, HighlightStyle, InteractiveElement, IntoElement, KeyBinding, KeyDownEvent,
     MouseDownEvent, ParentElement, Pixels, Point, SharedString, StatefulInteractiveElement, Styled,
     StyledText, Task, UnderlineStyle, WeakEntity, Window, actions, canvas, div, img, point,
     prelude::FluentBuilder, px, svg,
+};
+use hay_core::archive::{
+    self, ExtractOptions, ExtractProgress, ExtractSummary, archive_kind, folder_name_for,
 };
 
 use super::ops::{
@@ -1785,10 +1785,9 @@ impl Explorer {
                 crate::menu_order::arrange(entries, ranks, order_slot, || MenuEntry::Separator);
         }
         let entries = hide_entries(entries, &hidden);
-        let on_server = targets.first().map_or_else(
-            || self.on_remote(),
-            |(p, _)| hay_core::remote::is_remote(p),
-        );
+        let on_server = targets
+            .first()
+            .map_or_else(|| self.on_remote(), |(p, _)| hay_core::remote::is_remote(p));
         let mut entries = if on_server {
             remote_menu(entries)
         } else {

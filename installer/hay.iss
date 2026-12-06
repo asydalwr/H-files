@@ -137,12 +137,15 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 
 [Files]
 Source: "{#SourceExe}"; DestDir: "{app}"; DestName: "hay.exe"; Flags: ignoreversion
+Source: "..\LICENSE"; DestDir: "{app}"
+Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"
+Source: "..\THIRD_PARTY_LICENSES.md"; DestDir: "{app}"
 
 [Icons]
 ; The installed copy's AppUserModelID (`crates/platform/src/windows/app_id.rs`): pinned from
 ; these, H-files shares the taskbar button of its windows (#589).
-Name: "{autoprograms}\H-files"; Filename: "{app}\hay.exe"; AppUserModelID: "Koimsurai.H-files"
-Name: "{autodesktop}\H-files"; Filename: "{app}\hay.exe"; AppUserModelID: "Koimsurai.H-files"; Tasks: desktopicon
+Name: "{autoprograms}\H-files"; Filename: "{app}\hay.exe"; AppUserModelID: "Asydalwr.H-files"
+Name: "{autodesktop}\H-files"; Filename: "{app}\hay.exe"; AppUserModelID: "Asydalwr.H-files"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\hay.exe"; Description: "{cm:LaunchProgram,H-files}"; Flags: nowait postinstall skipifsilent runasoriginaluser

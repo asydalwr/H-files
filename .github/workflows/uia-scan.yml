@@ -48,6 +48,8 @@ jobs:
         with:
           shared-key: uia-scan
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: generate icons
+        run: cargo run --locked -p genicon
       - name: Build
         run: cargo build --locked -p hay-app
       - name: Scan folder page and Home

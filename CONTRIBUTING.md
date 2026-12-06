@@ -1,7 +1,7 @@
 # Contributing
 
 Bug reports, ideas and feedback are very welcome as
-[issues](https://github.com/Koimsurai/Arke/issues). The notes below are for building H-files yourself
+[issues](https://github.com/asydalwr/H-files/issues). The notes below are for building H-files yourself
 or working on a fork.
 
 ## Pull requests

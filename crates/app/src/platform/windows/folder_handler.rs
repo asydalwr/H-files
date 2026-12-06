@@ -7,8 +7,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use hay_core::folder_handler::{self, BackupStore, FileBackup, Registry, VerbMode};
 use gpui::{App, Entity};
+use hay_core::folder_handler::{self, BackupStore, FileBackup, Registry, VerbMode};
 
 use crate::settings::SettingsStore;
 
@@ -293,8 +293,8 @@ pub(crate) fn handled_by_this_exe() -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use hay_core::folder_handler::{MemoryBackup, MemoryRegistry, RegValue};
     use gpui::TestAppContext;
+    use hay_core::folder_handler::{MemoryBackup, MemoryRegistry, RegValue};
     use std::time::{Duration, Instant};
 
     const DIR_CMD: &str = r"Software\Classes\Folder\shell\open\command";

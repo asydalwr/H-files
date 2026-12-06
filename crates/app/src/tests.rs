@@ -8,11 +8,11 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::{Duration, Instant, SystemTime};
 
+use gpui::{App, Entity, TestAppContext, VisualTestContext};
 use hay_core::failure::FailReason;
 use hay_core::fake::FakeFs;
 use hay_core::path::NameError;
 use hay_core::{Entry, EntryKind, NavKind, SortColumn, SortSpec};
-use gpui::{App, Entity, TestAppContext, VisualTestContext};
 use parking_lot::Mutex;
 use rust_i18n::t;
 

@@ -124,11 +124,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use hay_core::RealFs;
 use gpui::{
     App, AppContext, Bounds, QuitMode, TitlebarOptions, WindowBounds, WindowOptions, px, size,
 };
 use gpui_platform::application;
+use hay_core::RealFs;
 
 use crate::assets::Assets;
 use crate::bench::{Bench, BenchMode};
@@ -1006,10 +1006,8 @@ fn follow_win_e_hook(
                 return;
             }
             let s = &store.settings;
-            let wanted = s.open_folders_in_hay
-                && s.win_e_opens_hay
-                && s.keep_running
-                && direct_launch.get();
+            let wanted =
+                s.open_folders_in_hay && s.win_e_opens_hay && s.keep_running && direct_launch.get();
             let mut hook = hook.borrow_mut();
             if wanted && hook.is_none() {
                 *hook = platform::takeover::KeyHook::start(tx.clone());

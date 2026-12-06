@@ -86,6 +86,8 @@ jobs:
           shared-key: perf-thin
           workspaces: ". -> target/dist"
           save-if: ${{ github.event_name == 'push' }}
+      - name: generate icons
+        run: cargo run --locked -p genicon
       - name: build hay.exe
         env:
           CARGO_TARGET_DIR: target/dist

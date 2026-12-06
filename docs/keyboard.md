@@ -252,5 +252,5 @@ Esc cancels.
 ## Reporting a problem
 
 If something cannot be reached or is not announced, open an
-[issue](https://github.com/Koimsurai/Arke/issues) and say which screen reader and which version you
+[issue](https://github.com/asydalwr/H-files/issues) and say which screen reader and which version you
 use, what you pressed and what you expected.

@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
 
-use hay_core::frecency::{Frecency, FrecencySnapshot, Visit};
 use gpui::{App, AppContext, Context, Entity, Global, Task};
+use hay_core::frecency::{Frecency, FrecencySnapshot, Visit};
 use serde::{Deserialize, Serialize};
 
 use crate::settings::SettingsStore;

@@ -604,11 +604,7 @@ mod tests {
         let name = test_pipe("exists");
         assert!(!pipe_exists(&name));
         assert_eq!(
-            quit_at(
-                &name,
-                Path::new(r"C:\x\hay.exe"),
-                Duration::from_millis(10)
-            ),
+            quit_at(&name, Path::new(r"C:\x\hay.exe"), Duration::from_millis(10)),
             Quit::Gone,
             "nothing to quit"
         );

@@ -262,7 +262,7 @@ impl Workspace {
             .flex()
             .items_center()
             .gap(theme::s_2())
-            .pr(theme::s_8())
+            .pr(theme::s_8() + crate::caption::workspace_title_inset())
             .child(
                 div()
                     .flex()
@@ -295,7 +295,7 @@ impl Workspace {
                     |_: &ClickEvent, _: &mut Window, cx: &mut App| Self::set_recycle_pinned(true, cx),
                 ))
             })
-            .child(crate::explorer::caption_buttons(window));
+            .children(crate::explorer::workspace_page_caption(window));
         Some(
             div()
                 .id("recycle-page")

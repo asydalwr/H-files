@@ -3241,6 +3241,11 @@ pub(crate) fn caption_buttons(window: &Window) -> impl IntoElement {
     caption_group(window).pl(theme::s_8())
 }
 
+/// On RTL workspace pages the window-level strip provides the only controls.
+pub(crate) fn workspace_page_caption(window: &Window) -> Option<impl IntoElement> {
+    (!crate::settings::is_rtl()).then(|| caption_buttons(window))
+}
+
 /// [`caption_buttons`] without the space before them (the title row makes that space a drag
 /// area).
 pub(super) fn caption_group(window: &Window) -> gpui::Div {
@@ -3249,6 +3254,7 @@ pub(super) fn caption_group(window: &Window) -> gpui::Div {
     let button = |id: &'static str, icon: Icon, area: WindowControlArea, close: bool| {
         div()
             .id(id)
+            .debug_selector(move || id.to_owned())
             .a11y_button(match area {
                 WindowControlArea::Min => t!("window.minimize"),
                 WindowControlArea::Max if maximized => t!("window.restore"),

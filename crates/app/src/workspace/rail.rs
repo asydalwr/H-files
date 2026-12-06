@@ -359,7 +359,10 @@ impl Workspace {
                     this.open_sidebar_menu(e.position, menu.clone(), cx);
                 }),
             )
-            // The toggle sits where the title row is.
+            // In Arabic the physical caption strip occupies the top of the rail.
+            .when(crate::settings::is_rtl(), |d| {
+                d.child(div().h(theme::h_bar()).flex_none())
+            })
             .child(
                 div()
                     .h(theme::h_bar())
@@ -895,10 +898,10 @@ impl Workspace {
         let frame = || {
             div()
                 .absolute()
-                .top_0()
-                .when(!rtl, gpui::Styled::left_0)
-                .when(rtl, gpui::Styled::right_0)
-                .h_full()
+                .when(!rtl, |d| d.top_0().left_0().h_full())
+                // A deferred peek draws above normal content; it must not cover
+                // the fixed window buttons or their native mouse targets.
+                .when(rtl, |d| d.top(theme::h_bar()).bottom_0().right_0())
                 .w(theme::sidebar_full_width())
         };
         if self.peek.open {
@@ -974,7 +977,7 @@ impl Workspace {
             .border_r_1()
             .border_color(theme::line())
             .shadow(theme::elev_float())
-            .child(self.render_brand_row(cx))
+            .child(self.render_brand_row(px(0.), cx))
             .children(self.render_home_button(cx))
             .child(self.render_sidebar(cx))
             .child(self.render_sidebar_footer(cx))

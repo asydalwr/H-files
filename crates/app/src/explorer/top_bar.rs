@@ -285,7 +285,13 @@ impl Explorer {
         );
         // The window buttons and the space after them, which the bands above and below the
         // controls leave alone (maximized, the buttons reach up to the screen edge).
-        let caption_w = theme::h_ctl() * 3. + theme::s_2() * 2. + theme::s_8();
+        let rtl = crate::settings::is_rtl();
+        let title_inset = crate::caption::workspace_title_inset();
+        let caption_w = if rtl {
+            title_inset
+        } else {
+            crate::caption::workspace_strip_width()
+        };
         let mut bar = div()
             .id("title-row")
             .debug_selector(|| "title-row".to_owned())
@@ -294,6 +300,7 @@ impl Explorer {
             .flex_none()
             .items_center()
             .h(theme::h_bar())
+            .pr(title_inset)
             .child(measure(&title.row))
             .children(Self::title_drag_bands(caption_w, cx));
         for (i, control) in controls.into_iter().enumerate() {
@@ -302,13 +309,15 @@ impl Explorer {
             }
             bar = bar.child(control);
         }
-        bar.child(
-            Self::title_drag("caption-lead", cx)
-                .debug_selector(|| "caption-lead".to_owned())
-                .w(theme::s_8()),
-        )
-        .child(super::view::caption_group(window))
-        .child(Self::title_drag("title-end", cx).w(theme::s_8()))
+        bar.when(!rtl, |d| {
+            d.child(
+                Self::title_drag("caption-lead", cx)
+                    .debug_selector(|| "caption-lead".to_owned())
+                    .w(theme::s_8()),
+            )
+            .child(super::view::caption_group(window))
+            .child(Self::title_drag("title-end", cx).w(theme::s_8()))
+        })
         .into_any_element()
     }
 

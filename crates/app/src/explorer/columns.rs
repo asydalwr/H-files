@@ -23,13 +23,13 @@ use std::path::{Component, Path, PathBuf, Prefix};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use hay_core::filetype::FileKind;
-use hay_core::{DeltaOutcome, DirModel, DirService, Entry, IoEvent, NavKind, service};
 use gpui::{
     AnyElement, ClickEvent, Context, Div, Entity, ExternalPaths, MouseDownEvent, Pixels,
     ScrollStrategy, SharedString, UniformListScrollHandle, Window, div, prelude::*, px, svg,
     uniform_list,
 };
+use hay_core::filetype::FileKind;
+use hay_core::{DeltaOutcome, DirModel, DirService, Entry, IoEvent, NavKind, service};
 use rust_i18n::t;
 
 use super::view::listed_visual;

@@ -33,6 +33,8 @@ jobs:
         with:
           shared-key: window-shots
           save-if: ${{ github.ref == 'refs/heads/main' }}
+      - name: generate icons
+        run: cargo run --locked -p genicon
       - name: Build
         run: cargo build -p hay-app
       - name: Screenshots

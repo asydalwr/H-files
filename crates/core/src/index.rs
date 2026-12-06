@@ -5181,7 +5181,7 @@ mod tests {
             listed(7, "cloud.txt", 0x20, 1),       // 13
             listed(8, "main.rs", 0x20, 30),        // 14
             listed(9, "debug", DIR, 0),            // 15
-            listed(15, "hay.exe", 0x20, 1),       // 16
+            listed(15, "hay.exe", 0x20, 1),        // 16
         ];
         let journal = crate::journal::FakeJournal::new(1);
         journal.set_listing(r"C:\", listing);

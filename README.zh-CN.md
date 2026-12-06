@@ -6,8 +6,8 @@
 GPU 渲染，用 Rust 写成，只有一个小小的 exe。</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=download" alt="最新版本"></a>
-  <a href="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml"><img src="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/asydalwr/H-files/releases"><img src="https://img.shields.io/github/v/release/asydalwr/H-files?label=download" alt="最新版本"></a>
+  <a href="https://github.com/asydalwr/H-files/actions/workflows/ci.yml"><img src="https://github.com/asydalwr/H-files/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 和 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
 </p>
@@ -183,24 +183,15 @@ H-files 登上了[阮一峰《科技爱好者周刊》第 420 期](https://www.r
 
 ## 安装
 
-到 [Releases](https://github.com/Koimsurai/Arke/releases) 下载。两种下载是同一个 H-files，功能和更新方式都一样，设置也都保存在 `%APPDATA%\H-files`：
+到 [Releases](https://github.com/asydalwr/H-files/releases) 下载。两种下载是同一个 H-files，功能和更新方式都一样，设置也都保存在 `%APPDATA%\H-files`：
 
 - **免安装版** `hay-<版本>.exe`：只有一个 exe，不需要装运行库，放在哪个文件夹都能运行。
   它不会安装任何东西，所以不在开始菜单，也不在“设置 › 应用”中；要删除就用 设置 › 关于 ›
   **从这台电脑卸载 H-files**。
-- **安装版** `hay-<版本>-setup.exe`：为你的账户安装，不需要管理员权限；也可以选择为所有用户
+- **安装版** `h-files-<版本>-setup.exe`：为你的账户安装，不需要管理员权限；也可以选择为所有用户
   安装（Program Files）。它会加到开始菜单和“设置 › 应用”中，可以从那里卸载。
 
-ARM64 电脑请用文件名带 `-arm64` 的版本（`hay-<版本>-arm64.exe`、`hay-<版本>-arm64-setup.exe`）。
-
-用 [Scoop](https://scoop.sh) 安装：
-
-```bash
-scoop bucket add hay https://github.com/Koimsurai/scoop-bucket
-scoop install hay/hay
-```
-
-之后由 Scoop 负责更新（`scoop update hay`），H-files 不会自己更新。
+ARM64 电脑请用文件名带 `-arm64` 的版本（`hay-<版本>-arm64.exe`、`h-files-<版本>-arm64-setup.exe`）。
 
 目前还没有代码签名，第一次运行时 SmartScreen 可能会让你确认。通过 SignPath Foundation 的签名
 正在申请中，见[代码签名政策](#代码签名政策)。
@@ -278,7 +269,7 @@ H-files 通过 UI Automation 支持 Windows 的屏幕阅读器（Narrator 和 NV
 F6 和 Shift+F6 在各区域之间切换。部分对话框还没检查。
 
 [键盘指南](docs/keyboard.md)（英文）按区域列出所有快捷键。如果有地方无法操作或没有被读出来，
-请[提交 issue](https://github.com/Koimsurai/Arke/issues)，并注明使用的屏幕阅读器及其版本。
+请[提交 issue](https://github.com/asydalwr/H-files/issues)，并注明使用的屏幕阅读器及其版本。
 
 ## 常见问题
 
@@ -319,7 +310,7 @@ F6 和 Shift+F6 在各区域之间切换。部分对话框还没检查。
 
 在终端或脚本里：`hay --uninstall`，可加 `--keep-settings`、`--quiet`（不弹对话框，只剩搜索服务的管理员
 提示）或 `--dry-run`（只列出会删除什么）。用 Scoop 或 winget 安装的话（winget 等 H-files 上架之后），`hay --uninstall` 会把 exe 留给包
-管理器，再用 `scoop uninstall hay` 或 `winget uninstall Koimsurai.H-files` 卸载。
+管理器，再用 `scoop uninstall hay` 或 `winget uninstall --name H-files --exact` 卸载。
 
 它也会关闭“用 H-files 打开文件夹”，把原来的文件夹打开程序还原。要自己手动卸载的话，删除可执行文件**之前**先关闭这个设置（或运行 `hay --restore-explorer`），文件夹才会继续用文件资源管理器打开。
 
@@ -330,7 +321,7 @@ F6 和 Shift+F6 在各区域之间切换。部分对话框还没检查。
 
 目前还没有代码签名，新的未签名 exe 在 SmartScreen 那里没有信誉。每个版本都附 SHA-256 校验值，
 发布说明里也有 exe 的 VirusTotal 扫描结果，你也随时可以从源代码自己编译。0.1.0 之后的版本可以用
-`gh attestation verify hay-<版本>.exe -R Koimsurai/Arke` 确认 exe 是由这个仓库的发布流程构建的。
+`gh attestation verify hay-<版本>.exe -R asydalwr/H-files` 确认 exe 是由这个仓库的发布流程构建的。
 
 有些杀毒软件会拦截每个新版本，直到你允许为止。如果更新后重新启动时新版本被拦截，H-files 会换回你原来的版本
 并告诉你；在杀毒软件中允许 `hay.exe` 后再更新一次即可。
@@ -375,7 +366,7 @@ cargo lint                     # clippy，和 CI 一样严格
 | `crates/notes` | 版本说明：changeset 格式和 changelog（“新功能”页面和 xtask 共用） |
 | `tools/xtask` | 发版工具：changeset、升版、打包、发布 |
 
-H-files 暂时不接受 PR，但非常欢迎用 [issue](https://github.com/Koimsurai/Arke/issues) 报告问题或提建议。
+H-files 暂时不接受 PR，但非常欢迎用 [issue](https://github.com/asydalwr/H-files/issues) 报告问题或提建议。
 开发约定和发版流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 致谢
@@ -391,14 +382,7 @@ H-files 基于 Zed 编辑器的界面框架 [GPUI](https://github.com/zed-indust
 
 ## 代码签名政策
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/)（由 SignPath.io 免费提供代码签名，证书由
-SignPath Foundation 颁发）。
-
-- 提交与审查：[Koimsurai](https://github.com/Koimsurai)
-- 批准：[Koimsurai](https://github.com/Koimsurai)
-
-只有本仓库的 GitHub Actions 发版流程从 tag 构建出的 exe 会被签名，并且每个版本签名前都经过人工批准。
+H-files update signatures are separate from Windows installer code signing. For verified release assets and signing details, see [H-files Releases](https://github.com/asydalwr/H-files/releases). Do not assume Windows code signing unless the release explicitly documents it.
 
 ## 隐私
 

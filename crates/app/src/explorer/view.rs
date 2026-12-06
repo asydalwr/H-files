@@ -15,6 +15,11 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use gpui::{
+    AnyElement, App, ClickEvent, Context, Entity, ExternalPaths, MouseButton, MouseDownEvent,
+    MouseUpEvent, NavigationDirection, ObjectFit, Pixels, RenderImage, SharedString, Window,
+    WindowControlArea, anchored, deferred, div, img, prelude::*, px, svg, uniform_list,
+};
 use hay_core::Entry;
 use hay_core::NavKind;
 use hay_core::SortColumn;
@@ -22,11 +27,6 @@ use hay_core::filetype::{FileKind, file_kind};
 use hay_core::format::{format_count, format_size};
 use hay_core::path::NameError;
 use hay_core::search::MAX_HITS;
-use gpui::{
-    AnyElement, App, ClickEvent, Context, Entity, ExternalPaths, MouseButton, MouseDownEvent,
-    MouseUpEvent, NavigationDirection, ObjectFit, Pixels, RenderImage, SharedString, Window,
-    WindowControlArea, anchored, deferred, div, img, prelude::*, px, svg, uniform_list,
-};
 
 use super::fold::{self, Info, RowLayout, RowParts, SelectionLayout, SelectionParts};
 use super::layout;

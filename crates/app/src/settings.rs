@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use hay_core::sort::{SortColumn, SortSpec};
 use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
+use hay_core::sort::{SortColumn, SortSpec};
 use serde::{Deserialize, Serialize};
 
 use crate::explorer::ViewMode;
@@ -2441,11 +2441,7 @@ mod tests {
             "taking over Explorer is opt-in, never on by default"
         );
         // `--restore-explorer` flips only that switch in the file.
-        std::fs::write(
-            &path,
-            br#"{"pinned":["D:\\x"],"open_folders_in_hay":true}"#,
-        )
-        .unwrap();
+        std::fs::write(&path, br#"{"pinned":["D:\\x"],"open_folders_in_hay":true}"#).unwrap();
         assert!(turn_off_takeover(&path));
         let off = load(&path).unwrap();
         assert!(!off.open_folders_in_hay);
@@ -2585,10 +2581,7 @@ mod tests {
             b"\xEF\xBB\xBF{\"win_e_opens_hay\":true}",
             "win_e_opens_hay"
         ));
-        assert!(!switch(
-            br#"{"win_e_opens_hay":false}"#,
-            "win_e_opens_hay"
-        ));
+        assert!(!switch(br#"{"win_e_opens_hay":false}"#, "win_e_opens_hay"));
         assert!(
             !switch(br#"{"open_folders_in_hay":true}"#, "win_e_opens_hay"),
             "off unless set"

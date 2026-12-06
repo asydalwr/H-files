@@ -1800,7 +1800,10 @@ mod tests {
         assert!(!old.exists(), "an old download goes");
         assert!(open.exists(), "a download open in a program stays");
         assert!(fresh.exists());
-        assert!(foreign.exists(), "folders H-files doesn't make are left alone");
+        assert!(
+            foreign.exists(),
+            "folders H-files doesn't make are left alone"
+        );
 
         drop(held);
         prune_cache(root, now + 2 * DAY);

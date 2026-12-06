@@ -10,9 +10,9 @@
 
 use std::time::{Duration, Instant};
 
+use gpui::{App, Context, EntityId, ScrollDelta, ScrollEvent, Window};
 use hay_core::NavKind;
 use hay_core::timeline::{Step, Timeline};
-use gpui::{App, Context, EntityId, ScrollDelta, ScrollEvent, Window};
 
 use super::Workspace;
 use crate::explorer::{GoBack, GoForward};

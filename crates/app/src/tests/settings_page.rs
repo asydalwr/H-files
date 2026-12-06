@@ -171,9 +171,7 @@ fn settings_export_import_and_undo(cx: &mut TestAppContext) {
     let other = sandbox.join("package.json");
     std::fs::write(&other, br#"{"name": "x"}"#).unwrap();
     ws.update(cx, |ws, cx| ws.import_settings_for_test(other, cx));
-    wait_note(&ws, cx, "rejected", &|n| {
-        n.contains(&*t!("backup.not_hay"))
-    });
+    wait_note(&ws, cx, "rejected", &|n| n.contains(&*t!("backup.not_hay")));
     assert_eq!(density(cx), Density::Comfortable);
 }
 

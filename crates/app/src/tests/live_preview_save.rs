@@ -5,8 +5,8 @@
 
 use std::fs;
 
-use hay_core::fs::RealFs;
 use gpui::px;
+use hay_core::fs::RealFs;
 
 use super::*;
 

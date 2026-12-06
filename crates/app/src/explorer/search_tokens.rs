@@ -10,10 +10,10 @@
 //!   the box and its tokens.
 //! - A box too narrow for them all shows one token counting them.
 
-use hay_core::index_query as iq;
 use gpui::{
     AnyElement, App, ClickEvent, Context, Pixels, SharedString, Window, div, prelude::*, svg,
 };
+use hay_core::index_query as iq;
 use rust_i18n::t;
 
 use super::Explorer;

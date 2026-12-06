@@ -13,13 +13,13 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Instant;
 
-use hay_core::NavKind;
-use hay_core::filetype::FileKind;
 use gpui::{
     AnyElement, App, ClickEvent, Context, Entity, FocusHandle, Focusable, KeyBinding, KeyDownEvent,
     MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, SharedString, Subscription, Window,
     WindowAppearance, WindowControlArea, actions, div, prelude::*, px,
 };
+use hay_core::NavKind;
+use hay_core::filetype::FileKind;
 use rust_i18n::t;
 
 use crate::a11y::A11yExt as _;
@@ -953,9 +953,7 @@ impl Workspace {
                     self.active = tab_ix;
                     self.show_recycle(true, window, cx);
                     let view = self.active_view().clone();
-                    if view.update(cx, |e, _| {
-                        e.enter_page(hay_core::NavPage::RecycleBin, true)
-                    }) {
+                    if view.update(cx, |e, _| e.enter_page(hay_core::NavPage::RecycleBin, true)) {
                         self.note_navigation(view.entity_id(), cx);
                     }
                 }
@@ -1877,9 +1875,7 @@ impl Workspace {
             Some(ClosedPage::Recycle) => {
                 self.show_recycle(true, window, cx);
                 let view = self.active_view().clone();
-                if view.update(cx, |e, _| {
-                    e.enter_page(hay_core::NavPage::RecycleBin, true)
-                }) {
+                if view.update(cx, |e, _| e.enter_page(hay_core::NavPage::RecycleBin, true)) {
                     self.note_navigation(view.entity_id(), cx);
                 }
             }

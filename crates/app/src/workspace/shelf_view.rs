@@ -9,11 +9,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use hay_core::filetype::{FileKind, kind_for_extension};
 use gpui::{
     AnimationExt, AnyElement, ClickEvent, Context, ExternalPaths, MouseButton, MouseDownEvent,
     SharedString, Window, div, prelude::*, svg,
 };
+use hay_core::filetype::{FileKind, kind_for_extension};
 use rust_i18n::t;
 
 use super::Workspace;

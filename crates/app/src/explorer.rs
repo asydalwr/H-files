@@ -11,6 +11,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use gpui::{
+    App, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyBinding, KeyDownEvent,
+    MouseDownEvent, Pixels, ScrollStrategy, SharedString, Subscription, Task,
+    UniformListScrollHandle, Window, actions, prelude::*, px,
+};
 use hay_core::filter::filter_by_query;
 use hay_core::index_query::{Clock, Query};
 use hay_core::net::FailKind;
@@ -19,11 +24,6 @@ use hay_core::{
     DeltaOutcome, DirModel, DirService, Entry, Fs, Gen, History, IoEvent, ListOptions, ListTiming,
     Location, NavKind, NavPage, SearchHit, SearchResults, SearchService, Selection, SortColumn,
     SortSpec, TypeAhead,
-};
-use gpui::{
-    App, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyBinding, KeyDownEvent,
-    MouseDownEvent, Pixels, ScrollStrategy, SharedString, Subscription, Task,
-    UniformListScrollHandle, Window, actions, prelude::*, px,
 };
 
 mod menu;
@@ -1325,8 +1325,7 @@ impl Explorer {
 
     /// The folder shown is on an SFTP or WebDAV server.
     pub(crate) fn on_remote(&self) -> bool {
-        self.display_path()
-            .is_some_and(hay_core::remote::is_remote)
+        self.display_path().is_some_and(hay_core::remote::is_remote)
     }
 
     /// Tab title: the folder's ([`Self::folder_title`]), or "Search results in …" while search
@@ -4242,8 +4241,7 @@ impl Drop for Explorer {
 /// exactly (a server may tell `Docs` from `docs`).
 pub(crate) fn same_folder(a: &Path, b: &Path) -> bool {
     if hay_core::remote::is_remote(a) || hay_core::remote::is_remote(b) {
-        hay_core::remote::canonical(a.to_path_buf())
-            == hay_core::remote::canonical(b.to_path_buf())
+        hay_core::remote::canonical(a.to_path_buf()) == hay_core::remote::canonical(b.to_path_buf())
     } else {
         hay_core::takeover::same_path(a, b)
     }

@@ -12,8 +12,8 @@
 
 use std::path::{Path, PathBuf};
 
-use hay_core::failure::FailReason;
 use gpui::Context;
+use hay_core::failure::FailReason;
 
 use super::Explorer;
 use crate::shell::{FileOp, ShellError};

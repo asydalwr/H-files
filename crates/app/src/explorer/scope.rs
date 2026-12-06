@@ -20,15 +20,15 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use hay_core::format::format_count;
-use hay_core::index_query as iq;
-use hay_core::index_query::Facet;
-use hay_core::{Entry, EntryKind, SearchHit, SearchResults};
 use gpui::{
     AnyElement, App, ClickEvent, Context, FocusHandle, Focusable, KeyBinding, KeyDownEvent,
     MouseButton, MouseDownEvent, Pixels, SharedString, Window, actions, anchored, deferred, div,
     prelude::*, svg,
 };
+use hay_core::format::format_count;
+use hay_core::index_query as iq;
+use hay_core::index_query::Facet;
+use hay_core::{Entry, EntryKind, SearchHit, SearchResults};
 use rust_i18n::t;
 
 use super::filters::PanelGeometry;

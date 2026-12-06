@@ -19,6 +19,12 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
+use gpui::{
+    AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, Focusable, IntoElement,
+    KeyBinding, MouseButton, ObjectFit, ParentElement, Point, Render, RenderImage, SharedString,
+    Size, Styled, Subscription, TitlebarOptions, Window, WindowBounds, WindowControlArea,
+    WindowHandle, WindowOptions, actions, div, img, prelude::*, px, relative, size, svg,
+};
 use hay_core::dirsize::{self, Category, Space, Usage};
 use hay_core::exif::PhotoInfo;
 use hay_core::filetype::{
@@ -27,12 +33,6 @@ use hay_core::filetype::{
 use hay_core::format::{format_count, format_size, type_label};
 use hay_core::takeover::Target;
 use hay_core::{Entry, EntryKind};
-use gpui::{
-    AnyElement, App, Bounds, ClickEvent, Context, Entity, FocusHandle, Focusable, IntoElement,
-    KeyBinding, MouseButton, ObjectFit, ParentElement, Point, Render, RenderImage, SharedString,
-    Size, Styled, Subscription, TitlebarOptions, Window, WindowBounds, WindowControlArea,
-    WindowHandle, WindowOptions, actions, div, img, prelude::*, px, relative, size, svg,
-};
 use rust_i18n::t;
 use sha2::{Digest, Sha256};
 

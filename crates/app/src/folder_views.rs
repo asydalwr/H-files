@@ -18,8 +18,8 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use hay_core::sort::{MAX_SORT_KEYS, SortColumn, SortKey};
 use gpui::{App, AppContext, Context, Entity, Global, Task};
+use hay_core::sort::{MAX_SORT_KEYS, SortColumn, SortKey};
 use serde::{Deserialize, Serialize};
 
 use crate::explorer::{IconSize, ViewMode};

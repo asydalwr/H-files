@@ -161,12 +161,24 @@ pub(crate) const ARCH_SUFFIX: &str = if cfg!(target_arch = "aarch64") {
 
 /// Whether `name` is the exe for `version` built for the architecture with `suffix`.
 fn is_exe_for(name: &str, version: &str, suffix: &str) -> bool {
-    name.eq_ignore_ascii_case(&format!("hay-{version}{suffix}.exe"))
+    name.eq_ignore_ascii_case(&release_exe_name(version, suffix))
 }
 
-/// Added to the asset name for the installer (`installer/hay.iss`): `hay-<version>-setup.exe`,
-/// `hay-<version>-arm64-setup.exe`.
+/// The installer suffix follows the architecture suffix when present.
 const SETUP_SUFFIX: &str = "-setup";
+
+/// Match the filenames produced by the release packager for each update type.
+fn asset_prefix(suffix: &str) -> &'static str {
+    if suffix.ends_with(SETUP_SUFFIX) {
+        "h-files-"
+    } else {
+        "hay-"
+    }
+}
+
+fn release_exe_name(version: &str, suffix: &str) -> String {
+    format!("{}{version}{suffix}.exe", asset_prefix(suffix))
+}
 
 /// Pick from the GitHub releases list the newest one visible on this channel, newer than `current`,
 /// with an exe for this architecture: the installer when the installer put this copy here (it
@@ -372,7 +384,7 @@ fn pick_from_feed_for(
             continue;
         }
         let number = tag.strip_prefix('v').unwrap_or(tag);
-        let exe_name = format!("hay-{number}{suffix}.exe");
+        let exe_name = release_exe_name(number, suffix);
         let exe_url = format!("https://github.com/{repo}/releases/download/{tag}/{exe_name}");
         let content = entry
             .split_once("<content type=\"html\">")
@@ -607,7 +619,7 @@ pub(crate) fn asset_suffix() -> String {
 }
 
 /// The version a finished download in the updates folder is for, if it is one for this copy
-/// (`hay-<version><suffix>.exe`).
+/// (portable `hay-` or installer `h-files-` followed by the version and suffix).
 pub(crate) fn downloaded_version(name: &str, suffix: &str) -> Option<Version> {
     downloaded_number(name, suffix).and_then(Version::parse)
 }
@@ -615,10 +627,10 @@ pub(crate) fn downloaded_version(name: &str, suffix: &str) -> Option<Version> {
 /// [`downloaded_version`] as written in the name (`0.4.0-rc.2`).
 pub(crate) fn downloaded_number<'a>(name: &'a str, suffix: &str) -> Option<&'a str> {
     let version = name
-        .strip_prefix("hay-")?
+        .strip_prefix(asset_prefix(suffix))?
         .strip_suffix(".exe")?
         .strip_suffix(suffix)?;
-    // `hay-0.4.0-setup.exe` is no single exe of a version `0.4.0-setup`.
+    // `h-files-0.4.0-setup.exe` is no single exe of a version `0.4.0-setup`.
     if version.ends_with(SETUP_SUFFIX) || version.ends_with("-arm64") {
         return None;
     }
@@ -717,7 +729,7 @@ impl PackageManager {
     pub(crate) const fn update_command(self) -> &'static str {
         match self {
             Self::Scoop => "scoop update hay",
-            Self::Winget => "winget upgrade Koimsurai.H-files",
+            Self::Winget => "winget upgrade --name H-files --exact",
         }
     }
 
@@ -725,7 +737,7 @@ impl PackageManager {
     pub(crate) const fn uninstall_command(self) -> &'static str {
         match self {
             Self::Scoop => "scoop uninstall hay",
-            Self::Winget => "winget uninstall Koimsurai.H-files",
+            Self::Winget => "winget uninstall --name H-files --exact",
         }
     }
 }
@@ -1315,7 +1327,7 @@ mod tests {
         assert_eq!(rc.version, "0.6.2-rc.1");
         assert_eq!(
             rc.exe_url,
-            "https://github.com/o/r/releases/download/v0.6.2-rc.1/hay-0.6.2-rc.1-arm64-setup.exe"
+            "https://github.com/o/r/releases/download/v0.6.2-rc.1/h-files-0.6.2-rc.1-arm64-setup.exe"
         );
         assert!(pick_from_feed_for(&feed, "o/r", Channel::Stable, &v("0.6.1"), "").is_none());
         assert!(pick_from_feed_for("<html>", "o/r", Channel::Stable, &current, "").is_none());
@@ -1385,9 +1397,11 @@ mod tests {
             &["Accept: application/vnd.github+json"],
         )
         .unwrap();
-        let feed =
-            crate::platform::http::get_text("https://github.com/asydalwr/H-files/releases.atom", &[])
-                .unwrap();
+        let feed = crate::platform::http::get_text(
+            "https://github.com/asydalwr/H-files/releases.atom",
+            &[],
+        )
+        .unwrap();
         for (current, channel) in [
             (v("0.3.0"), Channel::Stable),
             (v("0.3.0"), Channel::Rc),
@@ -1405,7 +1419,8 @@ mod tests {
         }
         assert!(pick(&json, Channel::Stable, &v("0.3.0")).is_none_or(|r| !r.version.contains('-')));
         let latest =
-            pick_from_feed_for(&feed, "asydalwr/H-files", Channel::Stable, &v("0.5.2"), "").unwrap();
+            pick_from_feed_for(&feed, "asydalwr/H-files", Channel::Stable, &v("0.5.2"), "")
+                .unwrap();
         let sha = crate::platform::http::get_text(latest.sha_url.as_deref().unwrap(), &[]).unwrap();
         assert_eq!(sha.split_whitespace().next().map(str::len), Some(64));
         assert!(latest.notes.starts_with("### ") && latest.notes.contains("\n\n### "));
@@ -1419,7 +1434,8 @@ mod tests {
     fn live_download_through_a_proxy() {
         let proxy = std::env::var("HAY_TEST_PROXY").expect("HAY_TEST_PROXY=host:port");
         crate::update_route::set(&proxy);
-        let url = "https://github.com/asydalwr/H-files/releases/download/v0.8.1/hay-0.8.1-setup.exe";
+        let url =
+            "https://github.com/asydalwr/H-files/releases/download/v0.8.1/h-files-0.8.1-setup.exe";
         let tmp_dir = tempfile::tempdir().unwrap();
         let path = tmp_dir.path().join("hay-live-route.exe");
         let mut file = std::fs::OpenOptions::new()
@@ -1495,9 +1511,9 @@ mod tests {
         let json = r#"[
           {"tag_name":"v0.4.0","draft":false,"body":"","html_url":"p",
            "assets":[{"name":"hay-0.4.0.exe","browser_download_url":"x","size":1},
-                     {"name":"hay-0.4.0-setup.exe","browser_download_url":"s","size":3},
-                     {"name":"hay-0.4.0-setup.exe.sha256","browser_download_url":"ss"},
-                     {"name":"hay-0.4.0-arm64-setup.exe","browser_download_url":"as","size":4}]},
+                     {"name":"h-files-0.4.0-setup.exe","browser_download_url":"s","size":3},
+                     {"name":"h-files-0.4.0-setup.exe.sha256","browser_download_url":"ss"},
+                     {"name":"h-files-0.4.0-arm64-setup.exe","browser_download_url":"as","size":4}]},
           {"tag_name":"v0.3.0","draft":false,"body":"","html_url":"p",
            "assets":[{"name":"hay-0.3.0.exe","browser_download_url":"old","size":1}]}
         ]"#;
@@ -1509,14 +1525,14 @@ mod tests {
                 setup.sha_url.as_deref(),
                 setup.exe_name.as_str()
             ),
-            ("s", Some("ss"), "hay-0.4.0-setup.exe")
+            ("s", Some("ss"), "h-files-0.4.0-setup.exe")
         );
         let arm = pick_for(json, Channel::Stable, &current, "-arm64-setup").unwrap();
         assert_eq!(arm.exe_url, "as");
         // Releases from before the installer have none: an installed copy waits for one.
         assert!(pick_for(json, Channel::Stable, &v("0.4.0"), "-setup").is_none());
-        assert!(is_setup(Path::new(r"C:\u\hay-0.4.0-setup.exe")));
-        assert!(is_setup(Path::new(r"C:\u\hay-0.4.0-arm64-setup.exe")));
+        assert!(is_setup(Path::new(r"C:\u\h-files-0.4.0-setup.exe")));
+        assert!(is_setup(Path::new(r"C:\u\h-files-0.4.0-arm64-setup.exe")));
         assert!(!is_setup(Path::new(r"C:\u\hay-0.4.0.exe")));
     }
 
@@ -1542,7 +1558,7 @@ mod tests {
         let at = |name: &str, suffix: &str| downloaded_version(name, suffix).map(|v| v.core);
         assert_eq!(at("hay-0.4.0.exe", ""), Some((0, 4, 0)));
         assert_eq!(
-            at("hay-0.4.0-rc.2-arm64-setup.exe", "-arm64-setup"),
+            at("h-files-0.4.0-rc.2-arm64-setup.exe", "-arm64-setup"),
             Some((0, 4, 0))
         );
         assert_eq!(
@@ -1550,9 +1566,11 @@ mod tests {
             Some(Channel::Rc)
         );
         // Another copy's kind of download isn't this one's.
-        assert_eq!(at("hay-0.4.0-setup.exe", ""), None);
+        assert_eq!(at("h-files-0.4.0-setup.exe", ""), None);
         assert_eq!(at("hay-0.4.0-arm64.exe", ""), None);
         assert_eq!(at("hay-0.4.0.exe", "-setup"), None);
+        assert_eq!(at("hay-0.4.0-setup.exe", "-setup"), None);
+        assert_eq!(at("h-files-0.4.0-arm64-setup.exe", "-setup"), None);
         assert_eq!(at("hay-0.4.0.part", ""), None);
         assert_eq!(at("notes.txt", ""), None);
     }
@@ -1570,7 +1588,7 @@ mod tests {
             "hay-0.6.0.exe",
             "hay-0.7.0.part",
             "hay-0.2.0.part",
-            "hay-0.6.0-setup.exe",
+            "h-files-0.6.0-setup.exe",
         ] {
             std::fs::write(dir.join(name), b"x").unwrap();
         }

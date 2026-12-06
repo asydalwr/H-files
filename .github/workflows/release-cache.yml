@@ -62,6 +62,9 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
       # The build `cargo xtask build` runs, without the version settings, which only H-files's own
       # crate reads.
+      - name: generate icons
+        if: steps.lookup.outputs.cache-hit != 'true'
+        run: cargo run --locked -p genicon
       - name: build
         if: steps.lookup.outputs.cache-hit != 'true'
         shell: bash

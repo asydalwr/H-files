@@ -13,8 +13,8 @@
 //! - Settings › Files and folders hides it and the list takes the room. Screen readers still find
 //!   the counts then, in a status line of no size.
 
-use hay_core::format::{format_count, format_size};
 use gpui::{AnyElement, App, div, prelude::*};
+use hay_core::format::{format_count, format_size};
 use rust_i18n::t;
 
 use super::Explorer;

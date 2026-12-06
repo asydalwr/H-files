@@ -238,9 +238,9 @@ pub(crate) fn items_failed_in(failed: &[ItemFailure], roots: &[PathBuf]) -> Stri
     let mut text = match failed {
         [one]
             if !is_internal_name(&one.name())
-                && !roots.iter().any(|r| {
-                    r != &one.path && hay_core::path::is_same_or_inside(&one.path, r)
-                }) =>
+                && !roots
+                    .iter()
+                    .any(|r| r != &one.path && hay_core::path::is_same_or_inside(&one.path, r)) =>
         {
             failure_text(one)
         }

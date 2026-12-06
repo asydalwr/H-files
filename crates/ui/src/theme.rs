@@ -14,8 +14,8 @@
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
-use hay_core::filetype::FileKind;
 use gpui::{BoxShadow, FontWeight, Hsla, Pixels, Rgba, point, px};
+use hay_core::filetype::FileKind;
 
 use crate::assets::Icon;
 
@@ -1895,10 +1895,7 @@ mod tests {
                 let (signal, _) = accent_for(hex(rgb), palette);
                 let washed = mix(palette.surface, signal, wash_strength(signal, palette));
                 let ratio = contrast(washed, palette.surface);
-                assert!(
-                    (ratio - hay).abs() < 0.01,
-                    "{name}: {ratio:.3} vs {hay:.3}"
-                );
+                assert!((ratio - hay).abs() < 0.01, "{name}: {ratio:.3} vs {hay:.3}");
             }
         }
     }

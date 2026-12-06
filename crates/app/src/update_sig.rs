@@ -184,8 +184,7 @@ pub(crate) mod tests {
         let dir = std::path::PathBuf::from(
             std::env::var_os("HAY_TEST_RELEASE_DIR").expect("HAY_TEST_RELEASE_DIR"),
         );
-        let version =
-            std::env::var("HAY_TEST_RELEASE_VERSION").expect("HAY_TEST_RELEASE_VERSION");
+        let version = std::env::var("HAY_TEST_RELEASE_VERSION").expect("HAY_TEST_RELEASE_VERSION");
         let mut checked = Vec::new();
         for entry in std::fs::read_dir(&dir).unwrap().flatten() {
             let name = entry.file_name().to_string_lossy().into_owned();

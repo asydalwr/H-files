@@ -1,8 +1,8 @@
 //! GPUI tests for the cards of the Properties window: where the space goes, the checksum, unblock,
 //! the quick actions, the picture at the top, and the window's size and place.
 
-use hay_core::dirsize::Category;
 use gpui::{px, size};
+use hay_core::dirsize::Category;
 
 use super::properties_window::{PLACEHOLDER, at, click, file_fs, props, ready, services, wait_for};
 use super::*;

@@ -133,10 +133,7 @@ impl Remotes {
 
     /// Runs a future on the SSH runtime from a background thread.
     fn block_on<T>(&self, fut: impl Future<Output = RemoteResult<T>>) -> RemoteResult<T> {
-        debug_assert!(
-            !hay_core::fs::is_ui_thread(),
-            "remote I/O on the UI thread"
-        );
+        debug_assert!(!hay_core::fs::is_ui_thread(), "remote I/O on the UI thread");
         match &self.rt {
             Some(rt) => rt.block_on(fut),
             None => Err(RemoteError::Server("SSH is unavailable".into())),

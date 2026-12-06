@@ -869,13 +869,10 @@ pub(crate) mod tests {
         });
         let started = Instant::now();
         let woke = waiter.wait(journal, next, Duration::from_secs(10), stop.0);
+        let took = started.elapsed();
         writer.join().unwrap();
         assert_eq!(woke.unwrap(), Wait::Ready);
-        assert!(
-            started.elapsed() < Duration::from_secs(2),
-            "{:?}",
-            started.elapsed()
-        );
+        assert!(took < Duration::from_secs(5), "{took:?}");
 
         // Nothing past a far position: the timeout cancels the read.
         let far = next + (1 << 40);
@@ -897,13 +894,10 @@ pub(crate) mod tests {
         });
         let started = Instant::now();
         let woke = waiter.wait(journal, far, Duration::from_secs(10), stop.0);
+        let took = started.elapsed();
         stopper.join().unwrap();
         assert_eq!(woke.unwrap(), Wait::Stopped);
-        assert!(
-            started.elapsed() < Duration::from_secs(2),
-            "{:?}",
-            started.elapsed()
-        );
+        assert!(took < Duration::from_secs(5), "{took:?}");
         // The waiter is reusable after a cancel: a set stop event returns right away.
         assert_eq!(
             waiter

@@ -13,8 +13,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Duration;
 
-use hay_core::Fs;
 use gpui::{App, AppContext, Context, Entity, Global, Task};
+use hay_core::Fs;
 use serde::{Deserialize, Serialize};
 
 use crate::folder_views::folder_key;

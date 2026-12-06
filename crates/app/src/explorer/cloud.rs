@@ -24,9 +24,9 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use gpui::{Context, Task, Window};
 use hay_core::Gen;
 use hay_core::entry::{CloudSync, Entry, EntryKind, unsynced_by_attributes};
-use gpui::{Context, Task, Window};
 
 use super::{AppEvent, Explorer, spawn_thread};
 use crate::shell::WindowRef;

@@ -13,8 +13,8 @@
 
 use std::time::Duration;
 
-use hay_core::Gen;
 use gpui::{Context, Styled, Task, Window};
+use hay_core::Gen;
 
 use super::Explorer;
 

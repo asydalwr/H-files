@@ -718,10 +718,7 @@ fn cmd_build(args: &[String]) -> Result<(String, Vec<PathBuf>)> {
     for arch in arches {
         let file_name = exe_name(&version, arch);
         let exe = dist.join(&file_name);
-        let built = target_dir
-            .join(arch.target)
-            .join("release")
-            .join("hay.exe");
+        let built = target_dir.join(arch.target).join("release").join("hay.exe");
         std::fs::copy(&built, &exe)
             .with_context(|| format!("copying {} to {}", built.display(), exe.display()))?;
         let (hash, len) = write_sha256(&exe)?;
@@ -843,11 +840,17 @@ fn cmd_publish(args: &[String]) -> Result<()> {
         uploads.push((sig, format!("{name}.minisig")));
     }
     uploads.push((root().join("dist").join(LICENSES), LICENSES.to_owned()));
+    for notice in ["LICENSE", "THIRD_PARTY_NOTICES.md"] {
+        let source = root().join(notice);
+        ensure!(source.is_file(), "{notice} is missing");
+        uploads.push((source, notice.to_owned()));
+    }
     let body = serde_json::json!({
         "tag_name": format!("v{version}"),
         "name": format!("H-files {version}"),
         "body": notes,
         "prerelease": channel != "stable",
+        "draft": true,
     });
     let created = curl(&[
         "-sS",
@@ -883,15 +886,34 @@ fn cmd_publish(args: &[String]) -> Result<()> {
         .with_context(|| format!("uploading {}", file.display()))?;
         println!("uploaded {name}");
     }
+    let published = curl(&[
+        "-sS",
+        "-X",
+        "PATCH",
+        "-H",
+        &format!("Authorization: Bearer {token}"),
+        "-H",
+        "Accept: application/vnd.github+json",
+        &format!("https://api.github.com/repos/{repo}/releases/{id}"),
+        "-d",
+        r#"{"draft":false}"#,
+    ])
+    .context("publishing the completed release draft")?;
+    let published: serde_json::Value = serde_json::from_str(&published)?;
+    ensure!(
+        published["draft"].as_bool() == Some(false),
+        "release is still a draft"
+    );
     println!(
         "published: {}",
-        release["html_url"].as_str().unwrap_or_default()
+        published["html_url"].as_str().unwrap_or_default()
     );
     Ok(())
 }
 
 fn curl(args: &[&str]) -> Result<String> {
     let out = Command::new("curl.exe")
+        .arg("--fail-with-body")
         .args(args)
         .output()
         .context("curl")?;

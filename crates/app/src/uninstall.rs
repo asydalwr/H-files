@@ -953,7 +953,7 @@ mod tests {
     fn matches_its_own_exe_only() {
         let exe = Path::new(r"C:\Users\me\AppData\Local\Programs\H-files\hay.exe");
         assert!(crate::instance::same_file(
-            Path::new(r"c:\users\ME\appdata\local\programs\hay\HAY.EXE"),
+            Path::new(r"c:\users\ME\appdata\local\programs\h-files\HAY.EXE"),
             exe
         ));
         assert!(!crate::instance::same_file(
@@ -1052,7 +1052,7 @@ mod tests {
     #[test]
     fn refuses_folders_that_are_not_hays_own() {
         assert!(check_folder(Path::new(r"C:\Users\me\AppData\Roaming\H-files")).is_ok());
-        assert!(check_folder(Path::new(r"C:\Users\me\AppData\Local\hay")).is_ok());
+        assert!(check_folder(Path::new(r"C:\Users\me\AppData\Local\h-files")).is_ok());
         for bad in [
             r"C:\H-files",
             r"C:\",

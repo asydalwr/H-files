@@ -11,12 +11,12 @@ use std::ffi::OsString;
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
-use hay_core::Selection;
-use hay_core::path::NameError;
 use gpui::{
     App, AppContext, Context, Entity, Focusable, Global, KeyBinding, ScrollStrategy, Subscription,
     Window, actions,
 };
+use hay_core::Selection;
+use hay_core::path::NameError;
 
 use super::{AppEvent, Explorer, spawn_thread};
 use crate::shell::WindowRef;
@@ -1094,7 +1094,9 @@ fn external_copy(line: &str) -> Option<crate::external::Command> {
     match crate::external::Command::parse(line, crate::external::Use::Copy)? {
         Ok(program) => Some(program),
         Err(err) => {
-            log::warn!("the external copy program setting can't be used, copying in H-files: {err}");
+            log::warn!(
+                "the external copy program setting can't be used, copying in H-files: {err}"
+            );
             None
         }
     }
@@ -1779,8 +1781,7 @@ impl Explorer {
             return true;
         }
         // The renamed row keeps its place in the tree.
-        let new_name_arc =
-            hay_core::tree::join(hay_core::tree::parent(&renaming.name), &new_name);
+        let new_name_arc = hay_core::tree::join(hay_core::tree::parent(&renaming.name), &new_name);
         // Point the selection at the new name first so it gets selected when the watcher reports
         // it.
         let select = if moving_on {
@@ -2526,10 +2527,7 @@ impl Explorer {
         }
         let here = follow.dest.is_none() || follow.dest.as_deref() == self.current_path();
         // Servers send no change notifications: relist to show what the operation changed.
-        if self
-            .current_path()
-            .is_some_and(hay_core::remote::is_remote)
-        {
+        if self.current_path().is_some_and(hay_core::remote::is_remote) {
             self.reload(cx);
         }
         if let Some(other) = follow

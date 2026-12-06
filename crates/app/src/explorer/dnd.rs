@@ -26,14 +26,14 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use hay_core::filetype::{FileKind, MAX_THUMBNAIL_SOURCE, can_thumbnail, wants_system_icon};
-use hay_core::thumbs::{THUMBNAIL_SIZE, Thumbnail, decode_thumbnail};
 use gpui::{
     AnyElement, App, Context, DispatchPhase, ExternalPaths, InteractiveElement as _, IntoElement,
     Modifiers, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, ParentElement, Pixels,
     PlatformInput, Point, Render, RenderImage, SharedString, Styled, WeakEntity, Window, canvas,
     div,
 };
+use hay_core::filetype::{FileKind, MAX_THUMBNAIL_SOURCE, can_thumbnail, wants_system_icon};
+use hay_core::thumbs::{THUMBNAIL_SIZE, Thumbnail, decode_thumbnail};
 use rust_i18n::t;
 
 use super::{Explorer, kind_icon, spawn_thread};

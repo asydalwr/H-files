@@ -14,8 +14,8 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use hay_core::{Entry, NavKind, SearchHit, SearchResults, Selection};
 use gpui::{Bounds, Context, Modifiers, Pixels, ScrollStrategy};
+use hay_core::{Entry, NavKind, SearchHit, SearchResults, Selection};
 
 use super::Explorer;
 use super::similar::hit_at_row;

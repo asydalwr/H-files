@@ -74,6 +74,8 @@ jobs:
         run: typos
       - name: unused dependencies
         run: cargo shear
+      - name: generate icons
+        run: cargo run --locked -p genicon
       - name: clippy
         run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
@@ -93,6 +95,8 @@ jobs:
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
         with:
           tool: cargo-nextest
+      - name: generate icons
+        run: cargo run --locked -p genicon
       - name: test
         run: cargo nextest run --locked --workspace --profile ci
 
@@ -139,6 +143,8 @@ jobs:
       - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
         with:
           tool: cargo-nextest
+      - name: generate icons
+        run: cargo run --locked -p genicon
       - name: live recycle tests
         run: >
           cargo nextest run --locked -p hay-app -p hay-platform --profile ci --run-ignored only
@@ -163,6 +169,8 @@ jobs:
         with:
           tool: cargo-nextest,cargo-llvm-cov
       # Baseline 72% lines (2026-11-11); raise the floor as tests grow
+      - name: generate icons
+        run: cargo run --locked -p genicon
       - name: test + coverage
         run: cargo llvm-cov nextest --locked --workspace --profile ci --fail-under-lines 68 --lcov --output-path lcov.info
       - name: upload coverage

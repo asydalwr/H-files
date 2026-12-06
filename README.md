@@ -6,8 +6,8 @@
 GPU-rendered, written in Rust, one small exe.</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=download" alt="Latest release"></a>
-  <a href="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml"><img src="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/asydalwr/H-files/releases"><img src="https://img.shields.io/github/v/release/asydalwr/H-files?label=download" alt="Latest release"></a>
+  <a href="https://github.com/asydalwr/H-files/actions/workflows/ci.yml"><img src="https://github.com/asydalwr/H-files/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
 </p>
@@ -17,7 +17,7 @@ GPU-rendered, written in Rust, one small exe.</p>
 > **Owner:** H-files is owned by Eng. Hayder Fuad.
 > © Eng. Hayder Fuad — Phone/WhatsApp: +967776797221 — Email: asydalwr@gmail.com
 >
-> H-files is based on [Arke](https://github.com/Koimsurai/Arke) by Koimsurai, licensed under the [AGPL-3.0](LICENSE). H-files adds Arabic language support and is distributed under the same license.
+> [License and notices](THIRD_PARTY_NOTICES.md).
 
 <p align="center"><img src=".github/assets/preview.png" alt="H-files showing a folder with the preview pane open"></p>
 
@@ -47,8 +47,6 @@ Windows registers when you install it, H-files writes to the registry only if yo
 Shell extensions from other programs run in a separate process, so a buggy one can't take H-files down.
 
 If H-files is useful to you, a ⭐ on GitHub helps other people find it.
-
-H-files was featured in [Ruan Yifeng's tech weekly #420](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) and is listed in [awesome-rust](https://github.com/rust-unofficial/awesome-rust), [awesome-gpui](https://github.com/zed-industries/awesome-gpui) and on AlternativeTo.
 
 <p><a href="https://alternativeto.net/software/hay/about/?utm_source=badge&utm_medium=referral"><img src="https://alternativeto.net/static/badges/badge-compact-color.svg" alt="H-files on AlternativeTo" height="40"></a></p>
 
@@ -229,34 +227,13 @@ Run `hay --bench index` to measure the index on your machine.
 
 ## Install
 
-Download from [Releases](https://github.com/Koimsurai/Arke/releases). Both downloads are the same
-H-files, with the same features and updates, and both keep settings in `%APPDATA%\H-files`:
+Download the Windows installer from [H-files Releases](https://github.com/asydalwr/H-files/releases).
+For v1.0.0, the available public binary is the x64 installer, `h-files-1.0.0-setup.exe`.
+Use an ARM64 installer or a portable executable only when listed on that H-files release.
+Settings are stored in `%APPDATA%\H-files`.
 
-- **Portable**, `hay-<version>.exe`: a single exe with no runtime that runs from any folder. Nothing
-  is installed, so it isn't in the Start menu or in Settings › Apps; Settings › About › **Remove H-files
-  from this PC** removes it.
-- **Installer**, `hay-<version>-setup.exe`: installs H-files for your account without administrator
-  approval, or for all users in Program Files, and adds it to the Start menu and to Settings › Apps,
-  where you can uninstall it.
-
-On ARM64 PCs, use the `-arm64` files (`hay-<version>-arm64.exe`,
-`hay-<version>-arm64-setup.exe`).
-
-With [Scoop](https://scoop.sh):
-
-```bash
-scoop bucket add hay https://github.com/Koimsurai/scoop-bucket
-scoop install hay/hay
-```
-
-Scoop then keeps it up to date (`scoop update hay`), and H-files leaves updating to it.
-
-Builds aren't code-signed yet, so SmartScreen may ask for confirmation the first time. Signing
-through SignPath Foundation is on the way, see [Code signing policy](#code-signing-policy).
-
-H-files checks GitHub for a new version at most once a day and only installs one when you say so
-(Settings › About). Updates are signed: H-files installs only files signed with its own key. Where
-GitHub is slow, you can set a download route there (see [Privacy](#privacy)).
+If you installed v1.0.0, download and install the next release manually once: v1.0.0
+uses an older update feed. Future in-app updates require a signature from H-files.
 
 <details>
 <summary><b>Optional background service</b></summary>
@@ -336,7 +313,7 @@ bar, the toolbar, search, Settings, menus and the Properties window. F6 and Shif
 the areas. Some dialogs haven't been checked yet.
 
 The [keyboard guide](docs/keyboard.md) lists every shortcut by area. If something can't be reached
-or isn't announced, please [open an issue](https://github.com/Koimsurai/Arke/issues) and mention
+or isn't announced, please [open an issue](https://github.com/asydalwr/H-files/issues) and mention
 your screen reader and its version.
 
 ## FAQ
@@ -386,7 +363,7 @@ Windows" shortcuts, saved SFTP and WebDAV passwords, the jump list, `%LOCALAPPDA
 From a terminal or a script: `hay --uninstall`, with `--keep-settings`, `--quiet` (no dialogs,
 only the administrator prompt for the service) or `--dry-run` (only lists what it would remove).
 Installed with Scoop or winget (once H-files is available on winget)? `hay --uninstall` leaves the exe to the package manager; remove it
-with `scoop uninstall hay` or `winget uninstall Koimsurai.H-files`.
+with `scoop uninstall hay` or `winget uninstall --name H-files --exact`.
 
 It also turns off "Open folders in H-files" and puts the previous folder handler back. Removing H-files by hand instead? Turn that setting off (or run `hay --restore-explorer`) **before** deleting the exe, so folders keep opening in File Explorer.
 
@@ -398,7 +375,7 @@ It also turns off "Open folders in H-files" and puts the previous folder handler
 The builds aren't code-signed yet, and a new unsigned exe has no reputation with SmartScreen.
 Each release comes with a SHA-256 checksum and a VirusTotal scan of the exes in its notes, and you
 can always build it from source yourself. For releases after 0.1.0,
-`gh attestation verify hay-<version>.exe -R Koimsurai/Arke` confirms that an exe was built by this repository's release workflow.
+`gh attestation verify hay-<version>.exe -R asydalwr/H-files` confirms that an exe was built by this repository's release workflow.
 
 Some antivirus software blocks each new version until you allow it. If it stops the new version
 when H-files restarts after an update, H-files puts the version you had back and says so; allow
@@ -448,7 +425,7 @@ cargo lint                     # clippy, as strict as CI
 | `tools/xtask` | Release tooling: changesets, versioning, packaging, publishing |
 
 H-files doesn't accept pull requests for now, but bug reports and ideas are very welcome as
-[issues](https://github.com/Koimsurai/Arke/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for
+[issues](https://github.com/asydalwr/H-files/issues). See [CONTRIBUTING.md](CONTRIBUTING.md) for
 conventions and the release process.
 
 ## Acknowledgements
@@ -461,18 +438,9 @@ framework of the Zed editor, and on the open-source crates listed in
 
 Thanks to the [LINUX DO](https://linux.do) community.
 
-The name comes from Greek myth: H-files is the twin sister of Iris, both winged messengers.
-
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/).
-
-- Committers and reviewers: [Koimsurai](https://github.com/Koimsurai)
-- Approvers: [Koimsurai](https://github.com/Koimsurai)
-
-Only exes built by this repository's release workflow on GitHub Actions from a tagged commit are
-signed, and each release is approved by hand before it is signed.
+H-files update signatures are separate from Windows installer code signing. For verified release assets and signing details, see [H-files Releases](https://github.com/asydalwr/H-files/releases). Do not assume Windows code signing unless the release explicitly documents it.
 
 ## Privacy
 

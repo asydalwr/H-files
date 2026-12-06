@@ -6,8 +6,8 @@
 GPU レンダリング、Rust 製、小さな exe 1 つ。</p>
 
 <p align="center">
-  <a href="https://github.com/Koimsurai/Arke/releases"><img src="https://img.shields.io/github/v/release/Koimsurai/Arke?label=download" alt="最新リリース"></a>
-  <a href="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml"><img src="https://github.com/Koimsurai/Arke/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/asydalwr/H-files/releases"><img src="https://img.shields.io/github/v/release/asydalwr/H-files?label=download" alt="最新リリース"></a>
+  <a href="https://github.com/asydalwr/H-files/actions/workflows/ci.yml"><img src="https://github.com/asydalwr/H-files/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4" alt="Windows 10 および 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
 </p>
@@ -226,27 +226,18 @@ H-files は [阮一峰のテック週刊 #420](https://www.ruanyifeng.com/blog/2
 
 ## インストール
 
-[Releases](https://github.com/Koimsurai/Arke/releases) からダウンロードします。どちらのダウンロードも
+[Releases](https://github.com/asydalwr/H-files/releases) からダウンロードします。どちらのダウンロードも
 同じ H-files で、機能も更新も同じであり、設定はどちらも `%APPDATA%\H-files` に保存されます。
 
 - **ポータブル版**、`hay-<version>.exe`：ランタイム不要の単一 exe で、任意のフォルダーから実行できます。
   何もインストールされないため、スタート メニューにも設定 › アプリにも表示されません。設定 › バージョン情報 ›
   **この PC から H-files を削除** で削除できます。
-- **インストーラー**、`hay-<version>-setup.exe`：管理者の承認なしで自分のアカウント用に、または Program Files
+- **インストーラー**、`h-files-<version>-setup.exe`：管理者の承認なしで自分のアカウント用に、または Program Files
   にすべてのユーザー用にインストールし、スタート メニューと設定 › アプリに追加します。アンインストールは
   そこから行えます。
 
 ARM64 の PC では `-arm64` のファイル (`hay-<version>-arm64.exe`、
-`hay-<version>-arm64-setup.exe`) を使ってください。
-
-[Scoop](https://scoop.sh) を使う場合：
-
-```bash
-scoop bucket add hay https://github.com/Koimsurai/scoop-bucket
-scoop install hay/hay
-```
-
-以降は Scoop が最新の状態に保ち (`scoop update hay`)、H-files は更新を Scoop に任せます。
+`h-files-<version>-arm64-setup.exe`) を使ってください。
 
 ビルドはまだコード署名されていないため、初回は SmartScreen が確認を求めることがあります。SignPath Foundation
 による署名を申請中です。[コード署名ポリシー](#コード署名ポリシー)を参照してください。
@@ -329,7 +320,7 @@ H-files は UI Automation（Narrator と NVDA が使うインターフェイス�
 設定、メニュー、プロパティ ウィンドウ。F6 と Shift+F6 で領域を移動します。一部のダイアログはまだ未確認です。
 
 [キーボード ガイド](docs/keyboard.md) (英語) に、すべてのショートカットを領域ごとにまとめています。
-操作できない箇所や読み上げられない箇所があれば、[issue を作成](https://github.com/Koimsurai/Arke/issues)し、
+操作できない箇所や読み上げられない箇所があれば、[issue を作成](https://github.com/asydalwr/H-files/issues)し、
 使用しているスクリーン リーダーとそのバージョンを書いてください。
 
 ## FAQ
@@ -380,7 +371,7 @@ SFTP と WebDAV のパスワード、ジャンプ リスト、`%LOCALAPPDATA%\H-
 ターミナルやスクリプトからは `hay --uninstall` を使います。`--keep-settings`、`--quiet`（ダイアログなし。
 サービス用の管理者プロンプトのみ）、`--dry-run`（削除対象を一覧表示するだけ）を付けられます。
 Scoop や winget（H-files が winget で提供されるようになった場合）でインストールした場合は、`hay --uninstall` は
-exe をパッケージ マネージャーに任せるので、`scoop uninstall hay` または `winget uninstall Koimsurai.H-files` で削除してください。
+exe をパッケージ マネージャーに任せるので、`scoop uninstall hay` または `winget uninstall --name H-files --exact` で削除してください。
 
 「H-files でフォルダーを開く」もオフになり、以前のフォルダー ハンドラーが元に戻ります。手動で H-files を削除する場合は、
 フォルダーがエクスプローラーで開き続けるよう、exe を削除する**前に**その設定をオフにしてください（または
@@ -394,7 +385,7 @@ exe をパッケージ マネージャーに任せるので、`scoop uninstall h
 ビルドはまだコード署名されておらず、署名のない新しい exe は SmartScreen での評価がないためです。各リリースの
 ノートには SHA-256 チェックサムと exe の VirusTotal スキャン結果が付いており、いつでもソースから自分でビルド
 できます。0.1.0 より後のリリースでは、
-`gh attestation verify hay-<version>.exe -R Koimsurai/Arke` で、exe がこのリポジトリのリリース ワークフローで
+`gh attestation verify hay-<version>.exe -R asydalwr/H-files` で、exe がこのリポジトリのリリース ワークフローで
 ビルドされたことを確認できます。
 
 ウイルス対策ソフトによっては、許可するまで新しいバージョンのたびにブロックされます。更新後の H-files の再起動時に
@@ -444,7 +435,7 @@ cargo lint                     # clippy, as strict as CI
 | `tools/xtask` | リリース用ツール：changeset、バージョン管理、パッケージング、公開 |
 
 H-files は現時点でプル リクエストを受け付けていませんが、バグ報告やアイデアは
-[issue](https://github.com/Koimsurai/Arke/issues) で大歓迎です。規約とリリース手順は
+[issue](https://github.com/asydalwr/H-files/issues) で大歓迎です。規約とリリース手順は
 [CONTRIBUTING.md](CONTRIBUTING.md) を参照してください。
 
 ## 謝辞
@@ -460,15 +451,7 @@ H-files は、Zed エディターの UI フレームワークである [GPUI](ht
 
 ## コード署名ポリシー
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by
-[SignPath Foundation](https://signpath.org/)（SignPath.io による無償のコード署名、証明書は
-SignPath Foundation が発行）。
-
-- コミットとレビュー：[Koimsurai](https://github.com/Koimsurai)
-- 承認：[Koimsurai](https://github.com/Koimsurai)
-
-署名されるのは、このリポジトリの GitHub Actions のリリースワークフローがタグ付きコミットからビルドした exe
-だけで、各リリースは署名前に手作業で承認されます。
+H-files update signatures are separate from Windows installer code signing. For verified release assets and signing details, see [H-files Releases](https://github.com/asydalwr/H-files/releases). Do not assume Windows code signing unless the release explicitly documents it.
 
 ## プライバシー
 

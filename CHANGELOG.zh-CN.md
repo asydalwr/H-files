@@ -2,6 +2,13 @@
 
 由 `cargo xtask version` 根据 `.changeset/` 中的文件生成；英文版是 [CHANGELOG.md](CHANGELOG.md)。
 
+## 1.0.1 (2026-12-06)
+
+- 下载、支持和应用内更新改由 H-files 的 GitHub 仓库提供。
+- 按 Windows 架构及安装版或便携版匹配更新包。
+- 在 Windows 测试前生成品牌资源，并为安装包提供可验证的校验和。
+- 如果已安装 H-files 1.0.0，请手动下载并安装本次更新。
+
 ## 0.11.0 (2026-12-01)
 
 ### 新功能

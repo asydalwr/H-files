@@ -203,7 +203,7 @@ impl Pattern {
     }
 }
 
-/// Whether an exe is H-files by its file name: `hay.exe`, or a release download as it comes
+/// Whether an exe is H-files by its file name: `hay.exe`, `H-files.exe`, or a portable release download
 /// (`hay-0.1.1.exe`, `hay-0.1.1-arm64.exe`, which is also what winget installs). Only matching
 /// `hay.exe` made turning the setting off leave a release exe's values behind as "another
 /// program's", and made each update save the previous H-files's command as the value to put back.
@@ -215,7 +215,8 @@ fn is_hay_exe(name: &str) -> bool {
     let stem = path
         .file_stem()
         .map_or_default(|s| s.to_string_lossy().to_ascii_lowercase());
-    exe && (stem == "hay" || (stem.starts_with("hay-") && stem != "hay-indexd"))
+    exe && (matches!(stem.as_str(), "hay" | "h-files")
+        || (stem.starts_with("hay-") && stem != "hay-indexd"))
 }
 
 /// The exe path inside `"<exe>"<suffix>`.
@@ -1067,7 +1068,7 @@ mod tests {
         }
         assert_eq!(
             reg.text(WIN_E_CMD, "").as_deref(),
-            Some(r#""C:\Apps\Hay\hay.exe" --home"#)
+            Some(r#""C:\Apps\H-files\hay.exe" --home"#)
         );
         assert_eq!(reg.text(WIN_E_CMD, "DelegateExecute").as_deref(), Some(""));
         for (key, _, _) in reg.snapshot() {
@@ -1104,7 +1105,7 @@ mod tests {
         apply_scoped(&reg, &backup, exe(), true).unwrap();
         assert_eq!(
             reg.text(WIN_E_CMD, "").as_deref(),
-            Some(r#""C:\Apps\Hay\hay.exe" --home"#)
+            Some(r#""C:\Apps\H-files\hay.exe" --home"#)
         );
         let off = apply_scoped(&reg, &backup, exe(), false).unwrap();
         assert_eq!(off.written, 0);
@@ -1153,12 +1154,7 @@ mod tests {
         ] {
             assert!(is_hay_exe(name), "{name}");
         }
-        for name in [
-            "fm.exe",
-            "hay-indexd.exe",
-            "hayology.exe",
-            "hay-0.1.1.txt",
-        ] {
+        for name in ["fm.exe", "hay-indexd.exe", "hayology.exe", "hay-0.1.1.txt"] {
             assert!(!is_hay_exe(name), "{name}");
         }
     }
@@ -1366,10 +1362,7 @@ mod tests {
         assert_eq!(applied.written, 2, "only the two DelegateExecute values");
         assert_eq!(applied.repaired, 0);
         for key in [OPEN_CMD, EXPLORE_CMD] {
-            assert_eq!(
-                reg.text(key, "DelegateExecute").as_deref(),
-                Some(HAY_CLSID)
-            );
+            assert_eq!(reg.text(key, "DelegateExecute").as_deref(), Some(HAY_CLSID));
             assert_eq!(reg.text(key, "").unwrap(), cmd(EXE));
         }
         assert_eq!(reg.text(WIN_E_CMD, "DelegateExecute").as_deref(), Some(""));
@@ -1418,10 +1411,7 @@ mod tests {
         );
         assert_eq!(reg.writes() - writes, 4, "the class is not written again");
         for key in [OPEN_CMD, EXPLORE_CMD] {
-            assert_eq!(
-                reg.text(key, "DelegateExecute").as_deref(),
-                Some(HAY_CLSID)
-            );
+            assert_eq!(reg.text(key, "DelegateExecute").as_deref(), Some(HAY_CLSID));
         }
         restore(&reg, &backup).unwrap();
         assert_eq!(reg.snapshot(), before);

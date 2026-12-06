@@ -21,12 +21,12 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use hay_core::remote::{RemoteUrl, Scheme};
-use hay_remote::{HostKey, RemoteError, Remotes};
 use gpui::{
     AnimationExt, App, ClickEvent, Context, Entity, EventEmitter, FocusHandle, Focusable,
     KeyBinding, SharedString, Subscription, Window, actions, div, prelude::*,
 };
+use hay_core::remote::{RemoteUrl, Scheme};
+use hay_remote::{HostKey, RemoteError, Remotes};
 use rust_i18n::t;
 
 use crate::a11y::A11yExt as _;

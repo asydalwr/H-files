@@ -4,11 +4,11 @@
 
 use std::cell::Cell;
 
-use hay_core::markdown::{Align, Block, Doc, Inline, Item, Style};
 use gpui::{
     AnyElement, App, FontStyle, FontWeight, InteractiveText, SharedString, StrikethroughStyle,
     StyledText, TextRun, UnderlineStyle, div, prelude::*, px, svg,
 };
+use hay_core::markdown::{Align, Block, Doc, Inline, Item, Style};
 use rust_i18n::t;
 
 use crate::assets::Icon;

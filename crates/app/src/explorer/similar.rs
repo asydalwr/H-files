@@ -17,12 +17,12 @@
 
 use std::sync::Arc;
 
-use hay_core::index_query::{self as iq, NameMatch};
-use hay_core::{SearchHit, SearchSort};
 use gpui::{
     AnyElement, ClickEvent, Context, MouseButton, MouseDownEvent, ScrollStrategy, SharedString,
     Window, div, prelude::*, px, svg,
 };
+use hay_core::index_query::{self as iq, NameMatch};
+use hay_core::{SearchHit, SearchSort};
 use rust_i18n::t;
 
 use super::{Explorer, Step};

@@ -399,11 +399,7 @@ impl Portable for CountingPhone {
     ) -> hay_remote::RemoteResult<Vec<hay_remote::mtp::Object>> {
         self.devices.list(device, path)
     }
-    fn stat(
-        &self,
-        device: &str,
-        path: &str,
-    ) -> hay_remote::RemoteResult<hay_remote::mtp::Object> {
+    fn stat(&self, device: &str, path: &str) -> hay_remote::RemoteResult<hay_remote::mtp::Object> {
         self.devices.stat(device, path)
     }
     fn read(

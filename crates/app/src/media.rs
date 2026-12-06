@@ -26,6 +26,9 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::{Arc, LazyLock, OnceLock};
 use std::time::{Duration, Instant, SystemTime};
 
+use gpui::{
+    App, AppContext, Context, Entity, EntityId, Global, RenderImage, Subscription, Task, WindowId,
+};
 use hay_core::Entry;
 use hay_core::filetype::{
     MAX_THUMBNAIL_SOURCE, can_audio_thumbnail, can_design_thumbnail, can_pdf_thumbnail,
@@ -34,9 +37,6 @@ use hay_core::filetype::{
 use hay_core::loader::Loader;
 use hay_core::thumb_cache::{ThumbCache, ThumbKey};
 use hay_core::thumbs::{SOURCE_SIZES, THUMBNAIL_SIZE, Thumbnail, decode_thumbnail};
-use gpui::{
-    App, AppContext, Context, Entity, EntityId, Global, RenderImage, Subscription, Task, WindowId,
-};
 use parking_lot::Mutex;
 
 use crate::explorer::Services;

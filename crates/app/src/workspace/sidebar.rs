@@ -19,13 +19,13 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use hay_core::filetype::FileKind;
 use gpui::{
     AnimationExt, AnyElement, App, Bounds, ClickEvent, Context, DispatchPhase, Div, DragMoveEvent,
     Entity, ExternalPaths, Focusable as _, MouseButton, MouseDownEvent, MouseMoveEvent,
     MouseUpEvent, Pixels, Point, ScrollHandle, SharedString, Stateful, Subscription, Window,
     canvas, div, prelude::*, px, relative, svg,
 };
+use hay_core::filetype::FileKind;
 use rust_i18n::t;
 
 use super::pindrop::{self, PinArea, PinDrops as _};
@@ -802,11 +802,7 @@ fn has_subfolder(fs: &dyn hay_core::Fs, dir: &Path) -> bool {
 
 /// Subfolders of `dir` in the tree's order, and which of them have no subfolder of their own (only
 /// checked when `local`: network paths can be slow). Runs on a background thread.
-fn list_subfolders(
-    fs: &dyn hay_core::Fs,
-    dir: &Path,
-    local: bool,
-) -> (Vec<PathBuf>, Vec<PathBuf>) {
+fn list_subfolders(fs: &dyn hay_core::Fs, dir: &Path, local: bool) -> (Vec<PathBuf>, Vec<PathBuf>) {
     let mut dirs: Vec<PathBuf> = match fs.read_dir(dir) {
         Ok(iter) => iter
             .filter_map(Result::ok)

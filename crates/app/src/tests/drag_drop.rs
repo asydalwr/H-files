@@ -48,7 +48,7 @@ fn dragging_files_out_of_the_window_hands_them_to_windows(cx: &mut TestAppContex
         assert!(
             !cx.has_active_drag(),
             "H-files's own drag should have ended"
-        )
+        );
     });
 }
 
@@ -92,7 +92,7 @@ fn dragging_over_a_window_on_top_of_hay_hands_off_to_windows(cx: &mut TestAppCon
         assert!(
             !cx.has_active_drag(),
             "H-files's own drag should have ended"
-        )
+        );
     });
     assert!(shell.ops().is_empty(), "nothing moved inside H-files");
 }

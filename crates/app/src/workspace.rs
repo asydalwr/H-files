@@ -3354,6 +3354,21 @@ impl Render for Workspace {
                 }
             })
             .child(body)
+            // Caption hitboxes belong to the physical window, not the mirrored
+            // pane column. Keep the Close corner and the Windows snap target.
+            .when(rtl, |d| {
+                d.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .right_0()
+                        .h(theme::h_bar())
+                        .pr(theme::s_8())
+                        .flex()
+                        .items_center()
+                        .child(crate::explorer::caption_buttons(window)),
+                )
+            })
             .children(self.render_split_drop_zone(cx))
             // Horizontal tabs: the pin zone floats under the start of the strip, where the pinned
             // tabs are, without moving the tabs.
@@ -3444,13 +3459,30 @@ impl Workspace {
     /// icons was (its right edge starting at the column's) while it fades in; it is in place and
     /// takes clicks from the first frame.
     fn render_full_sidebar(&self, window: &Window, cx: &mut Context<Self>) -> gpui::Div {
+        let rtl = crate::settings::is_rtl();
+        let strip = crate::caption::workspace_strip_width();
+        let brand_width = theme::h_ctl() * 4.
+            + theme::icon()
+            + theme::s_4()
+            + theme::s_12()
+            + theme::s_8() * 2.
+            + theme::s_2() * 5.;
+        let separate_row = rtl && theme::sidebar_full_width() < brand_width + strip;
+        let inset = if rtl && !separate_row { strip } else { px(0.) };
         let body = div()
             .flex_1()
             .min_h_0()
             .w_full()
             .flex()
             .flex_col()
-            .child(self.render_brand_row(cx))
+            .when(separate_row, |d| {
+                d.child(
+                    drag_area("caption-sidebar-drag", cx)
+                        .h(theme::h_bar())
+                        .flex_none(),
+                )
+            })
+            .child(self.render_brand_row(inset, cx))
             .children(self.render_home_button(cx))
             .child(self.render_sidebar(cx))
             .child(self.render_sidebar_footer(cx));
@@ -3466,7 +3498,7 @@ impl Workspace {
     /// Vertical tabs: the sidebar top row has the H-files mark, then back, forward and refresh for the
     /// active pane (like Arc); the rest is window drag area. The mark sits on the sidebar's icon
     /// column; no name, since the taskbar and Alt+Tab already show it.
-    fn render_brand_row(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_brand_row(&self, caption_inset: Pixels, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::assets::Icon;
         use crate::explorer::{GoBack, GoForward, Refresh, ghost_button, ghost_button_signal};
         let (can_back, can_forward, can_refresh) = self.active_view().read(cx).nav_state();
@@ -3488,6 +3520,7 @@ impl Workspace {
             .gap(theme::s_2())
             // Same left edge as the sidebar items below.
             .pl(theme::s_12())
+            .pr(caption_inset)
             .child(crate::brand::sidebar_mark())
             .child(if self.settings_open()
                 || self.whats_new_open()

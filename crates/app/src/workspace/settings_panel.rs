@@ -1345,7 +1345,7 @@ impl Workspace {
             .flex()
             .items_center()
             .gap(theme::s_2())
-            .pr(theme::s_8())
+            .pr(theme::s_8() + crate::caption::workspace_title_inset())
             .child(
                 div()
                     .flex()
@@ -1368,7 +1368,7 @@ impl Workspace {
             .child(super::drag_area("settings-drag", cx).flex_1().h_full())
             .child(search_box)
             .child(super::drag_area("settings-drag-end", cx).flex_1().h_full())
-            .child(crate::explorer::caption_buttons(window))
+            .children(crate::explorer::workspace_page_caption(window))
     }
 
     /// Each category (name, icon) and its cards.

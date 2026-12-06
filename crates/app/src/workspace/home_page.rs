@@ -537,7 +537,7 @@ impl Workspace {
             .flex()
             .items_center()
             .gap(theme::s_2())
-            .pr(theme::s_8())
+            .pr(theme::s_8() + crate::caption::workspace_title_inset())
             .child(
                 div()
                     .flex()
@@ -560,7 +560,7 @@ impl Workspace {
             .child(super::drag_area("home-drag", cx).flex_1().h_full())
             .children(search.map(crate::page_filter::title_slot))
             .child(super::drag_area("home-drag-end", cx).flex_1().h_full())
-            .child(crate::explorer::caption_buttons(window));
+            .children(crate::explorer::workspace_page_caption(window));
         Some(
             div()
                 .id("home-page")

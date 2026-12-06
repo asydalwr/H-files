@@ -28,6 +28,25 @@ fn edge_reach() -> gpui::Pixels {
     crate::theme::s_16()
 }
 
+/// Physical width of the three caption controls, their two gaps and the right inset.
+pub(crate) fn workspace_strip_width() -> Pixels {
+    crate::theme::h_ctl() * 3. + crate::theme::s_2() * 2. + crate::theme::s_8()
+}
+
+/// When the Arabic sidebar is collapsed, the right-anchored strip extends into
+/// the pane title row. Reserve exactly that overhang, not the whole strip.
+pub(crate) fn workspace_title_inset() -> Pixels {
+    title_inset(crate::settings::is_rtl(), crate::theme::sidebar_width())
+}
+
+fn title_inset(rtl: bool, sidebar_width: Pixels) -> Pixels {
+    if rtl {
+        (workspace_strip_width() - sidebar_width).max(px(0.))
+    } else {
+        px(0.)
+    }
+}
+
 /// The extra hit area of a caption button drawn at `button` when the window is maximized: from
 /// the top edge down to the button's bottom, widened by `gap` to the right so the strip above the
 /// space between two buttons isn't dead, and for the `last` button out to the right edge. None
@@ -142,6 +161,19 @@ mod tests {
                 || edge_hit_bounds(*b, SCREEN, maximized, ix == 2, s_2())
                     .is_some_and(|e| e.contains(&at))
         })
+    }
+
+    #[test]
+    fn arabic_title_only_reserves_the_part_of_the_caption_strip_over_the_pane() {
+        let strip = workspace_strip_width();
+        let normal = strip + px(40.);
+        let narrow = strip - px(25.);
+
+        assert_eq!(title_inset(false, normal), px(0.));
+        assert_eq!(title_inset(false, narrow), px(0.));
+        assert_eq!(title_inset(true, normal), px(0.));
+        assert_eq!(title_inset(true, narrow), px(25.));
+        assert_eq!(title_inset(true, px(0.)), strip);
     }
 
     #[test]

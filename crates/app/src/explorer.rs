@@ -104,6 +104,7 @@ pub(crate) use ops::{
 pub(crate) use ops::{changes_share_list, typing_problem};
 pub(crate) use view::{
     caption_buttons, error_toast, ghost_button, ghost_button_signal, kind_icon, tooltip,
+    workspace_page_caption,
 };
 #[cfg(test)]
 pub(crate) use view::{date_cell, location_box};

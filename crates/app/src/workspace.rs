@@ -3498,7 +3498,7 @@ impl Workspace {
     /// Vertical tabs: the sidebar top row has the H-files mark, then back, forward and refresh for the
     /// active pane (like Arc); the rest is window drag area. The mark sits on the sidebar's icon
     /// column; no name, since the taskbar and Alt+Tab already show it.
-    fn render_brand_row(&self, caption_inset: Pixels, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render_brand_row(&self, caption_inset: gpui::Pixels, cx: &mut Context<Self>) -> impl IntoElement {
         use crate::assets::Icon;
         use crate::explorer::{GoBack, GoForward, Refresh, ghost_button, ghost_button_signal};
         let (can_back, can_forward, can_refresh) = self.active_view().read(cx).nav_state();

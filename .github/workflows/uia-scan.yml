@@ -19,6 +19,7 @@ on:
       - "Cargo.toml"
       - "Cargo.lock"
       - "tools/uia-scan.ps1"
+      - "tools/caption-click-smoke.ps1"
       - ".github/workflows/uia-scan.yml"
 
 permissions:
@@ -52,6 +53,9 @@ jobs:
         run: cargo run --locked -p genicon
       - name: Build
         run: cargo build --locked -p hay-app
+      - name: Click the native caption controls in Arabic and English
+        shell: powershell
+        run: ./tools/caption-click-smoke.ps1
       - name: Scan folder page and Home
         shell: powershell
         env:

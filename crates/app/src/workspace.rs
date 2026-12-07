@@ -3356,9 +3356,12 @@ impl Render for Workspace {
             .child(body)
             // Caption hitboxes belong to the physical window, not the mirrored
             // pane column. Keep the Close corner and the Windows snap target.
+            // Block the drag areas behind the strip: when both are hit, GPUI
+            // otherwise reports the earlier drag area to Windows before the button.
             .when(rtl, |d| {
                 d.child(
                     div()
+                        .occlude()
                         .absolute()
                         .top_0()
                         .right_0()

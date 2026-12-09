@@ -120,6 +120,7 @@ impl FakeDevices {
             return Err(RemoteError::Exists);
         }
         items.insert(name.to_owned(), node);
+        drop(devices);
         Ok(())
     }
 

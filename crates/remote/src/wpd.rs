@@ -248,7 +248,7 @@ impl Portable for Wpd {
                 let result = state.on(&device, |open| open.upload(&path, len, &commands, &events));
                 let _ = events.send(result);
             }))
-            .map_err(|_| RemoteError::DeviceGone)?;
+            .map_err(|_closed| RemoteError::DeviceGone)?;
         upload_ack(&ack, STEP_TIMEOUT)?;
         let mut left = len;
         while left > 0 {
@@ -626,7 +626,8 @@ impl Open {
             .map_err(wpd_error)?;
         for key in [WPD_OBJECT_NAME, WPD_OBJECT_ORIGINAL_FILE_NAME] {
             // SAFETY: key and the NUL-terminated name outlive the COM call.
-            unsafe { values.SetStringValue(&key, PCWSTR(name.as_ptr())) }.map_err(wpd_error)?;
+            unsafe { values.SetStringValue(&raw const key, PCWSTR(name.as_ptr())) }
+                .map_err(wpd_error)?;
         }
         let (format, kind) = if size.is_some() {
             (WPD_OBJECT_FORMAT_UNSPECIFIED, WPD_CONTENT_TYPE_GENERIC_FILE)
@@ -634,9 +635,10 @@ impl Open {
             (WPD_OBJECT_FORMAT_PROPERTIES_ONLY, WPD_CONTENT_TYPE_FOLDER)
         };
         // SAFETY: both references outlive the COM call on the WPD thread.
-        unsafe { values.SetGuidValue(&WPD_OBJECT_FORMAT, &format) }.map_err(wpd_error)?;
+        unsafe { values.SetGuidValue(&WPD_OBJECT_FORMAT, &raw const format) }.map_err(wpd_error)?;
         // SAFETY: both references outlive the COM call on the WPD thread.
-        unsafe { values.SetGuidValue(&WPD_OBJECT_CONTENT_TYPE, &kind) }.map_err(wpd_error)?;
+        unsafe { values.SetGuidValue(&WPD_OBJECT_CONTENT_TYPE, &raw const kind) }
+            .map_err(wpd_error)?;
         if let Some(size) = size {
             // SAFETY: the static key outlives the COM call on the WPD thread.
             unsafe { values.SetUnsignedLargeIntegerValue(&WPD_OBJECT_SIZE, size) }
@@ -681,15 +683,19 @@ impl Open {
         .map_err(wpd_error)?;
         let stream = stream.ok_or(RemoteError::DeviceGone)?;
         let result = (|| {
-            events.send(Ok(())).map_err(|_| RemoteError::Cancelled)?;
+            events
+                .send(Ok(()))
+                .map_err(|_closed| RemoteError::Cancelled)?;
             loop {
                 match commands.recv_timeout(CHUNK_TIMEOUT) {
                     Ok(Upload::Chunk(chunk)) => {
                         write_all(&stream, &chunk, optimal)?;
-                        events.send(Ok(())).map_err(|_| RemoteError::Cancelled)?;
+                        events
+                            .send(Ok(()))
+                            .map_err(|_closed| RemoteError::Cancelled)?;
                     }
-                    // SAFETY: commits this object's stream on the WPD thread only after all bytes.
                     Ok(Upload::Commit) => {
+                        // SAFETY: commits the stream on the WPD thread only after all bytes.
                         return unsafe { stream.Commit(STGC_DEFAULT) }.map_err(wpd_error);
                     }
                     Err(flume::RecvTimeoutError::Disconnected) => {

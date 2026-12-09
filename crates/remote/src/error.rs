@@ -69,7 +69,7 @@ pub enum RemoteError {
     /// The user cancelled.
     #[error("{}", t!("remote.cancelled"))]
     Cancelled,
-    /// Phones are read-only in this version (`mtp.rs`).
+    /// The portable storage is read-only, or this operation is not supported.
     #[error("{}", t!("remote.read_only"))]
     ReadOnly,
     /// The phone refused access: its screen is locked, or it isn't sharing files.

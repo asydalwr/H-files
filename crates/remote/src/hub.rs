@@ -333,7 +333,7 @@ impl Remotes {
     /// Creates a folder.
     pub fn mkdir(&self, url: &RemoteUrl) -> RemoteResult<()> {
         if url.scheme.is_mtp() {
-            return Err(RemoteError::ReadOnly);
+            return self.portable.mkdir(&url.host, &url.path);
         }
         if url.scheme.is_dav() {
             return self.dav(url).mkdir(&url.path);
@@ -483,7 +483,7 @@ impl Remotes {
     ) -> RemoteResult<()> {
         let _ = source;
         if url.scheme.is_mtp() {
-            return Err(RemoteError::ReadOnly);
+            return self.portable.write(&url.host, &url.path, reader, len, sink);
         }
         if url.scheme.is_dav() {
             let mut last = 0u64;

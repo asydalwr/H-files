@@ -6,15 +6,14 @@
 //! keeps the ids it has seen by path, so a path resolves without listing every folder above it
 //! each time.
 //!
-//! This first version only reads: browsing, copying to the PC, opening a file (downloaded to the
-//! cache first, like any remote file). Nothing on the phone is changed ([`RemoteError::ReadOnly`]),
-//! so a mistake here can't cost anyone their photos.
+//! Files and folders can be copied into writable storage. Copies create new objects; replacing,
+//! renaming and deleting portable-device objects are not supported.
 //!
 //! MTP does one thing at a time and is slow; a phone with its screen locked refuses access
 //! ([`RemoteError::Locked`]), and an Android phone shares its files only in "File transfer" mode.
 //! An iPhone shows its photos (DCIM) only, read-only.
 
-use std::io::Write;
+use std::io::{Read, Write};
 use std::time::SystemTime;
 
 use hay_core::{Entry, EntryKind};
@@ -79,6 +78,23 @@ pub trait Portable: Send + Sync {
         max: u64,
         sink: &dyn TransferSink,
     ) -> RemoteResult<u64>;
+
+    /// Creates a new directory inside an existing writable storage.
+    fn mkdir(&self, _: &str, _: &str) -> RemoteResult<()> {
+        Err(RemoteError::ReadOnly)
+    }
+
+    /// Writes a new file without replacing an existing object.
+    fn write(
+        &self,
+        _: &str,
+        _: &str,
+        _: &mut dyn Read,
+        _: u64,
+        _: &dyn TransferSink,
+    ) -> RemoteResult<()> {
+        Err(RemoteError::ReadOnly)
+    }
 }
 
 /// No devices (other platforms; tests that don't need any).
@@ -151,6 +167,23 @@ pub fn is_portable(info: &DeviceInfo) -> bool {
 /// `/a/b` -> `["a", "b"]`; `/` -> `[]`.
 pub fn segments(path: &str) -> Vec<&str> {
     path.split('/').filter(|s| !s.is_empty()).collect()
+}
+
+/// Split a write target. A device root lists storages; only their contents are writable.
+#[cfg(any(windows, test, feature = "test-support"))]
+pub(crate) fn write_target(path: &str) -> RemoteResult<(&str, String)> {
+    let names = segments(path);
+    let Some((&name, parent)) = names.split_last() else {
+        return Err(RemoteError::ReadOnly);
+    };
+    if parent.is_empty()
+        || names
+            .iter()
+            .any(|name| matches!(*name, "." | "..") || name.contains(['\\', '\0']))
+    {
+        return Err(RemoteError::ReadOnly);
+    }
+    Ok((name, format!("/{}", parent.join("/"))))
 }
 
 #[cfg(test)]

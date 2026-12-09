@@ -154,14 +154,14 @@ remote.cert:
   ja: サーバーの証明書は信頼されていません
   ar: "شهادة الخادم غير موثوقة"
 remote.read_only:
-  en: H-files can only read from phones for now
-  zh-TW: H-files 目前只能讀取手機上的檔案
-  zh-CN: H-files 目前只能读取手机上的文件
-  de: H-files kann von Telefonen vorerst nur lesen
-  es: Por ahora H-files solo puede leer de los teléfonos
-  pt-BR: Por enquanto o H-files só consegue ler de celulares
-  ja: 現在、H-files はスマートフォンからの読み取りにのみ対応しています
-  ar: يمكن لـ H-files القراءة فقط من الهواتف في الوقت الحالي
+  en: This phone location is read-only or does not support this operation
+  zh-TW: 此手機位置為唯讀，或不支援此操作
+  zh-CN: 此手机位置为只读，或不支持此操作
+  de: Dieser Telefonordner ist schreibgeschützt oder unterstützt diesen Vorgang nicht
+  es: Esta ubicación del teléfono es de solo lectura o no admite esta operación
+  pt-BR: Este local no celular é somente leitura ou não aceita esta operação
+  ja: このスマートフォンの場所は読み取り専用か、この操作に対応していません
+  ar: هذا الموقع على الهاتف للقراءة فقط أو لا يدعم هذه العملية
 remote.locked:
   en: The phone denied access. Unlock it and choose File transfer on it
   zh-TW: 手機拒絕存取。請解鎖手機，並在手機上選擇「檔案傳輸」

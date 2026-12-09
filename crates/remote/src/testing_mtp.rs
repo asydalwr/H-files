@@ -5,14 +5,14 @@
 #![expect(missing_docs, reason = "test support: a failure should stop the test")]
 
 use std::collections::BTreeMap;
-use std::io::Write;
+use std::io::{Read, Write};
 use std::time::SystemTime;
 
 use parking_lot::Mutex;
 
 use crate::error::{RemoteError, RemoteResult};
 use crate::hub::TransferSink;
-use crate::mtp::{Device, Object, Portable, segments};
+use crate::mtp::{Device, Object, Portable, segments, write_target};
 
 /// A file or folder on a fake device.
 #[derive(Clone, Debug)]
@@ -37,6 +37,17 @@ impl Node {
         for name in segments(path) {
             match node {
                 Self::Folder(items) => node = items.get(name)?,
+                Self::File(_) => return None,
+            }
+        }
+        Some(node)
+    }
+
+    fn at_mut(&mut self, path: &str) -> Option<&mut Self> {
+        let mut node = self;
+        for name in segments(path) {
+            match node {
+                Self::Folder(items) => node = items.get_mut(name)?,
                 Self::File(_) => return None,
             }
         }
@@ -87,6 +98,29 @@ impl FakeDevices {
                 *l = locked;
             }
         }
+    }
+
+    fn store(&self, key: &str, path: &str, node: Node) -> RemoteResult<()> {
+        let (name, parent) = write_target(path)?;
+        let mut devices = self.devices.lock();
+        let (_, root, locked) = devices
+            .iter_mut()
+            .find(|(d, _, _)| d.key == key)
+            .ok_or(RemoteError::DeviceGone)?;
+        if *locked {
+            return Err(RemoteError::Locked);
+        }
+        let Some(Node::Folder(items)) = root.at_mut(&parent) else {
+            return Err(RemoteError::NotFound);
+        };
+        if items
+            .keys()
+            .any(|key| key.to_lowercase() == name.to_lowercase())
+        {
+            return Err(RemoteError::Exists);
+        }
+        items.insert(name.to_owned(), node);
+        Ok(())
     }
 
     fn with<T>(&self, key: &str, f: impl FnOnce(&Node) -> RemoteResult<T>) -> RemoteResult<T> {
@@ -154,6 +188,31 @@ impl Portable for FakeDevices {
             sink.add_bytes(chunk.len() as u64);
         }
         Ok(n as u64)
+    }
+
+    fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {
+        self.store(device, path, Node::Folder(BTreeMap::new()))
+    }
+
+    fn write(
+        &self,
+        device: &str,
+        path: &str,
+        reader: &mut dyn Read,
+        len: u64,
+        sink: &dyn TransferSink,
+    ) -> RemoteResult<()> {
+        let mut bytes = Vec::new();
+        let got = reader.take(len).read_to_end(&mut bytes)? as u64;
+        if got != len {
+            return Err(std::io::Error::from(std::io::ErrorKind::UnexpectedEof).into());
+        }
+        if sink.cancelled() {
+            return Err(RemoteError::Cancelled);
+        }
+        self.store(device, path, Node::File(bytes))?;
+        sink.add_bytes(got);
+        Ok(())
     }
 }
 
@@ -230,16 +289,26 @@ mod tests {
         assert_eq!(std::fs::read(&dest).unwrap(), b"jpeg bytes");
     }
 
-    /// Nothing on the phone changes in this version.
     #[test]
-    fn nothing_on_a_phone_is_changed() {
+    fn phone_copies_allow_new_files_and_folders_but_not_destructive_operations() {
         let (_, remotes) = phone();
         let dcim = url("mtp://pixel-7-3fa2c1/Internal shared storage/DCIM");
         let photo = dcim.join("IMG_0001.jpg");
-        assert!(matches!(
-            remotes.mkdir(&dcim.join("new")),
-            Err(RemoteError::ReadOnly)
-        ));
+        let new_folder = dcim.join("نسخ جديدة");
+        remotes.mkdir(&new_folder).unwrap();
+        let copied = new_folder.join("صورة.jpg");
+        let data = b"new photo";
+        remotes
+            .upload_file(
+                Path::new("new.jpg"),
+                &copied,
+                &mut data.as_slice(),
+                data.len() as u64,
+                &NoProgress,
+            )
+            .unwrap();
+        assert_eq!(remotes.read_head(&copied, 32).unwrap(), data);
+        assert_eq!(remotes.read_head(&photo, 32).unwrap(), b"jpeg bytes");
         assert!(matches!(
             remotes.delete(&photo, &NoProgress),
             Err(RemoteError::ReadOnly)
@@ -251,11 +320,29 @@ mod tests {
         assert!(matches!(
             remotes.upload_file(
                 Path::new("a"),
-                &dcim.join("a"),
+                &dcim.join("img_0001.JPG"),
                 &mut std::io::empty(),
                 0,
                 &NoProgress
             ),
+            Err(RemoteError::Exists)
+        ));
+        let short = new_folder.join("short.txt");
+        assert!(
+            remotes
+                .upload_file(
+                    Path::new("short.txt"),
+                    &short,
+                    &mut b"a".as_slice(),
+                    2,
+                    &NoProgress
+                )
+                .is_err()
+        );
+        assert!(matches!(remotes.stat(&short), Err(RemoteError::NotFound)));
+        let root = url("mtp://pixel-7-3fa2c1");
+        assert!(matches!(
+            remotes.mkdir(&root.join("new")),
             Err(RemoteError::ReadOnly)
         ));
         assert!(matches!(

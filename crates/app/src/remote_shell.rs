@@ -105,7 +105,8 @@ fn upload_tree(
     let meta = std::fs::symlink_metadata(local)?;
     if meta.is_dir() {
         match remotes.mkdir(url) {
-            Ok(()) | Err(RemoteError::Exists) => {}
+            Ok(()) => {}
+            Err(RemoteError::Exists) if !url.scheme.is_mtp() => {}
             Err(e) => return Err(e),
         }
         for item in std::fs::read_dir(local)? {
@@ -926,6 +927,9 @@ impl RemoteShell {
                     String::new(),
                 ));
                 continue;
+            }
+            if is_move && to_server.as_ref().is_some_and(|url| url.scheme.is_mtp()) {
+                return Err(RemoteError::ReadOnly.into());
             }
             match (remote(&item.source), to_server, entry) {
                 (None, Some(folder), _) => {

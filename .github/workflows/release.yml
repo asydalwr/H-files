@@ -6,11 +6,21 @@ name: release
 on:
   push:
     tags: ["v*"]
+    branches: ["release/1.0.4"] # One-time release branch; publish creates the matching tag.
 
 permissions:
   contents: read
 
 jobs:
+  deny:
+    name: licenses · advisories · bans
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+
   test:
     runs-on: windows-latest
     # Same settings and cache key as ci.yml's test job, so the tests reuse the cache main saved
@@ -37,7 +47,11 @@ jobs:
       - name: tag matches the version
         id: version
         shell: bash
-        run: bash .github/release-tag.sh
+        run: |
+          if [[ "$GITHUB_REF" == 'refs/heads/release/1.0.4' ]]; then
+            export GITHUB_REF_NAME=v1.0.4
+          fi
+          bash .github/release-tag.sh
       - name: generate icons
         run: cargo run --locked -p genicon
       - name: test
@@ -73,7 +87,11 @@ jobs:
       - name: tag matches the version
         id: version
         shell: bash
-        run: bash .github/release-tag.sh
+        run: |
+          if [[ "$GITHUB_REF" == 'refs/heads/release/1.0.4' ]]; then
+            export GITHUB_REF_NAME=v1.0.4
+          fi
+          bash .github/release-tag.sh
       # The installers (installer/hay.iss) need Inno Setup 6.7.4 or later (#406).
       - name: install Inno Setup
         uses: ./.github/actions/install-inno-setup # zizmor: ignore[self-repository] actionlint does not accept $/ yet; the checkout above is this commit
@@ -91,6 +109,51 @@ jobs:
           if [ -n "$NUMBER" ]; then args+=(--number "$NUMBER"); fi
           cargo xtask build "${args[@]}"
           ls -l dist
+      - name: Verify Windows installer checksums
+        shell: pwsh
+        env:
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          NUMBER: ${{ steps.version.outputs.number }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          $argsForVersion = @($env:CHANNEL)
+          if ($env:NUMBER) { $argsForVersion += @('--number', $env:NUMBER) }
+          $version = (cargo xtask release-version @argsForVersion | Select-Object -Last 1).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+(?:-rc\.\d+)?$') {
+            throw 'Could not resolve the expected release version'
+          }
+          $suffix = if ($env:ARCH -eq 'arm64') { '-arm64' } else { '' }
+          $base = "h-files-${version}${suffix}-setup.exe"
+          $setup = Join-Path dist $base
+          $want = ((Get-Content "$setup.sha256" -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $want) { throw "Checksum mismatch: $base" }
+          Write-Host "Verified $base SHA-256: $want"
+          "HFILES_INSTALLER=$((Resolve-Path $setup).Path)" >> $env:GITHUB_ENV
+          "HFILES_PORTABLE=$((Resolve-Path (Join-Path dist "hay-${version}${suffix}.exe")).Path)" >> $env:GITHUB_ENV
+      - name: Install and test Arabic and English window controls
+        if: matrix.arch == 'x64'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP ('H-files-setup-smoke-' + [Guid]::NewGuid().ToString('N'))
+          $opts = '/CURRENTUSER /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /LANG=en /DIR="' + $dir + '"'
+          $result = Start-Process -FilePath $env:HFILES_INSTALLER -ArgumentList $opts -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Setup exit code $($result.ExitCode)" }
+          $installed = Join-Path $dir hay.exe
+          $uninstall = Get-ChildItem -Path $dir -Filter 'unins*.exe' | Select-Object -First 1
+          if (-not $uninstall) { throw 'Uninstaller missing' }
+          try {
+            if ((Get-FileHash $installed).Hash -ne (Get-FileHash $env:HFILES_PORTABLE).Hash) {
+              throw 'Installed exe differs from the tested release build'
+            }
+            & .\tools\caption-click-smoke.ps1 -Binary $installed
+          } finally {
+            $env:HAY_UNINSTALL_SANDBOX = '1'
+            $remove = Start-Process -FilePath $uninstall.FullName -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /REMOVESETTINGS' -Wait -PassThru
+            if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $installed)) {
+              throw "Uninstall failed: $($remove.ExitCode)"
+            }
+          }
       # The shipped exe's size budget (perf.yml gates a thin-LTO build of pull requests against its
       # own). A warning, not a failure: a tag's release shouldn't stop on this.
       - name: exe size budget
@@ -123,7 +186,7 @@ jobs:
           retention-days: 1
 
   publish:
-    needs: [test, build]
+    needs: [deny, test, build]
     runs-on: windows-latest
     permissions:
       contents: write
@@ -149,11 +212,26 @@ jobs:
       - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: dist/*.exe
+      - name: Create tag for the tested release branch
+        if: github.ref == 'refs/heads/release/1.0.4'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/git"
+          tag=v1.0.4
+          if found=$(gh api "$endpoint/ref/tags/$tag" --jq .object.sha 2>/dev/null); then
+            test "$found" = "$GITHUB_SHA"
+          else
+            gh api "$endpoint/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+          fi
       # Signs every file H-files downloads (update_sig.rs checks them): only this job sees the key.
       - name: publish
         shell: bash
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HAY_REQUIRE_SETUP: "1"
           MINISIGN_SECRET_KEY: ${{ secrets.MINISIGN_SECRET_KEY }}
           CHANNEL: ${{ needs.test.outputs.channel }}
           NUMBER: ${{ needs.test.outputs.number }}

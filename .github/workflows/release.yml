@@ -1,4 +1,5 @@
-# Pushing a v* tag publishes a release: v0.2.0-rc.1 is an RC, v0.2.0 is stable.
+# A v* tag publishes a release: v0.2.0-rc.1 is an RC, v0.2.0 is stable.
+# The one-time 1.0.4 branch creates its tag only after successful auditing and tests.
 # The test job and one build job per architecture run side by side with a read-only token; only
 # the publish job can write to the repo, and it only uploads what the build jobs made.
 name: release

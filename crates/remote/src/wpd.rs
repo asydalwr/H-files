@@ -22,11 +22,11 @@ use windows::Win32::Devices::PortableDevices::{
     WPD_CONTENT_TYPE_FUNCTIONAL_OBJECT, WPD_CONTENT_TYPE_GENERIC_FILE, WPD_DEVICE_OBJECT_ID,
     WPD_FUNCTIONAL_CATEGORY_STORAGE, WPD_FUNCTIONAL_OBJECT_CATEGORY, WPD_OBJECT_CAN_DELETE,
     WPD_OBJECT_CONTENT_TYPE, WPD_OBJECT_DATE_MODIFIED, WPD_OBJECT_FORMAT,
-    WPD_OBJECT_FORMAT_PROPERTIES_ONLY, WPD_OBJECT_FORMAT_UNSPECIFIED, WPD_OBJECT_ID, WPD_OBJECT_NAME,
-    WPD_OBJECT_ORIGINAL_FILE_NAME, WPD_OBJECT_PARENT_ID, WPD_OBJECT_SIZE, WPD_RESOURCE_DEFAULT,
-    WPD_STORAGE_ACCESS_CAPABILITY,
+    WPD_OBJECT_FORMAT_PROPERTIES_ONLY, WPD_OBJECT_FORMAT_UNSPECIFIED, WPD_OBJECT_ID,
+    WPD_OBJECT_NAME, WPD_OBJECT_ORIGINAL_FILE_NAME, WPD_OBJECT_PARENT_ID, WPD_OBJECT_SIZE,
+    WPD_RESOURCE_DEFAULT, WPD_STORAGE_ACCESS_CAPABILITY,
 };
-use windows::Win32::Foundation::{E_ACCESSDENIED, FILETIME, PROPERTYKEY, SYSTEMTIME, S_OK};
+use windows::Win32::Foundation::{E_ACCESSDENIED, FILETIME, PROPERTYKEY, S_OK, SYSTEMTIME};
 use windows::Win32::System::Com::StructuredStorage::PropVariantClear;
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
@@ -1078,7 +1078,10 @@ mod tests {
     #[test]
     fn single_delete_does_not_treat_partial_success_as_removed() {
         assert!(delete_status(S_OK).is_ok());
-        assert!(matches!(delete_status(windows::Win32::Foundation::S_FALSE), Err(RemoteError::Denied)));
+        assert!(matches!(
+            delete_status(windows::Win32::Foundation::S_FALSE),
+            Err(RemoteError::Denied)
+        ));
         assert!(matches!(
             delete_status(E_WPD_DEVICE_NOT_OPEN),
             Err(RemoteError::DeviceGone)

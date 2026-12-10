@@ -292,164 +292,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "hay-app"
-version = "1.0.5"
-dependencies = [
- "accesskit",
- "hay-core",
- "hay-indexd",
- "hay-notes",
- "hay-platform",
- "hay-remote",
- "hay-ui",
- "embed-resource",
- "env_logger",
- "flume",
- "gpui-pre",
- "gpui-pre-platform",
- "gpui-pre-windows",
- "image",
- "log",
- "minisign",
- "minisign-verify",
- "parking_lot",
- "percent-encoding",
- "proptest",
- "raw-window-handle",
- "rust-i18n",
- "serde",
- "serde_json",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "unicode-segmentation",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "zip",
-]
-
-[[package]]
-name = "hay-core"
-version = "1.0.5"
-dependencies = [
- "aho-corasick",
- "hay-formats",
- "crc32fast",
- "flate2",
- "flume",
- "hashbrown 0.16.1",
- "image",
- "jiff",
- "jpeg-decoder",
- "log",
- "lopdf",
- "memchr",
- "memmap2",
- "notify",
- "nucleo",
- "parking_lot",
- "percent-encoding",
- "rayon-core",
- "rust-i18n",
- "ruzstd",
- "serde",
- "serde_json",
- "sevenz-rust2",
- "tar",
- "tempfile",
- "thiserror 2.0.21",
- "windows 0.62.2",
- "zip",
-]
-
-[[package]]
-name = "hay-formats"
-version = "1.0.5"
-dependencies = [
- "jiff",
- "log",
- "pulldown-cmark",
- "quick-xml 0.42.0",
- "thiserror 2.0.21",
- "zip",
-]
-
-[[package]]
-name = "hay-indexd"
-version = "1.0.5"
-dependencies = [
- "hay-core",
- "env_logger",
- "flume",
- "log",
- "parking_lot",
- "tempfile",
- "thiserror 2.0.21",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "hay-notes"
-version = "1.0.5"
-
-[[package]]
-name = "hay-platform"
-version = "1.0.5"
-dependencies = [
- "hay-core",
- "hay-remote",
- "flume",
- "image",
- "log",
- "parking_lot",
- "quick-xml 0.42.0",
- "serde",
- "serde_json",
- "tempfile",
- "thiserror 2.0.21",
- "windows 0.62.2",
- "windows-core 0.62.2",
- "zip",
-]
-
-[[package]]
-name = "hay-remote"
-version = "1.0.5"
-dependencies = [
- "hay-core",
- "base64",
- "flume",
- "jiff",
- "log",
- "parking_lot",
- "percent-encoding",
- "roxmltree 0.21.2",
- "russh",
- "russh-sftp",
- "rust-i18n",
- "sha2 0.11.1",
- "tempfile",
- "thiserror 2.0.21",
- "tokio",
- "windows 0.62.2",
-]
-
-[[package]]
-name = "hay-ui"
-version = "1.0.5"
-dependencies = [
- "hay-core",
- "gpui-pre",
- "gpui-pre-windows",
- "log",
- "parking_lot",
- "raw-window-handle",
- "serde",
- "unicode-segmentation",
- "windows 0.62.2",
-]
-
-[[package]]
 name = "arraydeque"
 version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3211,6 +3053,164 @@ dependencies = [
 ]
 
 [[package]]
+name = "hay-app"
+version = "1.0.5"
+dependencies = [
+ "accesskit",
+ "embed-resource",
+ "env_logger",
+ "flume",
+ "gpui-pre",
+ "gpui-pre-platform",
+ "gpui-pre-windows",
+ "hay-core",
+ "hay-indexd",
+ "hay-notes",
+ "hay-platform",
+ "hay-remote",
+ "hay-ui",
+ "image",
+ "log",
+ "minisign",
+ "minisign-verify",
+ "parking_lot",
+ "percent-encoding",
+ "proptest",
+ "raw-window-handle",
+ "rust-i18n",
+ "serde",
+ "serde_json",
+ "sha2 0.11.1",
+ "tempfile",
+ "thiserror 2.0.21",
+ "unicode-segmentation",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "zip",
+]
+
+[[package]]
+name = "hay-core"
+version = "1.0.5"
+dependencies = [
+ "aho-corasick",
+ "crc32fast",
+ "flate2",
+ "flume",
+ "hashbrown 0.16.1",
+ "hay-formats",
+ "image",
+ "jiff",
+ "jpeg-decoder",
+ "log",
+ "lopdf",
+ "memchr",
+ "memmap2",
+ "notify",
+ "nucleo",
+ "parking_lot",
+ "percent-encoding",
+ "rayon-core",
+ "rust-i18n",
+ "ruzstd",
+ "serde",
+ "serde_json",
+ "sevenz-rust2",
+ "tar",
+ "tempfile",
+ "thiserror 2.0.21",
+ "windows 0.62.2",
+ "zip",
+]
+
+[[package]]
+name = "hay-formats"
+version = "1.0.5"
+dependencies = [
+ "jiff",
+ "log",
+ "pulldown-cmark",
+ "quick-xml 0.42.0",
+ "thiserror 2.0.21",
+ "zip",
+]
+
+[[package]]
+name = "hay-indexd"
+version = "1.0.5"
+dependencies = [
+ "env_logger",
+ "flume",
+ "hay-core",
+ "log",
+ "parking_lot",
+ "tempfile",
+ "thiserror 2.0.21",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "hay-notes"
+version = "1.0.5"
+
+[[package]]
+name = "hay-platform"
+version = "1.0.5"
+dependencies = [
+ "flume",
+ "hay-core",
+ "hay-remote",
+ "image",
+ "log",
+ "parking_lot",
+ "quick-xml 0.42.0",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "windows 0.62.2",
+ "windows-core 0.62.2",
+ "zip",
+]
+
+[[package]]
+name = "hay-remote"
+version = "1.0.5"
+dependencies = [
+ "base64",
+ "flume",
+ "hay-core",
+ "jiff",
+ "log",
+ "parking_lot",
+ "percent-encoding",
+ "roxmltree 0.21.2",
+ "russh",
+ "russh-sftp",
+ "rust-i18n",
+ "sha2 0.11.1",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tokio",
+ "windows 0.62.2",
+]
+
+[[package]]
+name = "hay-ui"
+version = "1.0.5"
+dependencies = [
+ "gpui-pre",
+ "gpui-pre-windows",
+ "hay-core",
+ "log",
+ "parking_lot",
+ "raw-window-handle",
+ "serde",
+ "unicode-segmentation",
+ "windows 0.62.2",
+]
+
+[[package]]
 name = "heapless"
 version = "0.9.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4123,9 +4123,9 @@ dependencies = [
 
 [[package]]
 name = "minisign-verify"
-version = "0.2.5"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "22f9645cb765ea72b8111f36c522475d2daa0d22c957a9826437e97534bc4e9e"
+checksum = "871285dc19d8d0ebe0eef3d0e99a205f2a71363b122632cbbfa4a6c370a960ce"
 
 [[package]]
 name = "miniz_oxide"
@@ -8560,8 +8560,8 @@ name = "xtask"
 version = "1.0.5"
 dependencies = [
  "anyhow",
- "hay-notes",
  "base64",
+ "hay-notes",
  "minisign",
  "serde_json",
  "sha2 0.11.1",

@@ -293,7 +293,7 @@ dependencies = [
 
 [[package]]
 name = "hay-app"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "accesskit",
  "hay-core",
@@ -330,7 +330,7 @@ dependencies = [
 
 [[package]]
 name = "hay-core"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "aho-corasick",
  "hay-formats",
@@ -364,7 +364,7 @@ dependencies = [
 
 [[package]]
 name = "hay-formats"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "jiff",
  "log",
@@ -376,7 +376,7 @@ dependencies = [
 
 [[package]]
 name = "hay-indexd"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "hay-core",
  "env_logger",
@@ -390,11 +390,11 @@ dependencies = [
 
 [[package]]
 name = "hay-notes"
-version = "1.0.4"
+version = "1.0.5"
 
 [[package]]
 name = "hay-platform"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "hay-core",
  "hay-remote",
@@ -414,7 +414,7 @@ dependencies = [
 
 [[package]]
 name = "hay-remote"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "hay-core",
  "base64",
@@ -436,7 +436,7 @@ dependencies = [
 
 [[package]]
 name = "hay-ui"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "hay-core",
  "gpui-pre",
@@ -2516,14 +2516,14 @@ dependencies = [
 
 [[package]]
 name = "genfiles"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "image",
 ]
 
 [[package]]
 name = "genicon"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "ico",
  "resvg 0.49.0",
@@ -8557,7 +8557,7 @@ checksum = "ec7a2a501ed189703dba8b08142f057e887dfc4b2cc4db2d343ac6376ba3e0b9"
 
 [[package]]
 name = "xtask"
-version = "1.0.4"
+version = "1.0.5"
 dependencies = [
  "anyhow",
  "hay-notes",

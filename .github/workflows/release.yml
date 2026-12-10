@@ -1,5 +1,5 @@
 # A v* tag publishes a release: v0.2.0-rc.1 is an RC, v0.2.0 is stable.
-# The one-time 1.0.4 branch creates its tag only after successful auditing and tests.
+# The one-time 1.0.5 branch creates its tag only after successful auditing and tests.
 # The test job and one build job per architecture run side by side with a read-only token; only
 # the publish job can write to the repo, and it only uploads what the build jobs made.
 name: release
@@ -7,7 +7,7 @@ name: release
 on:
   push:
     tags: ["v*"]
-    branches: ["release/1.0.4"] # One-time release branch; publish creates the matching tag.
+    branches: ["release/1.0.5"] # One-time release branch; publish creates the matching tag.
 
 permissions:
   contents: read
@@ -49,8 +49,8 @@ jobs:
         id: version
         shell: bash
         run: |
-          if [[ "$GITHUB_REF" == 'refs/heads/release/1.0.4' ]]; then
-            export GITHUB_REF_NAME=v1.0.4
+          if [[ "$GITHUB_REF" == 'refs/heads/release/1.0.5' ]]; then
+            export GITHUB_REF_NAME=v1.0.5
           fi
           bash .github/release-tag.sh
       - name: generate icons
@@ -89,8 +89,8 @@ jobs:
         id: version
         shell: bash
         run: |
-          if [[ "$GITHUB_REF" == 'refs/heads/release/1.0.4' ]]; then
-            export GITHUB_REF_NAME=v1.0.4
+          if [[ "$GITHUB_REF" == 'refs/heads/release/1.0.5' ]]; then
+            export GITHUB_REF_NAME=v1.0.5
           fi
           bash .github/release-tag.sh
       # The installers (installer/hay.iss) need Inno Setup 6.7.4 or later (#406).
@@ -214,14 +214,14 @@ jobs:
         with:
           subject-path: dist/*.exe
       - name: Create tag for the tested release branch
-        if: github.ref == 'refs/heads/release/1.0.4'
+        if: github.ref == 'refs/heads/release/1.0.5'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           endpoint="repos/$GITHUB_REPOSITORY/git"
-          tag=v1.0.4
+          tag=v1.0.5
           if found=$(gh api "$endpoint/ref/tags/$tag" --jq .object.sha 2>/dev/null); then
             test "$found" = "$GITHUB_SHA"
           else

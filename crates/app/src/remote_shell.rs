@@ -312,8 +312,7 @@ fn move_phone_to_local(
         }
         remotes.check_phone_item(&item.url, &item.stamp)?;
     }
-    crate::platform::sys::rename_without_replacing(&payload, target)
-        .map_err(io::Error::other)?;
+    crate::platform::sys::rename_without_replacing(&payload, target).map_err(io::Error::other)?;
     for item in copied {
         if item.stamp.needs_content_check() {
             let relative = item

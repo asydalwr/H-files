@@ -91,6 +91,7 @@ pub struct FakeDevices {
     devices: Mutex<Vec<(Device, Node, bool)>>,
     short: std::sync::atomic::AtomicBool,
     denied_removal: Mutex<Option<String>>,
+    finished_removals: std::sync::atomic::AtomicUsize,
 }
 
 impl FakeDevices {
@@ -114,6 +115,12 @@ impl FakeDevices {
     /// Refuses deletion of the given path without affecting file reads.
     pub fn deny_removal_at(&self, path: &str) {
         *self.denied_removal.lock() = Some(path.to_owned());
+    }
+
+    /// Number of completed removal batches, including ones with an error.
+    pub fn finished_removals(&self) -> usize {
+        self.finished_removals
+            .load(std::sync::atomic::Ordering::Relaxed)
     }
 
     /// Disconnects the device `key`.
@@ -260,6 +267,11 @@ impl Portable for FakeDevices {
         let _removed = items.remove(name);
         drop(devices);
         Ok(())
+    }
+
+    fn finish_removals(&self, _: &str) {
+        self.finished_removals
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     }
 
     fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {
@@ -456,6 +468,7 @@ mod tests {
         remotes.delete(&dcim, &NoProgress).unwrap();
         assert!(remotes.list(&storage).unwrap().is_empty());
         assert_eq!(remotes.list(&root).unwrap().len(), 1);
+        assert_eq!(devices.finished_removals(), 2);
     }
 
     #[test]

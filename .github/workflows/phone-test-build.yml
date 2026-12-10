@@ -118,7 +118,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path preview | Out-Null
-          $name = 'H-Files-1.0.5-MTP-test-x64.exe'
+          $name = 'H-Files-1.0.5-MTP-refresh-test-x64.exe'
           $testFile = Join-Path preview $name
           Copy-Item -LiteralPath $env:HFILES_PORTABLE -Destination $testFile
           $sha = (Get-FileHash -LiteralPath $testFile -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -127,7 +127,7 @@ jobs:
           Write-Host "Preview SHA-256: $sha"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: H-Files-phone-test-x64
+          name: H-Files-phone-refresh-test-x64
           path: preview/
           if-no-files-found: error
           retention-days: 7

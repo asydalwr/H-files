@@ -122,6 +122,9 @@ pub trait Portable: Send + Sync {
         Err(RemoteError::ReadOnly)
     }
 
+    /// Discards the session once a whole removal operation has finished.
+    fn finish_removals(&self, _: &str) {}
+
     /// Creates a new directory inside an existing writable storage.
     fn mkdir(&self, _: &str, _: &str) -> RemoteResult<()> {
         Err(RemoteError::ReadOnly)

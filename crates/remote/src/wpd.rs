@@ -122,14 +122,19 @@ impl Wpd {
     ) -> RemoteResult<T> {
         let (tx, rx) = flume::bounded(1);
         let sent = self.jobs.send(Box::new(move |state| {
-            let _ = tx.send(job(state));
+            // If the caller timed out while queued, do not run a stale request.
+            if !tx.is_disconnected() {
+                let _ = tx.send(job(state));
+            }
         }));
         if sent.is_err() {
             // The WPD thread couldn't start.
             return Err(RemoteError::DeviceGone);
         }
-        rx.recv_timeout(STEP_TIMEOUT)
-            .unwrap_or(Err(RemoteError::Timeout))
+        rx.recv_timeout(STEP_TIMEOUT).map_err(|err| match err {
+            flume::RecvTimeoutError::Disconnected => RemoteError::DeviceGone,
+            flume::RecvTimeoutError::Timeout => RemoteError::Timeout,
+        })?
     }
 }
 
@@ -147,7 +152,7 @@ impl Portable for Wpd {
     fn list(&self, device: &str, path: &str) -> RemoteResult<Vec<Object>> {
         let (device, path) = (device.to_owned(), path.to_owned());
         self.run(move |state| {
-            state.on(&device, |open| {
+            let read = |open: &mut Open| {
                 let parent = open.resolve(&path)?;
                 let at_root = segments(&path).is_empty();
                 let children = open.children(&parent, &path)?;
@@ -157,7 +162,14 @@ impl Portable for Wpd {
                     .filter(|o| !at_root || o.storage)
                     .map(|o| o.object)
                     .collect())
-            })
+            };
+            let result = state.on(&device, read);
+            // Retry a read once on a dropped session. Never retry a deletion this way.
+            if matches!(result, Err(RemoteError::DeviceGone)) {
+                state.on(&device, read)
+            } else {
+                result
+            }
         })
     }
 
@@ -247,6 +259,15 @@ impl Portable for Wpd {
         })
     }
 
+    fn finish_removals(&self, device: &str) {
+        let device = device.to_owned();
+        // Queue the close before the caller refreshes its folder. Do not reopen or
+        // rerun the deletion. The next read obtains fresh interfaces and object IDs.
+        let _ = self.jobs.send(Box::new(move |state| {
+            state.open.remove(&device);
+        }));
+    }
+
     fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {
         let (device, path) = (device.to_owned(), path.to_owned());
         self.run(move |state| state.on(&device, |open| open.mkdir(&path)))
@@ -332,7 +353,10 @@ impl State {
         // SAFETY: `raw` has room for `count` ids; the out pointer is valid.
         unsafe { manager.GetDevices(raw.as_mut_ptr(), &raw mut count) }.map_err(wpd_error)?;
         for id in raw.into_iter().take(count as usize) {
-            // SAFETY: each id is a NUL-terminated string the call allocated.
+            if id.is_null() {
+                continue;
+            }
+            // SAFETY: each non-null id is a NUL-terminated string the call allocated.
             if let Ok(text) = unsafe { id.to_string() } {
                 ids.push(text);
             }
@@ -374,7 +398,7 @@ impl State {
         }
         let open = self.open.get_mut(key).ok_or(RemoteError::DeviceGone)?;
         let result = f(open);
-        if matches!(result, Err(RemoteError::DeviceGone)) {
+        if matches!(result, Err(RemoteError::DeviceGone | RemoteError::Timeout)) {
             self.open.remove(key);
         }
         result
@@ -500,6 +524,8 @@ impl Open {
     fn children(&mut self, parent: &str, path: &str) -> RemoteResult<Vec<Child>> {
         let parent_w = wide(parent);
         let mut ids = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let deadline = Instant::now() + STEP_TIMEOUT;
         // SAFETY: a COM call on the WPD thread; parent_w is NUL-terminated and outlives it.
         let objects = unsafe { self.content.EnumObjects(0, PCWSTR(parent_w.as_ptr()), None) }
             .map_err(wpd_error)?;
@@ -508,23 +534,41 @@ impl Open {
             let mut fetched = 0u32;
             // SAFETY: a COM call on the WPD thread; batch has room for BATCH ids.
             let hr = unsafe { objects.Next(&mut batch, &raw mut fetched) };
+            let before = ids.len();
             for id in batch.iter().take(fetched as usize) {
-                // SAFETY: each id is a NUL-terminated string the call allocated.
-                if let Ok(text) = unsafe { id.to_string() } {
-                    ids.push(text);
+                if id.is_null() {
+                    continue;
                 }
+                // SAFETY: each non-null id is a NUL-terminated string the call allocated.
+                let text = unsafe { id.to_string() };
                 // SAFETY: the id was allocated with CoTaskMemAlloc for this caller and is not
                 // used after this.
                 unsafe { CoTaskMemFree(Some(id.0.cast_const().cast())) };
+                if let Ok(text) = text
+                    && !text.is_empty()
+                    && seen.insert(text.clone())
+                {
+                    ids.push(text);
+                }
             }
             hr.ok().map_err(wpd_error)?;
-            if (fetched as usize) < BATCH {
+            if ids.len() - before != fetched as usize {
+                // Do not walk a corrupt or looping folder list for a destructive operation.
+                return Err(RemoteError::DeviceGone);
+            }
+            if hr != S_OK || (fetched as usize) < BATCH {
                 break;
+            }
+            if Instant::now() >= deadline {
+                return Err(RemoteError::Timeout);
             }
         }
         let mut out = Vec::with_capacity(ids.len());
         let mut names = HashMap::new();
         for id in ids {
+            if Instant::now() >= deadline {
+                return Err(RemoteError::Timeout);
+            }
             let Some(child) = self.child(&id)? else {
                 continue;
             };

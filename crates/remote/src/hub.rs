@@ -391,9 +391,9 @@ impl Remotes {
     fn delete_phone_tree(&self, url: &RemoteUrl, sink: &dyn TransferSink) -> RemoteResult<()> {
         let mut objects = Vec::new();
         self.phone_tree_for_delete(url, sink, &mut objects)?;
-        let result = objects.into_iter().try_for_each(|(item, revision)| {
-            self.remove_phone_item(&item, &revision, sink)
-        });
+        let result = objects
+            .into_iter()
+            .try_for_each(|(item, revision)| self.remove_phone_item(&item, &revision, sink));
         self.finish_phone_removals(url);
         result
     }

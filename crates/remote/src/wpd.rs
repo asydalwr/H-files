@@ -1109,6 +1109,7 @@ mod tests {
                 if raw.is_null() {
                     None
                 } else {
+                    // SAFETY: a non-null COM-owned LPWSTR stays valid until cleared.
                     unsafe { raw.to_string() }.ok()
                 }
             } else {

@@ -1094,8 +1094,10 @@ mod tests {
         wpd.run(|_| {
             let source = "عنصر-42";
             let ids = delete_ids(source)?;
-            // SAFETY: this closure runs in the WPD COM apartment.
-            assert_eq!(unsafe { ids.GetCount() }.map_err(wpd_error)?, 1);
+            let mut count = 0;
+            // SAFETY: the WPD COM apartment is initialized and count is writable.
+            unsafe { ids.GetCount(&raw mut count) }.map_err(wpd_error)?;
+            assert_eq!(count, 1);
             let mut out = windows::Win32::System::Com::StructuredStorage::PROPVARIANT::default();
             // SAFETY: COM fills the initialized output for the one item.
             unsafe { ids.GetAt(0, &raw mut out) }.map_err(wpd_error)?;

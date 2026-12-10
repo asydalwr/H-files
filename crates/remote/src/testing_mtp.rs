@@ -57,7 +57,9 @@ impl Node {
     fn revision(&self, name: &str, path: &str) -> Revision {
         use sha2::Digest as _;
         let id = match self {
-            Self::File(bytes) => format!("{path}:{:x}", sha2::Sha256::digest(bytes)),
+            Self::File(bytes) => {
+                format!("{path}:{}", hay_core::format::hex(&sha2::Sha256::digest(bytes)))
+            }
             Self::Folder(_) => path.to_owned(),
         };
         Revision {

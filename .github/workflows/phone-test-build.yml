@@ -1,0 +1,133 @@
+# Handset verification only. No publish job, tag, release, or signing secrets.
+name: phone test build
+on:
+  push:
+    branches: ["test/mtp-delete-crash"]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [x64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The dependencies as compiled for the release build, saved from main by
+      # release-cache.yml: only H-files's own crates compile here. Restore only, like the test job.
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          shared-key: release-${{ matrix.arch }}
+          workspaces: ". -> target/dist"
+          save-if: false # zizmor: ignore[cache-poisoning] restore only; caches are saved from main only
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-about
+      - name: add ARM64 target
+        if: matrix.arch == 'arm64'
+        run: rustup target add aarch64-pc-windows-msvc
+      - name: tag matches the version
+        id: version
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == 'refs/heads/test/mtp-delete-crash' ]]; then
+            export GITHUB_REF_NAME=v1.0.5
+          fi
+          bash .github/release-tag.sh
+      # The installers (installer/hay.iss) need Inno Setup 6.7.4 or later (#406).
+      - name: install Inno Setup
+        uses: ./.github/actions/install-inno-setup # zizmor: ignore[self-repository] actionlint does not accept $/ yet; the checkout above is this commit
+      - name: generate icons
+        run: cargo run --locked -p genicon
+      - name: build
+        shell: bash
+        env:
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          NUMBER: ${{ steps.version.outputs.number }}
+          ARCH: ${{ matrix.arch }}
+          HAY_REQUIRE_SETUP: "1"
+        run: |
+          args=("$CHANNEL" --arch "$ARCH")
+          if [ -n "$NUMBER" ]; then args+=(--number "$NUMBER"); fi
+          cargo xtask build "${args[@]}"
+          ls -l dist
+      - name: Verify Windows installer checksums
+        shell: pwsh
+        env:
+          CHANNEL: ${{ steps.version.outputs.channel }}
+          NUMBER: ${{ steps.version.outputs.number }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          $argsForVersion = @($env:CHANNEL)
+          if ($env:NUMBER) { $argsForVersion += @('--number', $env:NUMBER) }
+          $version = (cargo xtask release-version @argsForVersion | Select-Object -Last 1).Trim()
+          if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+(?:-rc\.\d+)?$') {
+            throw 'Could not resolve the expected release version'
+          }
+          $suffix = if ($env:ARCH -eq 'arm64') { '-arm64' } else { '' }
+          $base = "h-files-${version}${suffix}-setup.exe"
+          $setup = Join-Path dist $base
+          $want = ((Get-Content "$setup.sha256" -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash $setup -Algorithm SHA256).Hash -ne $want) { throw "Checksum mismatch: $base" }
+          Write-Host "Verified $base SHA-256: $want"
+          "HFILES_INSTALLER=$((Resolve-Path $setup).Path)" >> $env:GITHUB_ENV
+          "HFILES_PORTABLE=$((Resolve-Path (Join-Path dist "hay-${version}${suffix}.exe")).Path)" >> $env:GITHUB_ENV
+      - name: Install and test Arabic and English window controls
+        if: matrix.arch == 'x64'
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:RUNNER_TEMP ('H-files-setup-smoke-' + [Guid]::NewGuid().ToString('N'))
+          $opts = '/CURRENTUSER /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOICONS /LANG=en /DIR="' + $dir + '"'
+          $result = Start-Process -FilePath $env:HFILES_INSTALLER -ArgumentList $opts -Wait -PassThru
+          if ($result.ExitCode -ne 0) { throw "Setup exit code $($result.ExitCode)" }
+          $installed = Join-Path $dir hay.exe
+          $uninstall = Get-ChildItem -Path $dir -Filter 'unins*.exe' | Select-Object -First 1
+          if (-not $uninstall) { throw 'Uninstaller missing' }
+          try {
+            if ((Get-FileHash $installed).Hash -ne (Get-FileHash $env:HFILES_PORTABLE).Hash) {
+              throw 'Installed exe differs from the tested release build'
+            }
+            & .\tools\caption-click-smoke.ps1 -Binary $installed
+          } finally {
+            $env:HAY_UNINSTALL_SANDBOX = '1'
+            $remove = Start-Process -FilePath $uninstall.FullName -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /REMOVESETTINGS' -Wait -PassThru
+            if ($remove.ExitCode -ne 0 -or (Test-Path -LiteralPath $installed)) {
+              throw "Uninstall failed: $($remove.ExitCode)"
+            }
+          }
+      # The shipped exe's size budget (perf.yml gates a thin-LTO build of pull requests against its
+      # own). A warning, not a failure: a tag's release shouldn't stop on this.
+      - name: exe size budget
+        if: matrix.arch == 'x64'
+        shell: bash
+        run: |
+          budget=$(grep -E '^[0-9]+$' .github/perf/exe-size-budget | head -n 1)
+          for exe in dist/hay-*.exe; do
+            case "$exe" in *-setup.exe) continue ;; esac
+            size=$(stat -c %s "$exe")
+            echo "$exe: $size bytes, budget $budget"
+            if [ "$size" -gt "$budget" ]; then
+              echo "::warning title=Exe size::$exe is $size bytes, $((size - budget)) over the budget in .github/perf/exe-size-budget"
+            fi
+          done
+      - name: Prepare a portable handset test without changing the installed app
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path preview | Out-Null
+          $name = 'H-Files-1.0.5-MTP-test-x64.exe'
+          $testFile = Join-Path preview $name
+          Copy-Item -LiteralPath $env:HFILES_PORTABLE -Destination $testFile
+          $sha = (Get-FileHash -LiteralPath $testFile -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$sha  $name" | Set-Content -Encoding ascii "$testFile.sha256"
+          "MTP fix source: ${{ github.sha }}" | Set-Content -Encoding ascii preview/SOURCE.txt
+          Write-Host "Preview SHA-256: $sha"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: H-Files-phone-test-x64
+          path: preview/
+          if-no-files-found: error
+          retention-days: 7

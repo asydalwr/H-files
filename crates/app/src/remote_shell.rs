@@ -300,9 +300,6 @@ fn move_phone_to_local(
     target: &Path,
     sink: &Sink<'_>,
 ) -> Result<(), RemoteError> {
-    use windows::Win32::Storage::FileSystem::MoveFileW;
-    use windows::core::PCWSTR;
-
     let parent = target.parent().ok_or(RemoteError::NotFound)?;
     let stage = new_staging_folder(parent, ".h-files-move-")?;
     let _cleanup = StageGuard(Some(stage.clone()));
@@ -315,12 +312,8 @@ fn move_phone_to_local(
         }
         remotes.check_phone_item(&item.url, &item.stamp)?;
     }
-    let from = hay_core::wide(&payload);
-    let to = hay_core::wide(target);
-    // SAFETY: both buffers are NUL-terminated and alive. MoveFileW does not replace an
-    // existing destination; staging is on the same volume and does not follow a folder link.
-    unsafe { MoveFileW(PCWSTR(from.as_ptr()), PCWSTR(to.as_ptr())) }
-        .map_err(std::io::Error::other)?;
+    crate::platform::sys::rename_without_replacing(&payload, target)
+        .map_err(io::Error::other)?;
     for item in copied {
         if item.stamp.needs_content_check() {
             let relative = item

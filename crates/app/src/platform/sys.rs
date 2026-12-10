@@ -14,6 +14,10 @@ pub(crate) use hay_indexd::client::{
     installed_version as search_service_version, profiles as search_service_profiles,
 };
 
+// Atomically lands a staged file or directory on the same volume, without overwriting.
+#[cfg(windows)]
+pub(crate) use hay_platform::windows::long_path::rename as rename_without_replacing;
+
 // Remote places: where remembered passwords go (Windows: Credential Manager), and phones and
 // other portable devices (Windows: WPD)
 #[cfg(windows)]

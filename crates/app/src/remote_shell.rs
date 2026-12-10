@@ -313,22 +313,25 @@ fn move_phone_to_local(
         remotes.check_phone_item(&item.url, &item.stamp)?;
     }
     crate::platform::sys::rename_without_replacing(&payload, target).map_err(io::Error::other)?;
-    for item in copied {
-        if item.stamp.needs_content_check() {
-            let relative = item
-                .staged
-                .strip_prefix(&payload)
-                .map_err(io::Error::other)?;
-            let local = if relative.as_os_str().is_empty() {
-                target.to_path_buf()
-            } else {
-                target.join(relative)
-            };
-            verify_phone_copy(remotes, &item.url, &local, sink)?;
+    let remove_originals = || -> Result<(), RemoteError> {
+        for item in copied {
+            if item.stamp.needs_content_check() {
+                let relative = item
+                    .staged
+                    .strip_prefix(&payload)
+                    .map_err(io::Error::other)?;
+                let local = if relative.as_os_str().is_empty() {
+                    target.to_path_buf()
+                } else {
+                    target.join(relative)
+                };
+                verify_phone_copy(remotes, &item.url, &local, sink)?;
+            }
+            remotes.remove_phone_item(&item.url, &item.stamp, sink)?;
         }
-        remotes.remove_phone_item(&item.url, &item.stamp, sink)?;
-    }
-    Ok(())
+        Ok(())
+    };
+    remove_originals().map_err(|err| RemoteError::PhoneMoveCleanup(Box::new(err)))
 }
 
 /// Lowercase names already in a local folder.
@@ -1879,6 +1882,34 @@ mod tests {
             b"more jpeg bytes"
         );
         assert!(matches!(remotes.stat(&source), Err(RemoteError::NotFound)));
+        assert_eq!(entries(cache.path()), 1, "only the landed folder remains");
+    }
+
+    #[test]
+    fn phone_move_reports_partial_cleanup_after_the_whole_copy_lands() {
+        let (devices, remotes, cache) = phone();
+        let source = remote(Path::new("mtp://phone/Internal/DCIM")).unwrap();
+        let dest = cache.path().join("moved");
+        let progress = OpProgress::default();
+        let entry = remotes.stat(&source).unwrap();
+        let second = source.join("b.jpg");
+        devices.deny_removal_at(&second.path);
+        let error = move_phone_to_local(&remotes, &source, &entry, &dest, &Sink(&progress))
+            .expect_err("the second deletion is denied");
+        assert!(matches!(
+            error,
+            RemoteError::PhoneMoveCleanup(cause) if matches!(*cause, RemoteError::Denied)
+        ));
+        assert_eq!(std::fs::read(dest.join("a.jpg")).unwrap(), b"jpeg bytes");
+        assert_eq!(
+            std::fs::read(dest.join("b.jpg")).unwrap(),
+            b"more jpeg bytes"
+        );
+        assert!(matches!(
+            remotes.stat(&source.join("a.jpg")),
+            Err(RemoteError::NotFound)
+        ));
+        assert_eq!(remotes.read_head(&second, 32).unwrap(), b"more jpeg bytes");
         assert_eq!(entries(cache.path()), 1, "only the landed folder remains");
     }
 

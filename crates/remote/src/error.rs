@@ -78,6 +78,9 @@ pub enum RemoteError {
     /// The phone returned a different number of bytes than advertised.
     #[error("{}", t!("remote.phone_incomplete"))]
     PhoneIncomplete,
+    /// The copy landed, but removing the originals did not finish.
+    #[error("{}", t!("remote.phone_move_cleanup", reason = .0))]
+    PhoneMoveCleanup(#[source] Box<RemoteError>),
     /// The phone refused access: its screen is locked, or it isn't sharing files.
     #[error("{}", t!("remote.locked"))]
     Locked,

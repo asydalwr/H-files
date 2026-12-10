@@ -186,3 +186,6 @@ remote.phone_changed:
 remote.phone_incomplete:
   en: The phone did not send a complete file. The original was not removed
   ar: لم يرسل الهاتف الملف كاملًا، فلم يُحذف الأصل
+remote.phone_move_cleanup:
+  en: "The complete copy is on this computer, but some originals may remain on the phone. %{reason}"
+  ar: "اكتمل النسخ إلى الكمبيوتر، لكن بعض الملفات الأصلية قد تبقى على الهاتف. %{reason}"

@@ -90,6 +90,7 @@ impl Node {
 pub struct FakeDevices {
     devices: Mutex<Vec<(Device, Node, bool)>>,
     short: std::sync::atomic::AtomicBool,
+    denied_removal: Mutex<Option<String>>,
 }
 
 impl FakeDevices {
@@ -108,6 +109,11 @@ impl FakeDevices {
     /// Makes file reads end early despite the advertised size.
     pub fn shorten_reads(&self) {
         self.short.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// Refuses deletion of the given path without affecting file reads.
+    pub fn deny_removal_at(&self, path: &str) {
+        *self.denied_removal.lock() = Some(path.to_owned());
     }
 
     /// Disconnects the device `key`.
@@ -246,6 +252,9 @@ impl Portable for FakeDevices {
             return Err(RemoteError::PhoneChanged);
         }
         if matches!(node, Node::Folder(children) if !children.is_empty()) {
+            return Err(RemoteError::Denied);
+        }
+        if self.denied_removal.lock().as_deref() == Some(path) {
             return Err(RemoteError::Denied);
         }
         let _removed = items.remove(name);

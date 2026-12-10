@@ -281,6 +281,9 @@ fn delete_moved(remotes: &Arc<Remotes>, moved: Vec<(RemoteUrl, PathBuf)>) {
     crate::platform::spawn_thread("remote-moved-out", move || {
         let mut folders: Vec<PathBuf> = Vec::new();
         for (url, path) in moved {
+            if url.scheme.is_mtp() {
+                continue;
+            }
             match remotes.delete(&url, &hay_remote::NoProgress) {
                 Ok(()) => log::info!("{url} moved to another program, original deleted"),
                 Err(err) => log::warn!("{url} not deleted after a move to another program: {err}"),

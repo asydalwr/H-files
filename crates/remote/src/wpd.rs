@@ -9,33 +9,38 @@
 
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::time::{Duration, SystemTime};
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::time::{Duration, Instant, SystemTime};
 
 use hay_core::wide;
 use windows::Win32::Devices::PortableDevices::{
     E_WPD_DEVICE_NOT_OPEN, IPortableDevice, IPortableDeviceContent, IPortableDeviceKeyCollection,
-    IPortableDeviceManager, IPortableDeviceProperties, IPortableDeviceValues, PortableDeviceFTM,
-    PortableDeviceKeyCollection, PortableDeviceManager, PortableDeviceValues, WPD_CLIENT_NAME,
-    WPD_CONTENT_TYPE_FOLDER, WPD_CONTENT_TYPE_FUNCTIONAL_OBJECT, WPD_CONTENT_TYPE_GENERIC_FILE,
-    WPD_DEVICE_OBJECT_ID, WPD_FUNCTIONAL_CATEGORY_STORAGE, WPD_FUNCTIONAL_OBJECT_CATEGORY,
+    IPortableDeviceManager, IPortableDevicePropVariantCollection, IPortableDeviceProperties,
+    IPortableDeviceValues, PORTABLE_DEVICE_DELETE_NO_RECURSION, PortableDeviceFTM,
+    PortableDeviceKeyCollection, PortableDeviceManager, PortableDevicePropVariantCollection,
+    PortableDeviceValues, WPD_CLIENT_NAME, WPD_CONTENT_TYPE_FOLDER,
+    WPD_CONTENT_TYPE_FUNCTIONAL_OBJECT, WPD_CONTENT_TYPE_GENERIC_FILE, WPD_DEVICE_OBJECT_ID,
+    WPD_FUNCTIONAL_CATEGORY_STORAGE, WPD_FUNCTIONAL_OBJECT_CATEGORY, WPD_OBJECT_CAN_DELETE,
     WPD_OBJECT_CONTENT_TYPE, WPD_OBJECT_DATE_MODIFIED, WPD_OBJECT_FORMAT,
     WPD_OBJECT_FORMAT_PROPERTIES_ONLY, WPD_OBJECT_FORMAT_UNSPECIFIED, WPD_OBJECT_NAME,
     WPD_OBJECT_ORIGINAL_FILE_NAME, WPD_OBJECT_PARENT_ID, WPD_OBJECT_SIZE, WPD_RESOURCE_DEFAULT,
     WPD_STORAGE_ACCESS_CAPABILITY,
 };
 use windows::Win32::Foundation::{E_ACCESSDENIED, FILETIME, PROPERTYKEY, SYSTEMTIME};
-use windows::Win32::System::Com::StructuredStorage::PropVariantClear;
+use windows::Win32::System::Com::StructuredStorage::{
+    PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0, PropVariantClear,
+};
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
     IStream, STGC_DEFAULT, STGM_READ,
 };
-use windows::Win32::System::Variant::VT_DATE;
+use windows::Win32::System::Variant::{VT_DATE, VT_ERROR, VT_LPWSTR};
 use windows::core::{GUID, HRESULT, PCWSTR, PWSTR};
 
 use crate::error::{RemoteError, RemoteResult};
 use crate::hub::TransferSink;
 use crate::mtp::{
-    Device, DeviceInfo, Object, Portable, device_key, is_portable, segments, write_target,
+    Device, DeviceInfo, Object, Portable, Revision, device_key, is_portable, segments, write_target,
 };
 
 /// One request to a device (listing a big folder over MTP can take a while).
@@ -224,6 +229,26 @@ impl Portable for Wpd {
         }
     }
 
+    fn revision(&self, device: &str, path: &str) -> RemoteResult<Revision> {
+        let (device, path) = (device.to_owned(), path.to_owned());
+        self.run(move |state| {
+            state.on(&device, |open| {
+                let item = open.existing(&path)?;
+                Ok(open.revision_of(item))
+            })
+        })
+    }
+
+    fn remove(&self, device: &str, path: &str, expected: Option<&Revision>) -> RemoteResult<()> {
+        let (device, path, expected) = (device.to_owned(), path.to_owned(), expected.cloned());
+        let deadline = Instant::now() + STEP_TIMEOUT;
+        self.run(move |state| {
+            state.on(&device, |open| {
+                open.remove(&path, expected.as_ref(), deadline)
+            })
+        })
+    }
+
     fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {
         let (device, path) = (device.to_owned(), path.to_owned());
         self.run(move |state| state.on(&device, |open| open.mkdir(&path)))
@@ -383,10 +408,12 @@ struct Child {
     /// A storage (what the device root holds).
     storage: bool,
     read_only: bool,
+    can_delete: bool,
 }
 
 /// An opened device.
 struct Open {
+    session: u64,
     device: IPortableDevice,
     content: IPortableDeviceContent,
     properties: IPortableDeviceProperties,
@@ -397,6 +424,7 @@ struct Open {
 
 impl Open {
     fn new(pnp_id: &str) -> RemoteResult<Self> {
+        static NEXT_SESSION: AtomicU64 = AtomicU64::new(0);
         let id = wide(pnp_id);
         // SAFETY: plain COM activation on the WPD thread.
         let device: IPortableDevice =
@@ -422,6 +450,7 @@ impl Open {
         for key in [
             WPD_OBJECT_ORIGINAL_FILE_NAME,
             WPD_OBJECT_NAME,
+            WPD_OBJECT_CAN_DELETE,
             WPD_OBJECT_CONTENT_TYPE,
             WPD_OBJECT_SIZE,
             WPD_OBJECT_DATE_MODIFIED,
@@ -435,6 +464,7 @@ impl Open {
         let root = unsafe { WPD_DEVICE_OBJECT_ID.to_string() }.unwrap_or_default();
         log::info!("portable device opened");
         Ok(Self {
+            session: NEXT_SESSION.fetch_add(1, Ordering::Relaxed),
             device,
             content,
             properties,
@@ -560,10 +590,19 @@ impl Open {
                 let _ = unsafe { PropVariantClear(&raw mut value) };
                 date.and_then(ole_date)
             });
-        let read_only = storage && {
+        let access = if storage {
             // SAFETY: reads one property on the WPD thread.
-            let access = unsafe { values.GetUnsignedIntegerValue(&WPD_STORAGE_ACCESS_CAPABILITY) };
-            matches!(access, Ok(1 | 2))
+            unsafe { values.GetUnsignedIntegerValue(&WPD_STORAGE_ACCESS_CAPABILITY) }.ok()
+        } else {
+            None
+        };
+        let read_only = matches!(access, Some(1 | 2));
+        // SAFETY: reads one property on the WPD thread.
+        let can_delete = if storage {
+            access != Some(1)
+        } else {
+            !unsafe { values.GetBoolValue(&WPD_OBJECT_CAN_DELETE) }
+                .is_ok_and(|value| !value.as_bool())
         };
         Ok(Some(Child {
             id: id.to_owned(),
@@ -575,7 +614,126 @@ impl Open {
             },
             storage,
             read_only,
+            can_delete,
         }))
+    }
+
+    /// Resolve a unique current object beneath a storage, without relying on cached paths.
+    fn existing(&mut self, path: &str) -> RemoteResult<Child> {
+        let (name, parent) = write_target(path)?;
+        let mut parent_id = self.resolve("/")?;
+        let mut current_path = "/".to_owned();
+        for component in segments(&parent) {
+            let child = self.unique_child(&parent_id, &current_path, component)?;
+            if !child.object.is_folder || (current_path == "/" && !child.storage) {
+                return Err(RemoteError::ReadOnly);
+            }
+            if current_path == "/" && !child.can_delete {
+                // An explicitly protected storage must never be mutated.
+                return Err(RemoteError::ReadOnly);
+            }
+            if current_path != "/" {
+                current_path.push('/');
+            }
+            current_path.push_str(component);
+            self.ids.insert(current_path.clone(), child.id.clone());
+            parent_id = child.id;
+        }
+        let child = self.unique_child(&parent_id, &current_path, name)?;
+        if child.storage || !child.can_delete {
+            return Err(RemoteError::ReadOnly);
+        }
+        self.ids
+            .insert(format!("{current_path}/{name}"), child.id.clone());
+        Ok(child)
+    }
+
+    fn unique_child(&mut self, parent: &str, path: &str, name: &str) -> RemoteResult<Child> {
+        let children = self.children(parent, path)?;
+        let mut matching = children.into_iter().filter(|item| item.object.name == name);
+        let item = matching.next().ok_or(RemoteError::NotFound)?;
+        if matching.next().is_some() {
+            return Err(RemoteError::Exists);
+        }
+        Ok(item)
+    }
+
+    fn revision_of(&self, child: Child) -> Revision {
+        Revision {
+            session: self.session,
+            id: child.id,
+            object: child.object,
+        }
+    }
+
+    fn remove(
+        &mut self,
+        path: &str,
+        expected: Option<&Revision>,
+        deadline: Instant,
+    ) -> RemoteResult<()> {
+        let child = self.existing(path)?;
+        let current = self.revision_of(child);
+        if expected.is_some_and(|revision| !revision.matches(&current)) {
+            return Err(RemoteError::PhoneChanged);
+        }
+        // SAFETY: COM activation on the WPD thread.
+        let ids: IPortableDevicePropVariantCollection = unsafe {
+            CoCreateInstance(
+                &PortableDevicePropVariantCollection,
+                None,
+                CLSCTX_INPROC_SERVER,
+            )
+        }
+        .map_err(wpd_error)?;
+        let mut id = wide(current.id);
+        // The collection copies the LPWSTR on Add; Rust owns this temporary backing buffer.
+        let value = PROPVARIANT {
+            Anonymous: PROPVARIANT_0 {
+                Anonymous: std::mem::ManuallyDrop::new(PROPVARIANT_0_0 {
+                    vt: VT_LPWSTR,
+                    wReserved1: 0,
+                    wReserved2: 0,
+                    wReserved3: 0,
+                    Anonymous: PROPVARIANT_0_0_0 {
+                        pwszVal: PWSTR(id.as_mut_ptr()),
+                    },
+                }),
+            },
+        };
+        // SAFETY: the stack PROPVARIANT and its NUL-terminated string outlive Add.
+        unsafe { ids.Add(&raw const value) }.map_err(wpd_error)?;
+        if Instant::now() >= deadline {
+            return Err(RemoteError::Timeout);
+        }
+        let mut results: Option<IPortableDevicePropVariantCollection> = None;
+        // SAFETY: COM on the WPD thread with valid arguments. NO_RECURSION prevents a
+        // newly added or hidden file in a folder from being lost.
+        unsafe {
+            self.content.Delete(
+                PORTABLE_DEVICE_DELETE_NO_RECURSION.0.cast_unsigned(),
+                &ids,
+                &raw mut results,
+            )
+        }
+        .map_err(wpd_error)?;
+        let results = results.ok_or(RemoteError::Denied)?;
+        let mut value = PROPVARIANT::default();
+        // SAFETY: COM fills the initialized output variant for the sole object requested.
+        unsafe { results.GetAt(0, &raw mut value) }.map_err(wpd_error)?;
+        // SAFETY: Delete returns VT_ERROR; read scode only after checking that tag.
+        let code = unsafe {
+            let tagged = &value.Anonymous.Anonymous;
+            (tagged.vt == VT_ERROR).then(|| HRESULT(tagged.Anonymous.scode))
+        };
+        // SAFETY: clear only the COM-owned output.
+        unsafe { PropVariantClear(&raw mut value) }.map_err(wpd_error)?;
+        code.ok_or(RemoteError::Denied)?.ok().map_err(wpd_error)?;
+        let key = format!("/{}", segments(path).join("/"));
+        let prefix = format!("{key}/");
+        self.ids
+            .retain(|cached, _| cached != &key && !cached.starts_with(&prefix));
+        Ok(())
     }
 
     /// Resolve the destination from current device listings, not previously cached ids.

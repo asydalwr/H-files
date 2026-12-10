@@ -7,7 +7,7 @@
 //! each time.
 //!
 //! Files and folders can be copied into writable storage. Copies create new objects; replacing,
-//! renaming and deleting portable-device objects are not supported.
+//! renaming portable-device objects is not supported. Deletion is subject to device permissions.
 //!
 //! MTP does one thing at a time and is slow; a phone with its screen locked refuses access
 //! ([`RemoteError::Locked`]), and an Android phone shares its files only in "File transfer" mode.
@@ -60,6 +60,34 @@ impl Object {
     }
 }
 
+/// Identity and metadata of an item on an open portable device.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Revision {
+    pub(crate) session: u64,
+    pub(crate) id: String,
+    pub(crate) object: Object,
+}
+
+impl Revision {
+    /// The file's advertised size; folders return zero.
+    pub const fn size(&self) -> u64 {
+        self.object.size
+    }
+
+    /// Whether this object is a folder.
+    pub const fn is_folder(&self) -> bool {
+        self.object.is_folder
+    }
+
+    pub(crate) fn matches(&self, current: &Self) -> bool {
+        self.session == current.session
+            && self.id == current.id
+            && self.object.name == current.object.name
+            && self.object.is_folder == current.object.is_folder
+            && (self.object.is_folder || self.object == current.object)
+    }
+}
+
 /// What H-files needs from the devices: the WPD backend, or a fake one in tests.
 pub trait Portable: Send + Sync {
     /// The devices connected now.
@@ -78,6 +106,16 @@ pub trait Portable: Send + Sync {
         max: u64,
         sink: &dyn TransferSink,
     ) -> RemoteResult<u64>;
+
+    /// Identifies an item on a live connection before moving it.
+    fn revision(&self, _: &str, _: &str) -> RemoteResult<Revision> {
+        Err(RemoteError::ReadOnly)
+    }
+
+    /// Removes a single file or empty folder; optionally checks the original identity.
+    fn remove(&self, _: &str, _: &str, _: Option<&Revision>) -> RemoteResult<()> {
+        Err(RemoteError::ReadOnly)
+    }
 
     /// Creates a new directory inside an existing writable storage.
     fn mkdir(&self, _: &str, _: &str) -> RemoteResult<()> {
@@ -170,7 +208,6 @@ pub fn segments(path: &str) -> Vec<&str> {
 }
 
 /// Split a write target. A device root lists storages; only their contents are writable.
-#[cfg(any(windows, test, feature = "test-support"))]
 pub(crate) fn write_target(path: &str) -> RemoteResult<(&str, String)> {
     let names = segments(path);
     let Some((&name, parent)) = names.split_last() else {

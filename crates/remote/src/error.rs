@@ -72,6 +72,12 @@ pub enum RemoteError {
     /// The portable storage is read-only, or this operation is not supported.
     #[error("{}", t!("remote.read_only"))]
     ReadOnly,
+    /// The item changed during a move, so the original was kept.
+    #[error("{}", t!("remote.phone_changed"))]
+    PhoneChanged,
+    /// The phone returned a different number of bytes than advertised.
+    #[error("{}", t!("remote.phone_incomplete"))]
+    PhoneIncomplete,
     /// The phone refused access: its screen is locked, or it isn't sharing files.
     #[error("{}", t!("remote.locked"))]
     Locked,

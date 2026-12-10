@@ -166,6 +166,102 @@ fn download_tree(
     Ok(())
 }
 
+/// Stages a phone tree without overwriting anything. The deletion list is in postorder,
+/// so an unlisted or newly added child makes a folder's non-recursive delete fail safely.
+fn stage_phone_move(
+    remotes: &Remotes,
+    url: &RemoteUrl,
+    entry: &Entry,
+    target: &Path,
+    sink: &Sink<'_>,
+    copied: &mut Vec<(RemoteUrl, hay_remote::mtp::Revision)>,
+) -> Result<(), RemoteError> {
+    if sink.cancelled() {
+        return Err(RemoteError::Cancelled);
+    }
+    let stamp = remotes.phone_revision(url)?;
+    if stamp.is_folder() != (entry.kind == EntryKind::Dir) {
+        return Err(RemoteError::PhoneChanged);
+    }
+    match entry.kind {
+        EntryKind::Dir => {
+            std::fs::create_dir(target)?;
+            let mut names = HashSet::new();
+            for child in remotes.list(url)? {
+                if child.name.contains(['/', '\\', '\0'])
+                    || matches!(child.name.as_ref(), "." | "..")
+                {
+                    return Err(RemoteError::ReadOnly);
+                }
+                let name = hay_remote::hub::local_name(&child.name);
+                if !names.insert(name.to_lowercase()) {
+                    return Err(RemoteError::Exists);
+                }
+                if child.kind == EntryKind::File {
+                    sink.add_total(child.size);
+                }
+                stage_phone_move(
+                    remotes,
+                    &url.join(&child.name),
+                    &child,
+                    &target.join(&name),
+                    sink,
+                    copied,
+                )?;
+            }
+        }
+        EntryKind::File => {
+            let mut out = std::fs::File::create_new(target)?;
+            remotes.download_to(url, &mut out, sink)?;
+            if out.metadata()?.len() != stamp.size() {
+                return Err(RemoteError::PhoneIncomplete);
+            }
+            out.sync_all()?;
+        }
+        EntryKind::Link { .. } => return Err(RemoteError::ReadOnly),
+    }
+    remotes.check_phone_item(url, &stamp)?;
+    copied.push((url.clone(), stamp));
+    sink.item_done();
+    Ok(())
+}
+
+/// Copies a phone item completely onto the destination volume, then removes only the
+/// original objects that were copied. A failure after landing leaves the local copy intact.
+fn move_phone_to_local(
+    remotes: &Remotes,
+    url: &RemoteUrl,
+    entry: &Entry,
+    target: &Path,
+    sink: &Sink<'_>,
+) -> Result<(), RemoteError> {
+    use windows::Win32::Storage::FileSystem::MoveFileW;
+    use windows::core::PCWSTR;
+
+    let parent = target.parent().ok_or(RemoteError::NotFound)?;
+    let stage = new_staging_folder(parent, ".h-files-move-")?;
+    let _cleanup = StageGuard(Some(stage.clone()));
+    let payload = stage.join("payload");
+    let mut copied = Vec::new();
+    stage_phone_move(remotes, url, entry, &payload, sink, &mut copied)?;
+    for (item, stamp) in &copied {
+        if sink.cancelled() {
+            return Err(RemoteError::Cancelled);
+        }
+        remotes.check_phone_item(item, stamp)?;
+    }
+    let from = hay_core::wide(&payload);
+    let to = hay_core::wide(target);
+    // SAFETY: both buffers are NUL-terminated and alive. MoveFileW does not replace an
+    // existing destination; staging is on the same volume and does not follow a folder link.
+    unsafe { MoveFileW(PCWSTR(from.as_ptr()), PCWSTR(to.as_ptr())) }
+        .map_err(std::io::Error::other)?;
+    for (item, stamp) in copied {
+        remotes.remove_phone_item(&item, &stamp, sink)?;
+    }
+    Ok(())
+}
+
 /// Lowercase names already in a local folder.
 fn local_names(dir: &Path) -> HashSet<String> {
     std::fs::read_dir(dir).map_or_default(|rd| {
@@ -414,6 +510,23 @@ fn stage_dir(remotes: &Remotes) -> std::io::Result<PathBuf> {
         .join(format!("{stamp}-{n}"));
     std::fs::create_dir_all(&dir)?;
     Ok(dir)
+}
+
+/// An exclusively created staging directory on the destination volume.
+fn new_staging_folder(parent: &Path, prefix: &str) -> std::io::Result<PathBuf> {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let stamp = SystemTime::now()
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |d| d.as_millis());
+    loop {
+        let n = NEXT.fetch_add(1, Ordering::Relaxed);
+        let path = parent.join(format!("{prefix}{stamp}-{n}"));
+        match std::fs::create_dir(&path) {
+            Ok(()) => return Ok(path),
+            Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(err) => return Err(err),
+        }
+    }
 }
 
 /// A staging folder that is deleted when this is dropped, unless [`Self::keep`] is called: a
@@ -727,7 +840,14 @@ impl RemoteShell {
         if !files.paths.iter().all(|p| remote(p).is_some()) {
             return Ok(None);
         }
-        let items = RemoteItems::new(Arc::clone(&self.remotes), files.paths.clone(), files.cut);
+        // A third-party drop target cannot prove that its destination kept every byte.
+        // Phone cut/paste is a move inside H-files, but is copy-only in other apps.
+        let external_cut = files.cut
+            && !files
+                .paths
+                .iter()
+                .any(|path| remote(path).is_some_and(|url| url.scheme.is_mtp()));
+        let items = RemoteItems::new(Arc::clone(&self.remotes), files.paths.clone(), external_cut);
         match self.inner.set_clipboard_remote(&items) {
             Ok(seq) => Ok(Some(seq)),
             // Staging would only download to find the clipboard still busy.
@@ -928,7 +1048,12 @@ impl RemoteShell {
                 ));
                 continue;
             }
-            if is_move && to_server.as_ref().is_some_and(|url| url.scheme.is_mtp()) {
+            if is_move
+                && to_server.as_ref().is_some_and(|url| {
+                    url.scheme.is_mtp()
+                        || remote(&item.source).is_some_and(|source| source.scheme.is_mtp())
+                })
+            {
                 return Err(RemoteError::ReadOnly.into());
             }
             match (remote(&item.source), to_server, entry) {
@@ -964,6 +1089,9 @@ impl RemoteShell {
                     if is_move {
                         remotes.delete(&from, &sink)?;
                     }
+                }
+                (Some(from), None, Some(entry)) if is_move && from.scheme.is_mtp() => {
+                    move_phone_to_local(remotes, &from, &entry, &target, &sink)?;
                 }
                 (Some(from), None, Some(entry)) => {
                     // Replacing a file here writes over it (only once it is checked above).
@@ -1662,6 +1790,45 @@ mod tests {
             cache.path().to_path_buf(),
         );
         (devices, remotes, cache)
+    }
+
+    #[test]
+    fn phone_move_lands_every_file_before_deleting_the_source_folder() {
+        let (_devices, remotes, cache) = phone();
+        let source = remote(Path::new("mtp://phone/Internal/DCIM")).unwrap();
+        let dest = cache.path().join("moved");
+        let progress = OpProgress::default();
+        let entry = remotes.stat(&source).unwrap();
+        move_phone_to_local(&remotes, &source, &entry, &dest, &Sink(&progress)).unwrap();
+        assert_eq!(std::fs::read(dest.join("a.jpg")).unwrap(), b"jpeg bytes");
+        assert_eq!(
+            std::fs::read(dest.join("b.jpg")).unwrap(),
+            b"more jpeg bytes"
+        );
+        assert!(matches!(remotes.stat(&source), Err(RemoteError::NotFound)));
+        assert_eq!(entries(cache.path()), 1, "only the landed folder remains");
+    }
+
+    #[test]
+    fn phone_move_keeps_both_originals_when_the_destination_exists_or_the_read_is_short() {
+        let (devices, remotes, cache) = phone();
+        let source = remote(Path::new("mtp://phone/Internal/DCIM/a.jpg")).unwrap();
+        let dest = cache.path().join("moved.jpg");
+        let progress = OpProgress::default();
+        let entry = remotes.stat(&source).unwrap();
+        std::fs::write(&dest, b"the existing file").unwrap();
+        assert!(move_phone_to_local(&remotes, &source, &entry, &dest, &Sink(&progress)).is_err());
+        assert_eq!(std::fs::read(&dest).unwrap(), b"the existing file");
+        assert_eq!(remotes.read_head(&source, 20).unwrap(), b"jpeg bytes");
+        std::fs::remove_file(&dest).unwrap();
+        devices.shorten_reads();
+        assert!(matches!(
+            move_phone_to_local(&remotes, &source, &entry, &dest, &Sink(&progress)),
+            Err(RemoteError::PhoneIncomplete)
+        ));
+        assert!(!dest.exists());
+        assert_eq!(remotes.stat(&source).unwrap().size, entry.size);
+        assert_eq!(entries(cache.path()), 0, "staging was removed");
     }
 
     fn entries(dir: &Path) -> usize {

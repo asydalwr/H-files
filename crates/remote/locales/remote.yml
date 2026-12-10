@@ -180,3 +180,9 @@ remote.device_gone:
   pt-BR: O dispositivo foi desconectado
   ja: デバイスの接続が切れました
   ar: تم فصل الجهاز
+remote.phone_changed:
+  en: The phone item changed during the move. The original was not removed
+  ar: تغيّر العنصر على الهاتف أثناء النقل، فلم يُحذف الأصل
+remote.phone_incomplete:
+  en: The phone did not send a complete file. The original was not removed
+  ar: لم يرسل الهاتف الملف كاملًا، فلم يُحذف الأصل

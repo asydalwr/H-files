@@ -12,7 +12,7 @@ use parking_lot::Mutex;
 
 use crate::error::{RemoteError, RemoteResult};
 use crate::hub::TransferSink;
-use crate::mtp::{Device, Object, Portable, segments, write_target};
+use crate::mtp::{Device, Object, Portable, Revision, segments, write_target};
 
 /// A file or folder on a fake device.
 #[derive(Clone, Debug)]
@@ -54,6 +54,19 @@ impl Node {
         Some(node)
     }
 
+    fn revision(&self, name: &str, path: &str) -> Revision {
+        use sha2::Digest as _;
+        let id = match self {
+            Self::File(bytes) => format!("{path}:{:x}", sha2::Sha256::digest(bytes)),
+            Self::Folder(_) => path.to_owned(),
+        };
+        Revision {
+            session: 0,
+            id,
+            object: Self::object(name, self),
+        }
+    }
+
     fn object(name: &str, node: &Self) -> Object {
         Object {
             name: name.to_owned(),
@@ -71,6 +84,7 @@ impl Node {
 #[derive(Default)]
 pub struct FakeDevices {
     devices: Mutex<Vec<(Device, Node, bool)>>,
+    short: std::sync::atomic::AtomicBool,
 }
 
 impl FakeDevices {
@@ -180,7 +194,12 @@ impl Portable for FakeDevices {
             Some(Node::Folder(_)) => Err(RemoteError::Server("not a file".into())),
             None => Err(RemoteError::NotFound),
         })?;
-        let n = bytes.len().min(usize::try_from(max).unwrap_or(usize::MAX));
+        let n = if self.short.load(std::sync::atomic::Ordering::Relaxed) {
+            bytes.len().saturating_sub(1)
+        } else {
+            bytes.len()
+        }
+        .min(usize::try_from(max).unwrap_or(usize::MAX));
         for chunk in bytes[..n].chunks(4) {
             if sink.cancelled() {
                 return Err(RemoteError::Cancelled);
@@ -189,6 +208,39 @@ impl Portable for FakeDevices {
             sink.add_bytes(chunk.len() as u64);
         }
         Ok(n as u64)
+    }
+
+    fn revision(&self, device: &str, path: &str) -> RemoteResult<Revision> {
+        let (name, _) = write_target(path)?;
+        self.with(device, |root| {
+            let node = root.at(path).ok_or(RemoteError::NotFound)?;
+            Ok(node.revision(name, path))
+        })
+    }
+
+    fn remove(&self, device: &str, path: &str, expected: Option<&Revision>) -> RemoteResult<()> {
+        let (name, parent) = write_target(path)?;
+        let mut devices = self.devices.lock();
+        let (_, root, locked) = devices
+            .iter_mut()
+            .find(|(d, _, _)| d.key == device)
+            .ok_or(RemoteError::DeviceGone)?;
+        if *locked {
+            return Err(RemoteError::Locked);
+        }
+        let Some(Node::Folder(items)) = root.at_mut(&parent) else {
+            return Err(RemoteError::NotFound);
+        };
+        let node = items.get(name).ok_or(RemoteError::NotFound)?;
+        if expected.is_some_and(|r| !r.matches(&node.revision(name, path))) {
+            return Err(RemoteError::PhoneChanged);
+        }
+        if matches!(node, Node::Folder(children) if !children.is_empty()) {
+            return Err(RemoteError::Denied);
+        }
+        let _removed = items.remove(name);
+        drop(devices);
+        Ok(())
     }
 
     fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {
@@ -291,7 +343,7 @@ mod tests {
     }
 
     #[test]
-    fn phone_copies_allow_new_files_and_folders_but_not_destructive_operations() {
+    fn phone_copies_allow_new_files_and_folders_without_replacing_existing_files() {
         let (_, remotes) = phone();
         let dcim = url("mtp://pixel-7-3fa2c1/Internal shared storage/DCIM");
         let photo = dcim.join("IMG_0001.jpg");
@@ -310,10 +362,6 @@ mod tests {
             .unwrap();
         assert_eq!(remotes.read_head(&copied, 32).unwrap(), data);
         assert_eq!(remotes.read_head(&photo, 32).unwrap(), b"jpeg bytes");
-        assert!(matches!(
-            remotes.delete(&photo, &NoProgress),
-            Err(RemoteError::ReadOnly)
-        ));
         assert!(matches!(
             remotes.rename(&photo, &dcim.join("b.jpg")),
             Err(RemoteError::ReadOnly)
@@ -350,6 +398,45 @@ mod tests {
             remotes.create_empty(&dcim.join("a")),
             Err(RemoteError::ReadOnly)
         ));
+    }
+
+    #[test]
+    fn phone_deletes_files_and_folders_but_not_storages_or_a_replacement() {
+        let (devices, remotes) = phone();
+        let root = url("mtp://pixel-7-3fa2c1");
+        let storage = root.join("Internal shared storage");
+        let dcim = storage.join("DCIM");
+        let file = dcim.join("IMG_0001.jpg");
+        assert!(matches!(
+            remotes.delete(&storage, &NoProgress),
+            Err(RemoteError::ReadOnly)
+        ));
+        let stamp = remotes.phone_revision(&file).unwrap();
+        devices.set_locked(&root.host, true);
+        assert!(matches!(
+            remotes.delete(&file, &NoProgress),
+            Err(RemoteError::Locked)
+        ));
+        devices.set_locked(&root.host, false);
+        remotes.delete(&file, &NoProgress).unwrap();
+        let data = b"other photo";
+        remotes
+            .upload_file(
+                Path::new("photo"),
+                &file,
+                &mut data.as_slice(),
+                data.len() as u64,
+                &NoProgress,
+            )
+            .unwrap();
+        assert!(matches!(
+            remotes.remove_phone_item(&file, &stamp, &NoProgress),
+            Err(RemoteError::PhoneChanged)
+        ));
+        assert_eq!(remotes.read_head(&file, 32).unwrap(), data);
+        remotes.delete(&dcim, &NoProgress).unwrap();
+        assert!(remotes.list(&storage).unwrap().is_empty());
+        assert_eq!(remotes.list(&root).unwrap().len(), 1);
     }
 
     /// A locked phone and a pulled cable say what happened.

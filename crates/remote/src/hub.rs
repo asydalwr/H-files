@@ -376,7 +376,8 @@ impl Remotes {
     /// server: the caller must have confirmed.
     pub fn delete(&self, url: &RemoteUrl, sink: &dyn TransferSink) -> RemoteResult<()> {
         if url.scheme.is_mtp() {
-            return Err(RemoteError::ReadOnly);
+            crate::mtp::write_target(&url.path)?;
+            return self.delete_phone_tree(url, sink);
         }
         let entry = self.stat(url)?;
         if url.scheme.is_dav() {
@@ -385,6 +386,76 @@ impl Remotes {
                 .delete(&url.path, entry.kind == EntryKind::Dir);
         }
         self.delete_sftp(url, &entry, sink)
+    }
+
+    fn delete_phone_tree(&self, url: &RemoteUrl, sink: &dyn TransferSink) -> RemoteResult<()> {
+        let mut objects = Vec::new();
+        self.phone_tree_for_delete(url, sink, &mut objects)?;
+        for (item, revision) in objects {
+            self.remove_phone_item(&item, &revision, sink)?;
+        }
+        Ok(())
+    }
+
+    fn phone_tree_for_delete(
+        &self,
+        url: &RemoteUrl,
+        sink: &dyn TransferSink,
+        out: &mut Vec<(RemoteUrl, crate::mtp::Revision)>,
+    ) -> RemoteResult<()> {
+        if sink.cancelled() {
+            return Err(RemoteError::Cancelled);
+        }
+        let revision = self.phone_revision(url)?;
+        if revision.object.is_folder {
+            for child in self.list(url)? {
+                if child.name.contains(['/', '\\', '\0'])
+                    || matches!(child.name.as_ref(), "." | "..")
+                {
+                    return Err(RemoteError::ReadOnly);
+                }
+                self.phone_tree_for_delete(&url.join(&child.name), sink, out)?;
+            }
+        }
+        out.push((url.clone(), revision));
+        Ok(())
+    }
+
+    /// Identifies a file or folder inside a phone's storage.
+    pub fn phone_revision(&self, url: &RemoteUrl) -> RemoteResult<crate::mtp::Revision> {
+        if !url.scheme.is_mtp() {
+            return Err(RemoteError::ReadOnly);
+        }
+        self.portable.revision(&url.host, &url.path)
+    }
+
+    /// Checks whether a moved item is still the one that was copied.
+    pub fn check_phone_item(
+        &self,
+        url: &RemoteUrl,
+        expected: &crate::mtp::Revision,
+    ) -> RemoteResult<()> {
+        if expected.matches(&self.phone_revision(url)?) {
+            Ok(())
+        } else {
+            Err(RemoteError::PhoneChanged)
+        }
+    }
+
+    /// Removes the copied file or empty folder only if it is still the original.
+    pub fn remove_phone_item(
+        &self,
+        url: &RemoteUrl,
+        expected: &crate::mtp::Revision,
+        sink: &dyn TransferSink,
+    ) -> RemoteResult<()> {
+        if !url.scheme.is_mtp() {
+            return Err(RemoteError::ReadOnly);
+        }
+        if sink.cancelled() {
+            return Err(RemoteError::Cancelled);
+        }
+        self.portable.remove(&url.host, &url.path, Some(expected))
     }
 
     fn delete_sftp(

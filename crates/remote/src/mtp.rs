@@ -79,6 +79,11 @@ impl Revision {
         self.object.is_folder
     }
 
+    /// A file without a modification timestamp needs byte comparison before a move removes it.
+    pub fn needs_content_check(&self) -> bool {
+        !self.object.is_folder && self.object.modified.is_none()
+    }
+
     pub(crate) fn matches(&self, current: &Self) -> bool {
         self.session == current.session
             && self.id == current.id

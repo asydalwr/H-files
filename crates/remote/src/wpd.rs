@@ -745,11 +745,12 @@ impl Open {
         let mut value = PROPVARIANT::default();
         // SAFETY: COM fills the initialized output variant for the sole object requested.
         unsafe { results.GetAt(0, &raw mut value) }.map_err(wpd_error)?;
-        // SAFETY: Delete returns VT_ERROR; read scode only after checking that tag.
-        let code = unsafe {
-            let tagged = &value.Anonymous.Anonymous;
-            (tagged.vt == VT_ERROR).then(|| HRESULT(tagged.Anonymous.scode))
-        };
+        // SAFETY: Delete returns a tagged PROPVARIANT.
+        let tagged = unsafe { &value.Anonymous.Anonymous };
+        let code = (tagged.vt == VT_ERROR).then(|| {
+            // SAFETY: VT_ERROR holds an HRESULT in scode.
+            HRESULT(unsafe { tagged.Anonymous.scode })
+        });
         // SAFETY: clear only the COM-owned output.
         unsafe { PropVariantClear(&raw mut value) }.map_err(wpd_error)?;
         code.ok_or(RemoteError::Denied)?.ok().map_err(wpd_error)?;

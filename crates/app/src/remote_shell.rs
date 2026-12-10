@@ -13,6 +13,7 @@
 //!   from the file) answer "not available" for remote paths.
 
 use std::collections::{HashMap, HashSet};
+use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -166,6 +167,66 @@ fn download_tree(
     Ok(())
 }
 
+/// An original and the corresponding staged file (or folder).
+struct CopiedPhoneItem {
+    url: RemoteUrl,
+    stamp: hay_remote::mtp::Revision,
+    staged: PathBuf,
+}
+
+/// Verify a file by rereading its bytes without counting them as transferred again.
+fn verify_phone_copy(
+    remotes: &Remotes,
+    url: &RemoteUrl,
+    local: &Path,
+    sink: &Sink<'_>,
+) -> Result<(), RemoteError> {
+    struct ByteCheck {
+        local: std::fs::File,
+        scratch: Vec<u8>,
+    }
+    impl Write for ByteCheck {
+        fn write(&mut self, data: &[u8]) -> io::Result<usize> {
+            self.scratch.resize(data.len(), 0);
+            self.local.read_exact(&mut self.scratch)?;
+            if self.scratch != data {
+                return Err(io::ErrorKind::InvalidData.into());
+            }
+            Ok(data.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    struct CancelOnly<'a>(&'a dyn TransferSink);
+    impl TransferSink for CancelOnly<'_> {
+        fn cancelled(&self) -> bool {
+            self.0.cancelled()
+        }
+        fn add_bytes(&self, _: u64) {}
+    }
+    let mut check = ByteCheck {
+        local: std::fs::File::open(local)?,
+        scratch: Vec::new(),
+    };
+    match remotes.download_to(url, &mut check, &CancelOnly(sink)) {
+        Err(RemoteError::Local(err))
+            if matches!(
+                err.kind(),
+                io::ErrorKind::InvalidData | io::ErrorKind::UnexpectedEof
+            ) =>
+        {
+            return Err(RemoteError::PhoneChanged);
+        }
+        result => result?,
+    }
+    let mut trailing = [0u8; 1];
+    if check.local.read(&mut trailing)? != 0 {
+        return Err(RemoteError::PhoneChanged);
+    }
+    Ok(())
+}
+
 /// Stages a phone tree without overwriting anything. The deletion list is in postorder,
 /// so an unlisted or newly added child makes a folder's non-recursive delete fail safely.
 fn stage_phone_move(
@@ -174,7 +235,7 @@ fn stage_phone_move(
     entry: &Entry,
     target: &Path,
     sink: &Sink<'_>,
-    copied: &mut Vec<(RemoteUrl, hay_remote::mtp::Revision)>,
+    copied: &mut Vec<CopiedPhoneItem>,
 ) -> Result<(), RemoteError> {
     if sink.cancelled() {
         return Err(RemoteError::Cancelled);
@@ -221,7 +282,11 @@ fn stage_phone_move(
         EntryKind::Link { .. } => return Err(RemoteError::ReadOnly),
     }
     remotes.check_phone_item(url, &stamp)?;
-    copied.push((url.clone(), stamp));
+    copied.push(CopiedPhoneItem {
+        url: url.clone(),
+        stamp,
+        staged: target.to_path_buf(),
+    });
     sink.item_done();
     Ok(())
 }
@@ -244,11 +309,11 @@ fn move_phone_to_local(
     let payload = stage.join("payload");
     let mut copied = Vec::new();
     stage_phone_move(remotes, url, entry, &payload, sink, &mut copied)?;
-    for (item, stamp) in &copied {
+    for item in &copied {
         if sink.cancelled() {
             return Err(RemoteError::Cancelled);
         }
-        remotes.check_phone_item(item, stamp)?;
+        remotes.check_phone_item(&item.url, &item.stamp)?;
     }
     let from = hay_core::wide(&payload);
     let to = hay_core::wide(target);
@@ -256,8 +321,20 @@ fn move_phone_to_local(
     // existing destination; staging is on the same volume and does not follow a folder link.
     unsafe { MoveFileW(PCWSTR(from.as_ptr()), PCWSTR(to.as_ptr())) }
         .map_err(std::io::Error::other)?;
-    for (item, stamp) in copied {
-        remotes.remove_phone_item(&item, &stamp, sink)?;
+    for item in copied {
+        if item.stamp.needs_content_check() {
+            let relative = item
+                .staged
+                .strip_prefix(&payload)
+                .map_err(io::Error::other)?;
+            let local = if relative.as_os_str().is_empty() {
+                target.to_path_buf()
+            } else {
+                target.join(relative)
+            };
+            verify_phone_copy(remotes, &item.url, &local, sink)?;
+        }
+        remotes.remove_phone_item(&item.url, &item.stamp, sink)?;
     }
     Ok(())
 }
@@ -1039,6 +1116,10 @@ impl RemoteShell {
             let target = item.folder.join(&name);
             let found = self.found_at(&target);
             let replacing = item.landing == Landing::Replaces;
+            // Uploads to a phone are create-only, even if a caller supplied a Replace plan.
+            if replacing && to_server.as_ref().is_some_and(|url| url.scheme.is_mtp()) {
+                return Err(RemoteError::Exists.into());
+            }
             let replaced: &[Seen] = if replacing { &op.replaced } else { &[] };
             if !SettledOp::may_write(replaced, None, &target, found.as_ref()) {
                 failed.push(ItemFailure::new(
@@ -1829,6 +1910,23 @@ mod tests {
         assert!(!dest.exists());
         assert_eq!(remotes.stat(&source).unwrap().size, entry.size);
         assert_eq!(entries(cache.path()), 0, "staging was removed");
+    }
+
+    #[test]
+    fn verification_refuses_changed_phone_bytes_even_when_length_is_unchanged() {
+        let (_devices, remotes, cache) = phone();
+        let source = remote(Path::new("mtp://phone/Internal/DCIM/a.jpg")).unwrap();
+        let dest = cache.path().join("copied.jpg");
+        let progress = OpProgress::default();
+        let sink = Sink(&progress);
+        std::fs::write(&dest, b"jpeg bytes").unwrap();
+        verify_phone_copy(&remotes, &source, &dest, &sink).unwrap();
+        std::fs::write(&dest, b"JPEG BYTES").unwrap();
+        assert!(matches!(
+            verify_phone_copy(&remotes, &source, &dest, &sink),
+            Err(RemoteError::PhoneChanged)
+        ));
+        assert_eq!(remotes.read_head(&source, 32).unwrap(), b"jpeg bytes");
     }
 
     fn entries(dir: &Path) -> usize {

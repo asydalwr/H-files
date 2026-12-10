@@ -105,6 +105,11 @@ impl FakeDevices {
         ));
     }
 
+    /// Makes file reads end early despite the advertised size.
+    pub fn shorten_reads(&self) {
+        self.short.store(true, std::sync::atomic::Ordering::Relaxed);
+    }
+
     /// Disconnects the device `key`.
     pub fn unplug(&self, key: &str) {
         self.devices.lock().retain(|(d, _, _)| d.key != key);

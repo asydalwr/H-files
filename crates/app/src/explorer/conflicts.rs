@@ -157,6 +157,10 @@ fn merges(incoming: &Entry, existing: &Entry) -> bool {
     incoming.kind == EntryKind::Dir && existing.kind == EntryKind::Dir
 }
 
+fn phone_path(path: &Path) -> bool {
+    hay_core::remote::RemoteUrl::from_path(path).is_some_and(|url| url.scheme.is_mtp())
+}
+
 /// The scan in progress.
 struct Scanner<'a> {
     fs: &'a dyn Fs,
@@ -201,10 +205,9 @@ impl Scanner<'_> {
     ) -> Option<Node> {
         // A phone move lands a whole verified item without overwriting or merging, then
         // deletes the originals. Keep both or skip rather than offer an unsupported Replace.
-        let phone_move = self.is_move
-            && hay_core::remote::RemoteUrl::from_path(source)
-                .is_some_and(|url| url.scheme.is_mtp());
-        if !phone_move && merges(incoming, existing) {
+        let phone_move = self.is_move && phone_path(source);
+        let create_only = phone_move || phone_path(folder);
+        if !create_only && merges(incoming, existing) {
             let target = folder.join(&*existing.name);
             // Both folders must be read to know what meets what inside; one that can't be read
             // is asked about as a whole instead (kept as both or skipped).
@@ -226,7 +229,7 @@ impl Scanner<'_> {
             existing,
             // Replacing is allowed only while the file there is the one listed, which takes
             // knowing when it was last written.
-            replaceable: !phone_move
+            replaceable: !create_only
                 && !incoming.is_dir
                 && !existing.is_dir
                 && existing.modified.is_some(),
@@ -618,7 +621,17 @@ mod tests {
                 .unwrap();
         }
         assert!(!scanner.merges);
-        assert_eq!(scanner.conflicts.len(), 2);
+        scanner.is_move = false;
+        scanner
+            .meet(
+                &destination.join("photo.jpg"),
+                &file.name,
+                &file,
+                &file,
+                Path::new("mtp://phone/Internal"),
+            )
+            .unwrap();
+        assert_eq!(scanner.conflicts.len(), 3);
         assert!(scanner.conflicts.iter().all(|c| !c.allows(Choice::Replace)));
     }
 

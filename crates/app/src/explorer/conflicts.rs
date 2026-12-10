@@ -161,6 +161,7 @@ fn merges(incoming: &Entry, existing: &Entry) -> bool {
 struct Scanner<'a> {
     fs: &'a dyn Fs,
     cancel: &'a AtomicBool,
+    is_move: bool,
     conflicts: Vec<Conflict>,
     merges: bool,
     taken: HashMap<String, HashSet<String>>,
@@ -198,7 +199,12 @@ impl Scanner<'_> {
         existing: &Entry,
         folder: &Path,
     ) -> Option<Node> {
-        if merges(incoming, existing) {
+        // A phone move lands a whole verified item without overwriting or merging, then
+        // deletes the originals. Keep both or skip rather than offer an unsupported Replace.
+        let phone_move = self.is_move
+            && hay_core::remote::RemoteUrl::from_path(source)
+                .is_some_and(|url| url.scheme.is_mtp());
+        if !phone_move && merges(incoming, existing) {
             let target = folder.join(&*existing.name);
             // Both folders must be read to know what meets what inside; one that can't be read
             // is asked about as a whole instead (kept as both or skipped).
@@ -220,7 +226,10 @@ impl Scanner<'_> {
             existing,
             // Replacing is allowed only while the file there is the one listed, which takes
             // knowing when it was last written.
-            replaceable: !incoming.is_dir && !existing.is_dir && existing.modified.is_some(),
+            replaceable: !phone_move
+                && !incoming.is_dir
+                && !existing.is_dir
+                && existing.modified.is_some(),
         };
         Some(self.ask(conflict, folder))
     }
@@ -284,6 +293,7 @@ pub(crate) fn scan(fs: &dyn Fs, op: &FileOp, cancel: &AtomicBool) -> Option<Scan
     let mut scanner = Scanner {
         fs,
         cancel,
+        is_move: !is_copy,
         conflicts: Vec::new(),
         merges: false,
         taken: HashMap::from([(home.clone(), there.keys().cloned().collect())]),
@@ -582,6 +592,34 @@ mod tests {
 
     fn rels(scan: &Scan) -> Vec<&str> {
         scan.conflicts.iter().map(|c| &*c.rel).collect()
+    }
+
+    #[test]
+    fn phone_moves_never_offer_replacement_or_merge() {
+        let fs = FakeFs::new();
+        let cancel = AtomicBool::new(false);
+        let mut scanner = Scanner {
+            fs: &*fs,
+            cancel: &cancel,
+            is_move: true,
+            conflicts: Vec::new(),
+            merges: false,
+            taken: HashMap::new(),
+        };
+        let destination = Path::new(r"C:\dst");
+        let file = file("photo.jpg", 1, 10);
+        let folder = dir("Camera");
+        for (path, entry) in [
+            ("mtp://phone/Internal/photo.jpg", &file),
+            ("mtp://phone/Internal/Camera", &folder),
+        ] {
+            scanner
+                .meet(Path::new(path), &entry.name, entry, entry, destination)
+                .unwrap();
+        }
+        assert!(!scanner.merges);
+        assert_eq!(scanner.conflicts.len(), 2);
+        assert!(scanner.conflicts.iter().all(|c| !c.allows(Choice::Replace)));
     }
 
     /// Two folders: `src` with a file, a file in conflict, a folder that merges (with a file in

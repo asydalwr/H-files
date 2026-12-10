@@ -404,6 +404,7 @@ fn friendly_name(manager: &IPortableDeviceManager, id: &str) -> Option<String> {
 /// A child object as listed.
 struct Child {
     id: String,
+    parent: Option<String>,
     object: Object,
     /// A storage (what the device root holds).
     storage: bool,
@@ -420,6 +421,8 @@ struct Open {
     keys: IPortableDeviceKeyCollection,
     /// Object ids by path, learnt while listing.
     ids: HashMap<String, String>,
+    /// Last enumerated names per parent. A name with multiple objects maps to None.
+    listed: HashMap<String, HashMap<String, Option<String>>>,
 }
 
 impl Open {
@@ -454,6 +457,7 @@ impl Open {
             WPD_OBJECT_CONTENT_TYPE,
             WPD_OBJECT_SIZE,
             WPD_OBJECT_DATE_MODIFIED,
+            WPD_OBJECT_PARENT_ID,
             WPD_FUNCTIONAL_OBJECT_CATEGORY,
             WPD_STORAGE_ACCESS_CAPABILITY,
         ] {
@@ -470,6 +474,7 @@ impl Open {
             properties,
             keys,
             ids: HashMap::from([("/".to_owned(), root)]),
+            listed: HashMap::new(),
         })
     }
 
@@ -520,6 +525,7 @@ impl Open {
             }
         }
         let mut out = Vec::with_capacity(ids.len());
+        let mut names = HashMap::new();
         for id in ids {
             let Some(child) = self.child(&id)? else {
                 continue;
@@ -531,8 +537,13 @@ impl Open {
             };
             // Two objects of one name (MTP allows it): the first one is the one shown.
             self.ids.entry(full).or_insert_with(|| child.id.clone());
+            names
+                .entry(child.object.name.clone())
+                .and_modify(|id| *id = None)
+                .or_insert_with(|| Some(child.id.clone()));
             out.push(child);
         }
+        self.listed.insert(parent.to_owned(), names);
         Ok(out)
     }
 
@@ -597,15 +608,16 @@ impl Open {
             None
         };
         let read_only = matches!(access, Some(1 | 2));
-        // SAFETY: reads one property on the WPD thread.
         let can_delete = if storage {
             access != Some(1)
         } else {
-            !unsafe { values.GetBoolValue(&WPD_OBJECT_CAN_DELETE) }
-                .is_ok_and(|value| !value.as_bool())
+            // SAFETY: reads one property on the WPD thread.
+            let permission = unsafe { values.GetBoolValue(&WPD_OBJECT_CAN_DELETE) };
+            !permission.is_ok_and(|value| !value.as_bool())
         };
         Ok(Some(Child {
             id: id.to_owned(),
+            parent: text(&WPD_OBJECT_PARENT_ID),
             object: Object {
                 name,
                 is_folder,
@@ -618,7 +630,7 @@ impl Open {
         }))
     }
 
-    /// Resolve a unique current object beneath a storage, without relying on cached paths.
+    /// Resolve a listed identity beneath a storage, checking its live name and parent.
     fn existing(&mut self, path: &str) -> RemoteResult<Child> {
         let (name, parent) = write_target(path)?;
         let mut parent_id = self.resolve("/")?;
@@ -649,6 +661,17 @@ impl Open {
     }
 
     fn unique_child(&mut self, parent: &str, path: &str, name: &str) -> RemoteResult<Child> {
+        if let Some(listed) = self.listed.get(parent).and_then(|names| names.get(name)) {
+            let id = listed.as_ref().ok_or(RemoteError::Exists)?;
+            let item = self.child(id)?.ok_or(RemoteError::PhoneChanged)?;
+            if item.object.name != name || item.parent.as_deref().is_some_and(|id| id != parent) {
+                return Err(RemoteError::PhoneChanged);
+            }
+            if item.parent.is_some() {
+                return Ok(item);
+            }
+            // If the driver omits the parent property, verify membership by listing it.
+        }
         let children = self.children(parent, path)?;
         let mut matching = children.into_iter().filter(|item| item.object.name == name);
         let item = matching.next().ok_or(RemoteError::NotFound)?;
@@ -672,7 +695,8 @@ impl Open {
         expected: Option<&Revision>,
         deadline: Instant,
     ) -> RemoteResult<()> {
-        let child = self.existing(path)?;
+        let mut child = self.existing(path)?;
+        let parent = child.parent.take();
         let current = self.revision_of(child);
         if expected.is_some_and(|revision| !revision.matches(&current)) {
             return Err(RemoteError::PhoneChanged);
@@ -686,7 +710,7 @@ impl Open {
             )
         }
         .map_err(wpd_error)?;
-        let mut id = wide(current.id);
+        let mut id = wide(&current.id);
         // The collection copies the LPWSTR on Add; Rust owns this temporary backing buffer.
         let value = PROPVARIANT {
             Anonymous: PROPVARIANT_0 {
@@ -729,6 +753,12 @@ impl Open {
         // SAFETY: clear only the COM-owned output.
         unsafe { PropVariantClear(&raw mut value) }.map_err(wpd_error)?;
         code.ok_or(RemoteError::Denied)?.ok().map_err(wpd_error)?;
+        if let Some(parent) = parent.as_ref()
+            && let Some(names) = self.listed.get_mut(parent)
+        {
+            names.remove(&current.object.name);
+        }
+        self.listed.remove(&current.id);
         let key = format!("/{}", segments(path).join("/"));
         let prefix = format!("{key}/");
         self.ids

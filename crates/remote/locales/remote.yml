@@ -189,3 +189,6 @@ remote.phone_incomplete:
 remote.phone_move_cleanup:
   en: "The complete copy is on this computer, but some originals may remain on the phone. %{reason}"
   ar: "اكتمل النسخ إلى الكمبيوتر، لكن بعض الملفات الأصلية قد تبقى على الهاتف. %{reason}"
+remote.phone_tree_too_deep:
+  en: The phone folder is nested too deeply. Nothing was removed
+  ar: مجلد الهاتف متداخل بعمق كبير. لم يُحذف شيء

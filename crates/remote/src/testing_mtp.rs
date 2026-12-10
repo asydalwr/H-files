@@ -458,6 +458,22 @@ mod tests {
         assert_eq!(remotes.list(&root).unwrap().len(), 1);
     }
 
+    #[test]
+    fn deeply_nested_phone_paths_are_refused_before_removal() {
+        let (_devices, remotes) = phone();
+        let path = format!(
+            "mtp://pixel-7-3fa2c1/Internal shared storage/DCIM{}",
+            "/nested".repeat(80)
+        );
+        let deep = url(&path);
+        assert!(matches!(
+            remotes.delete(&deep, &NoProgress),
+            Err(RemoteError::PhoneTreeTooDeep)
+        ));
+        let photo = url("mtp://pixel-7-3fa2c1/Internal shared storage/DCIM/IMG_0001.jpg");
+        assert_eq!(remotes.read_head(&photo, 32).unwrap(), b"jpeg bytes");
+    }
+
     /// A locked phone and a pulled cable say what happened.
     #[test]
     fn a_locked_or_unplugged_phone_says_so() {

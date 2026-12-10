@@ -423,8 +423,14 @@ impl Remotes {
 
     /// Identifies a file or folder inside a phone's storage.
     pub fn phone_revision(&self, url: &RemoteUrl) -> RemoteResult<crate::mtp::Revision> {
+        // Bound the traversal used by both phone moves and permanent deletion.
+        // A malformed device tree must not exhaust the operation thread's stack.
+        const MAX_PHONE_DEPTH: usize = 64;
         if !url.scheme.is_mtp() {
             return Err(RemoteError::ReadOnly);
+        }
+        if crate::mtp::segments(&url.path).len() > MAX_PHONE_DEPTH {
+            return Err(RemoteError::PhoneTreeTooDeep);
         }
         self.portable.revision(&url.host, &url.path)
     }

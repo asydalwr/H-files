@@ -81,6 +81,9 @@ pub enum RemoteError {
     /// The copy landed, but removing the originals did not finish.
     #[error("{}", t!("remote.phone_move_cleanup", reason = .0))]
     PhoneMoveCleanup(#[source] Box<Self>),
+    /// The phone tree is too deeply nested to transfer or delete safely.
+    #[error("{}", t!("remote.phone_tree_too_deep"))]
+    PhoneTreeTooDeep,
     /// The phone refused access: its screen is locked, or it isn't sharing files.
     #[error("{}", t!("remote.locked"))]
     Locked,

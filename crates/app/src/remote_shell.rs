@@ -331,7 +331,9 @@ fn move_phone_to_local(
         }
         Ok(())
     };
-    remove_originals().map_err(|err| RemoteError::PhoneMoveCleanup(Box::new(err)))
+    let result = remove_originals();
+    remotes.finish_phone_removals(url);
+    result.map_err(|err| RemoteError::PhoneMoveCleanup(Box::new(err)))
 }
 
 /// Lowercase names already in a local folder.
@@ -1911,6 +1913,7 @@ mod tests {
         ));
         assert_eq!(remotes.read_head(&second, 32).unwrap(), b"more jpeg bytes");
         assert_eq!(entries(cache.path()), 1, "only the landed folder remains");
+        assert_eq!(devices.finished_removals(), 1);
     }
 
     #[test]

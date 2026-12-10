@@ -391,10 +391,18 @@ impl Remotes {
     fn delete_phone_tree(&self, url: &RemoteUrl, sink: &dyn TransferSink) -> RemoteResult<()> {
         let mut objects = Vec::new();
         self.phone_tree_for_delete(url, sink, &mut objects)?;
-        for (item, revision) in objects {
-            self.remove_phone_item(&item, &revision, sink)?;
+        let result = objects.into_iter().try_for_each(|(item, revision)| {
+            self.remove_phone_item(&item, &revision, sink)
+        });
+        self.finish_phone_removals(url);
+        result
+    }
+
+    /// Ends the removal batch before refreshing the device's folder list.
+    pub fn finish_phone_removals(&self, url: &RemoteUrl) {
+        if url.scheme.is_mtp() {
+            self.portable.finish_removals(&url.host);
         }
-        Ok(())
     }
 
     fn phone_tree_for_delete(

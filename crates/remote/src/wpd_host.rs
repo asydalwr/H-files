@@ -30,7 +30,7 @@ enum Request {
     List(String, String),
     Stat(String, String),
     Revision(String, String),
-    Remove(String, String, Option<Revision>),
+    Remove(String, String, Revision),
     FinishRemovals(String),
     Mkdir(String, String),
     Read(String, String, u64),
@@ -174,13 +174,18 @@ impl Worker {
             other => Ok(other),
         }
     }
+}
 
-    fn check_revision(&self, expected: Option<&Revision>) -> RemoteResult<()> {
-        if expected.is_some_and(|r| r.worker_generation != self.generation) {
-            return Err(RemoteError::PhoneChanged);
-        }
-        Ok(())
+fn check_revision(expected: &Revision, generation: u64) -> RemoteResult<()> {
+    if expected.worker_generation != generation {
+        return Err(RemoteError::PhoneChanged);
     }
+    Ok(())
+}
+
+fn pipe_failure(err: impl std::fmt::Display) -> RemoteError {
+    log::warn!("USB worker delivery failed: {err}");
+    RemoteError::PhoneWorkerStopped
 }
 
 fn stop(child: &mut Child) {
@@ -241,7 +246,7 @@ impl PhoneHost {
 }
 
 fn write_request(worker: &mut Worker, request: &Request) -> RemoteResult<()> {
-    send(&mut worker.input, request).map_err(|_| RemoteError::PhoneWorkerStopped)
+    send(&mut worker.input, request).map_err(pipe_failure)
 }
 
 fn done(reply: Reply) -> RemoteResult<()> {
@@ -286,10 +291,11 @@ impl Portable for PhoneHost {
 
     fn remove(&self, device: &str, path: &str, expected: Option<&Revision>) -> RemoteResult<()> {
         self.with_worker(|w| {
-            w.check_revision(expected)?;
+            let expected = expected.ok_or(RemoteError::ReadOnly)?;
+            check_revision(expected, w.generation)?;
             write_request(
                 w,
-                &Request::Remove(device.into(), path.into(), expected.cloned()),
+                &Request::Remove(device.into(), path.into(), expected.clone()),
             )?;
             done(w.next()?)
         })
@@ -364,15 +370,13 @@ impl Portable for PhoneHost {
                         if sink.cancelled() {
                             return Err(RemoteError::Cancelled);
                         }
-                        send(&mut w.input, &STANDARD.encode(input))
-                            .map_err(|_| RemoteError::PhoneWorkerStopped)?;
+                        send(&mut w.input, &STANDARD.encode(input)).map_err(pipe_failure)?;
                         left -= n as u64;
                         sink.add_bytes(n as u64);
                     }
                     // Require a separate commit authorization after the complete input.
                     Reply::Need(0) if left == 0 => {
-                        send(&mut w.input, &String::new())
-                            .map_err(|_| RemoteError::PhoneWorkerStopped)?;
+                        send(&mut w.input, &String::new()).map_err(pipe_failure)?;
                     }
                     Reply::Done if left == 0 => return Ok(()),
                     _ => return Err(RemoteError::PhoneWorkerStopped),
@@ -383,9 +387,7 @@ impl Portable for PhoneHost {
 }
 
 fn decode(value: &str) -> RemoteResult<Vec<u8>> {
-    let bytes = STANDARD
-        .decode(value)
-        .map_err(|_| RemoteError::PhoneWorkerStopped)?;
+    let bytes = STANDARD.decode(value).map_err(pipe_failure)?;
     if bytes.is_empty() || bytes.len() > CHUNK {
         return Err(RemoteError::PhoneWorkerStopped);
     }
@@ -457,7 +459,7 @@ fn handle(
         Request::Stat(device, path) => wpd.stat(&device, &path).map(Reply::Stat),
         Request::Revision(device, path) => wpd.revision(&device, &path).map(Reply::Revision),
         Request::Remove(device, path, expected) => wpd
-            .remove(&device, &path, expected.as_ref())
+            .remove(&device, &path, Some(&expected))
             .map(|()| Reply::Done),
         Request::FinishRemovals(device) => {
             wpd.finish_removals(&device);
@@ -500,6 +502,26 @@ pub fn serve() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn restarted_worker_rejects_a_removal_from_the_previous_generation() {
+        let revision = Revision {
+            session: 0,
+            worker_generation: 13,
+            id: "object".to_owned(),
+            object: Object {
+                name: "file.txt".to_owned(),
+                is_folder: false,
+                size: 0,
+                modified: None,
+            },
+        };
+        assert!(check_revision(&revision, 13).is_ok());
+        assert!(matches!(
+            check_revision(&revision, 14),
+            Err(RemoteError::PhoneChanged)
+        ));
+    }
 
     #[test]
     fn framing_rejects_a_worker_exit_mid_reply() {

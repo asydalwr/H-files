@@ -4,4 +4,5 @@
 # a 0.11 release build 50,803,200.
 # Raising it is a deliberate change: do it in the pull request that adds the weight, with a reason
 # in the commit message.
-51300000
+# Includes the isolated Windows USB worker and its streaming protocol.
+51450000

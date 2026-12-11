@@ -4,7 +4,7 @@
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::os::windows::process::CommandExt as _;
 use std::process::{Child, ChildStdin, Command, ExitCode, Stdio};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::time::Duration;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
@@ -20,6 +20,8 @@ use crate::wpd::Wpd;
 pub const HOST_ARG: &str = "--wpd-host";
 // Larger than the backend's sixty-second request timeout. A hung process is discarded.
 const WAIT: Duration = Duration::from_secs(70);
+const CLOSE_WAIT: Duration = Duration::from_secs(2);
+const RECOVERY_LIST_WAIT: Duration = Duration::from_secs(20);
 const MAX_FRAME: u64 = 64 * 1024 * 1024;
 const CHUNK: usize = 256 * 1024;
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -165,10 +167,17 @@ impl Worker {
     }
 
     fn next(&self) -> RemoteResult<Reply> {
-        let reply = self.replies.recv_timeout(WAIT).map_err(|err| match err {
-            flume::RecvTimeoutError::Timeout => RemoteError::Timeout,
-            flume::RecvTimeoutError::Disconnected => RemoteError::PhoneWorkerStopped,
-        })?;
+        self.next_within(WAIT)
+    }
+
+    fn next_within(&self, timeout: Duration) -> RemoteResult<Reply> {
+        let reply = self
+            .replies
+            .recv_timeout(timeout)
+            .map_err(|err| match err {
+                flume::RecvTimeoutError::Timeout => RemoteError::Timeout,
+                flume::RecvTimeoutError::Disconnected => RemoteError::PhoneWorkerStopped,
+            })?;
         match reply {
             Reply::Error(err) => Err(err.into()),
             other => Ok(other),
@@ -204,6 +213,7 @@ impl Drop for Worker {
 pub struct PhoneHost {
     worker: Mutex<Option<Worker>>,
     generation: AtomicU64,
+    after_removals: AtomicBool,
 }
 
 impl PhoneHost {
@@ -226,6 +236,7 @@ impl PhoneHost {
             result,
             Err(RemoteError::PhoneWorkerStopped
                 | RemoteError::Timeout
+                | RemoteError::DeviceGone
                 | RemoteError::Cancelled
                 | RemoteError::Local(_))
         ) {
@@ -249,6 +260,26 @@ fn write_request(worker: &mut Worker, request: &Request) -> RemoteResult<()> {
     send(&mut worker.input, request).map_err(pipe_failure)
 }
 
+fn list_within(
+    worker: &mut Worker,
+    device: &str,
+    path: &str,
+    timeout: Duration,
+) -> RemoteResult<Vec<Object>> {
+    write_request(worker, &Request::List(device.into(), path.into()))?;
+    match worker.next_within(timeout)? {
+        Reply::List(objects) => Ok(objects),
+        _ => Err(RemoteError::PhoneWorkerStopped),
+    }
+}
+
+const fn retry_listing(result: &RemoteResult<Vec<Object>>, recovering: bool) -> bool {
+    matches!(
+        result,
+        Err(RemoteError::PhoneWorkerStopped | RemoteError::DeviceGone)
+    ) || (recovering && matches!(result, Err(RemoteError::Timeout)))
+}
+
 fn done(reply: Reply) -> RemoteResult<()> {
     match reply {
         Reply::Done => Ok(()),
@@ -265,10 +296,19 @@ impl Portable for PhoneHost {
     }
 
     fn list(&self, device: &str, path: &str) -> RemoteResult<Vec<Object>> {
-        match self.request(Request::List(device.into(), path.into()))? {
-            Reply::List(objects) => Ok(objects),
-            _ => Err(RemoteError::PhoneWorkerStopped),
+        let mut recovering = false;
+        let first = self.with_worker(|w| {
+            // Serialize this bit with finishing a removal batch, like the worker itself.
+            recovering = self.after_removals.swap(false, Ordering::Relaxed);
+            let timeout = if recovering { RECOVERY_LIST_WAIT } else { WAIT };
+            list_within(w, device, path, timeout)
+        });
+        // Only an idempotent listing may be retried. Never repeat Remove or an upload.
+        if retry_listing(&first, recovering) {
+            let timeout = if recovering { RECOVERY_LIST_WAIT } else { WAIT };
+            return self.with_worker(|w| list_within(w, device, path, timeout));
         }
+        first
     }
 
     fn stat(&self, device: &str, path: &str) -> RemoteResult<Object> {
@@ -302,7 +342,20 @@ impl Portable for PhoneHost {
     }
 
     fn finish_removals(&self, device: &str) {
-        let _ = self.request(Request::FinishRemovals(device.into()));
+        let mut slot = self.worker.lock();
+        if let Some(mut worker) = slot.take() {
+            // Close normally when possible, but do not make the GUI wait on a wedged Close.
+            let close = write_request(&mut worker, &Request::FinishRemovals(device.into()))
+                .and_then(|()| done(worker.next_within(CLOSE_WAIT)?));
+            if let Err(err) = close {
+                log::warn!("USB session did not close cleanly after removals: {err}");
+            }
+            // Even a successful Close leaves the old process and COM manager behind.
+            // Reap this process before another request opens a fresh device connection.
+            drop(worker);
+        }
+        self.after_removals.store(true, Ordering::Relaxed);
+        drop(slot);
     }
 
     fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {
@@ -461,10 +514,7 @@ fn handle(
         Request::Remove(device, path, expected) => wpd
             .remove(&device, &path, Some(&expected))
             .map(|()| Reply::Done),
-        Request::FinishRemovals(device) => {
-            wpd.finish_removals(&device);
-            Ok(Reply::Done)
-        }
+        Request::FinishRemovals(device) => wpd.close_after_removals(device).map(|()| Reply::Done),
         Request::Mkdir(device, path) => wpd.mkdir(&device, &path).map(|()| Reply::Done),
         Request::Read(device, path, max) => wpd
             .read(&device, &path, &mut Download(out), max, &NoProgress)
@@ -524,6 +574,25 @@ mod tests {
             check_revision(&revision, 14),
             Err(RemoteError::PhoneChanged)
         ));
+    }
+
+    #[test]
+    fn a_post_delete_listing_can_recover_but_does_not_mask_other_errors() {
+        assert!(retry_listing(&Err(RemoteError::PhoneWorkerStopped), true));
+        assert!(retry_listing(&Err(RemoteError::DeviceGone), true));
+        assert!(retry_listing(&Err(RemoteError::Timeout), true));
+        assert!(!retry_listing(&Err(RemoteError::Timeout), false));
+        assert!(!retry_listing(&Err(RemoteError::Locked), true));
+        assert!(!retry_listing(&Ok(Vec::new()), true));
+    }
+
+    #[test]
+    fn a_batch_without_a_live_worker_does_not_launch_one_to_close_it() {
+        let phone = PhoneHost::new();
+        phone.finish_removals("test-device");
+        assert_eq!(phone.generation.load(Ordering::Relaxed), 0);
+        assert!(phone.worker.lock().is_none());
+        assert!(phone.after_removals.load(Ordering::Relaxed));
     }
 
     #[test]

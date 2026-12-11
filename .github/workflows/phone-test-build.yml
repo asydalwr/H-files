@@ -114,7 +114,7 @@ jobs:
               echo "::warning title=Exe size::$exe is $size bytes, $((size - budget)) over the budget in .github/perf/exe-size-budget"
             fi
           done
-      - name: Verify the packaged USB worker and a fresh process after termination
+      - name: Verify USB close acknowledgment and a fresh packaged process
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -135,7 +135,13 @@ jobs:
               if (-not $line.Result) { throw 'WPD worker exited before it answered' }
               $reply = ConvertFrom-Json -InputObject $line.Result -AsHashtable
               if (-not $reply.Contains('Devices')) { throw 'Unexpected WPD worker reply' }
-              Write-Host "WPD worker PID $($p.Id): device enumeration replied"
+              $p.StandardInput.WriteLine('{"FinishRemovals":"smoke-no-device"}')
+              $p.StandardInput.Flush()
+              $close = $p.StandardOutput.ReadLineAsync()
+              if (-not $close.Wait(2500) -or $close.Result -ne '"Done"') {
+                throw 'WPD close was not acknowledged'
+              }
+              Write-Host "WPD worker PID $($p.Id): enumeration and close replied"
             } finally {
               if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit() }
               $p.Dispose()
@@ -147,7 +153,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path preview | Out-Null
-          $name = 'H-Files-1.0.5-MTP-isolation-test-x64.exe'
+          $name = 'H-Files-1.0.5-MTP-reconnect-test-x64.exe'
           $testFile = Join-Path preview $name
           Copy-Item -LiteralPath $env:HFILES_PORTABLE -Destination $testFile
           $sha = (Get-FileHash -LiteralPath $testFile -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -156,7 +162,7 @@ jobs:
           Write-Host "Preview SHA-256: $sha"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: H-Files-phone-isolation-test-x64
+          name: H-Files-phone-reconnect-test-x64
           path: preview/
           if-no-files-found: error
           retention-days: 7

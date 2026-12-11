@@ -115,6 +115,15 @@ impl Wpd {
         Self { jobs }
     }
 
+    /// Close the selected session before acknowledging; a queued close is not a completed one.
+    /// The parent bounds this call and can terminate the process if a driver blocks in Close.
+    pub(crate) fn close_after_removals(&self, device: String) -> RemoteResult<()> {
+        self.run(move |state| {
+            state.open.remove(&device);
+            Ok(())
+        })
+    }
+
     /// Runs `job` on the WPD thread and waits for it, [`STEP_TIMEOUT`] at most.
     fn run<T: Send + 'static>(
         &self,
@@ -257,15 +266,6 @@ impl Portable for Wpd {
                 open.remove(&path, expected.as_ref(), deadline)
             })
         })
-    }
-
-    fn finish_removals(&self, device: &str) {
-        let device = device.to_owned();
-        // Queue the close before the caller refreshes its folder. Do not reopen or
-        // rerun the deletion. The next read obtains fresh interfaces and object IDs.
-        let _ = self.jobs.send(Box::new(move |state| {
-            state.open.remove(&device);
-        }));
     }
 
     fn mkdir(&self, device: &str, path: &str) -> RemoteResult<()> {

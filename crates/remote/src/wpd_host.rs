@@ -496,6 +496,9 @@ pub fn serve() -> ExitCode {
             return ExitCode::FAILURE;
         }
     }
+    // No more requests can arrive. Unlock the streams before dropping the WPD worker.
+    drop(input);
+    drop(out);
     ExitCode::SUCCESS
 }
 

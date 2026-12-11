@@ -442,7 +442,7 @@ fn a_command_in_a_packaged_submenu_shows_on_its_own(cx: &mut TestAppContext) {
         cx.notify();
     });
     cx.simulate_keystrokes("enter");
-    wait_shell("ran in NanaZip's menu", || {
+    wait_shell_in(cx, "ran in NanaZip's menu", || {
         !shell.shell_invoked.lock().is_empty()
     });
     assert_eq!(*shell.shell_invoked.lock(), [(102, 3)]);

@@ -84,6 +84,9 @@ pub enum RemoteError {
     /// The phone tree is too deeply nested to transfer or delete safely.
     #[error("{}", t!("remote.phone_tree_too_deep"))]
     PhoneTreeTooDeep,
+    /// The isolated Windows phone process quit without confirming the operation.
+    #[error("{}", t!("remote.phone_worker_stopped"))]
+    PhoneWorkerStopped,
     /// The phone refused access: its screen is locked, or it isn't sharing files.
     #[error("{}", t!("remote.locked"))]
     Locked,

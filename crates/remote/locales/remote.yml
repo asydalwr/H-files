@@ -192,3 +192,6 @@ remote.phone_move_cleanup:
 remote.phone_tree_too_deep:
   en: The phone folder is nested too deeply. Nothing was removed
   ar: مجلد الهاتف متداخل بعمق كبير. لم يُحذف شيء
+remote.phone_worker_stopped:
+  en: The USB phone connection stopped. Refresh the folder before retrying
+  ar: توقف اتصال الهاتف عبر USB. حدّث المجلد قبل إعادة المحاولة

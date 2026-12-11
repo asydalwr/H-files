@@ -729,6 +729,7 @@ impl Open {
     fn revision_of(&self, child: Child) -> Revision {
         Revision {
             session: self.session,
+            worker_generation: 0,
             id: child.id,
             object: child.object,
         }

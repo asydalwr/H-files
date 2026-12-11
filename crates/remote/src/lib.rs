@@ -38,6 +38,8 @@ pub mod testing_dav;
 pub mod testing_mtp;
 #[cfg(windows)]
 pub mod wpd;
+#[cfg(windows)]
+pub mod wpd_host;
 
 pub use error::{HostKey, RemoteError, RemoteResult};
 pub use hub::{NoProgress, Remotes, RemotesConfig, TransferSink};

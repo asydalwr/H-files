@@ -22,7 +22,7 @@ pub(crate) use hay_platform::windows::long_path::rename as rename_without_replac
 // other portable devices (Windows: WPD)
 #[cfg(windows)]
 pub(crate) use hay_remote::{
-    creds::CredentialManager as SystemSecrets, wpd::Wpd as SystemPortable,
+    creds::CredentialManager as SystemSecrets, wpd_host::PhoneHost as SystemPortable,
 };
 
 // Text: bytes in a code page to and from Unicode (`None`: a character has no place in it), and

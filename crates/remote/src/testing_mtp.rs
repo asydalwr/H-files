@@ -67,6 +67,8 @@ impl Node {
         };
         Revision {
             session: 0,
+            #[cfg(windows)]
+            worker_generation: 0,
             id,
             object: Self::object(name, self),
         }

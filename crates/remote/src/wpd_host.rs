@@ -5,7 +5,7 @@ use std::io::{self, BufRead, BufReader, Read, Write};
 use std::os::windows::process::CommandExt as _;
 use std::process::{Child, ChildStdin, Command, ExitCode, Stdio};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use parking_lot::Mutex;
@@ -21,6 +21,7 @@ pub const HOST_ARG: &str = "--wpd-host";
 // Larger than the backend's sixty-second request timeout. A hung process is discarded.
 const WAIT: Duration = Duration::from_secs(70);
 const CLOSE_WAIT: Duration = Duration::from_secs(2);
+const EXIT_WAIT: Duration = Duration::from_secs(1);
 const RECOVERY_LIST_WAIT: Duration = Duration::from_secs(20);
 const MAX_FRAME: u64 = 64 * 1024 * 1024;
 const CHUNK: usize = 256 * 1024;
@@ -133,7 +134,7 @@ impl Worker {
             .creation_flags(CREATE_NO_WINDOW)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
+            .stderr(Stdio::piped())
             .spawn()?;
         let Some(input) = child.stdin.take() else {
             stop(&mut child);
@@ -143,6 +144,18 @@ impl Worker {
             stop(&mut child);
             return Err(RemoteError::PhoneWorkerStopped);
         };
+        if let Some(stderr) = child.stderr.take() {
+            // Only fixed stage labels, HRESULTs and timings are emitted by the native worker.
+            let _ = std::thread::Builder::new()
+                .name("wpd-host-trace".into())
+                .spawn(move || {
+                    for line in BufReader::new(stderr).lines().map_while(Result::ok) {
+                        if line.starts_with("WPD ") {
+                            log::info!("USB worker {generation}: {line}");
+                        }
+                    }
+                });
+        }
         let (tx, replies) = flume::bounded(2);
         if let Err(err) = std::thread::Builder::new()
             .name("wpd-host-out".into())
@@ -164,6 +177,25 @@ impl Worker {
             replies,
             generation,
         })
+    }
+
+    fn wait_for_exit(&mut self) {
+        let start = Instant::now();
+        match wait_for_exit(|| self.child.try_wait(), EXIT_WAIT) {
+            Ok(Some(status)) => {
+                log::info!("USB worker {} exited with {status}", self.generation);
+            }
+            Ok(None) => {
+                log::warn!(
+                    "USB worker {} exit timed out after {}ms; forcing shutdown",
+                    self.generation,
+                    start.elapsed().as_millis()
+                );
+            }
+            Err(err) => {
+                log::warn!("USB worker {} exit check failed: {err}", self.generation);
+            }
+        }
     }
 
     fn next(&self) -> RemoteResult<Reply> {
@@ -197,9 +229,25 @@ fn pipe_failure(err: impl std::fmt::Display) -> RemoteError {
     RemoteError::PhoneWorkerStopped
 }
 
+fn wait_for_exit<T>(
+    mut poll: impl FnMut() -> io::Result<Option<T>>,
+    timeout: Duration,
+) -> io::Result<Option<T>> {
+    let start = Instant::now();
+    loop {
+        let state = poll()?;
+        if state.is_some() || start.elapsed() >= timeout {
+            return Ok(state);
+        }
+        std::thread::sleep(Duration::from_millis(10));
+    }
+}
+
 fn stop(child: &mut Child) {
-    let _ = child.kill();
-    let _ = child.wait();
+    if !matches!(child.try_wait(), Ok(Some(_))) {
+        let _ = child.kill();
+        let _ = child.wait();
+    }
 }
 
 impl Drop for Worker {
@@ -350,8 +398,9 @@ impl Portable for PhoneHost {
             if let Err(err) = close {
                 log::warn!("USB session did not close cleanly after removals: {err}");
             }
-            // Even a successful Close leaves the old process and COM manager behind.
-            // Reap this process before another request opens a fresh device connection.
+            // Give the helper a chance to release COM normally even if Close returned an error.
+            // Drop forces termination only if the process has not already exited.
+            worker.wait_for_exit();
             drop(worker);
         }
         self.after_removals.store(true, Ordering::Relaxed);
@@ -540,16 +589,27 @@ pub fn serve() -> ExitCode {
     let mut out = io::stdout().lock();
     let wpd = Wpd::new();
     while let Ok(request) = receive(&mut input) {
+        let closing = matches!(&request, Request::FinishRemovals(_));
         let reply = handle(request, &wpd, &mut input, &mut out)
             .unwrap_or_else(|err| Reply::Error(err.into()));
         if send(&mut out, &reply).is_err() {
             return ExitCode::FAILURE;
         }
+        if closing {
+            break;
+        }
     }
     // No more requests can arrive. Unlock the streams before dropping the WPD worker.
     drop(input);
     drop(out);
-    ExitCode::SUCCESS
+    eprintln!("WPD shutdown start");
+    if wpd.shutdown() {
+        eprintln!("WPD shutdown done");
+        ExitCode::SUCCESS
+    } else {
+        eprintln!("WPD shutdown failed");
+        ExitCode::FAILURE
+    }
 }
 
 #[cfg(test)]
@@ -574,6 +634,30 @@ mod tests {
             check_revision(&revision, 14),
             Err(RemoteError::PhoneChanged)
         ));
+    }
+
+    #[test]
+    fn orderly_exit_is_detected_without_waiting_for_the_deadline() {
+        let mut polls = 0;
+        let exit = wait_for_exit(
+            || {
+                polls += 1;
+                Ok((polls >= 2).then_some(0))
+            },
+            Duration::from_secs(1),
+        )
+        .unwrap();
+        assert_eq!(exit, Some(0));
+        assert_eq!(polls, 2);
+    }
+
+    #[test]
+    fn a_stuck_exit_and_poll_error_are_distinct() {
+        let exit = wait_for_exit::<()>(|| Ok(None), Duration::ZERO).unwrap();
+        assert!(exit.is_none());
+        let err = wait_for_exit::<()>(|| Err(io::ErrorKind::BrokenPipe.into()), Duration::ZERO)
+            .unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::BrokenPipe);
     }
 
     #[test]

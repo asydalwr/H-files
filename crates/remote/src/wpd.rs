@@ -30,7 +30,7 @@ use windows::Win32::Foundation::{E_ACCESSDENIED, FILETIME, PROPERTYKEY, S_OK, SY
 use windows::Win32::System::Com::StructuredStorage::PropVariantClear;
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
-    IStream, STGC_DEFAULT, STGM_READ,
+    CoUninitialize, IStream, STGC_DEFAULT, STGM_READ,
 };
 use windows::Win32::System::Variant::VT_DATE;
 use windows::core::{GUID, HRESULT, Interface as _, PCWSTR, PWSTR};
@@ -89,6 +89,7 @@ fn send_upload(
 /// The WPD backend; cheap to share, the work happens on its thread.
 pub struct Wpd {
     jobs: flume::Sender<Job>,
+    thread: Option<std::thread::JoinHandle<()>>,
 }
 
 impl Wpd {
@@ -108,19 +109,32 @@ impl Wpd {
                 for job in rx {
                     job(&mut state);
                 }
+                drop(state);
+                // SAFETY: balances successful initialization on this same COM thread.
+                unsafe { CoUninitialize() };
             });
-        if let Err(err) = spawned {
-            log::warn!("portable devices: cannot start the thread: {err}");
-        }
-        Self { jobs }
+        let thread = match spawned {
+            Ok(thread) => Some(thread),
+            Err(err) => {
+                log::warn!("portable devices: cannot start the thread: {err}");
+                None
+            }
+        };
+        Self { jobs, thread }
+    }
+
+    /// Release the COM state before the helper exits; the parent enforces an exit deadline.
+    pub(crate) fn shutdown(self) -> bool {
+        drop(self.jobs);
+        self.thread.is_some_and(|thread| thread.join().is_ok())
     }
 
     /// Close the selected session before acknowledging; a queued close is not a completed one.
     /// The parent bounds this call and can terminate the process if a driver blocks in Close.
     pub(crate) fn close_after_removals(&self, device: String) -> RemoteResult<()> {
-        self.run(move |state| {
-            state.open.remove(&device);
-            Ok(())
+        self.run(move |state| match state.open.remove(&device) {
+            Some(mut open) => open.close(),
+            None => Ok(()),
         })
     }
 
@@ -438,6 +452,7 @@ struct Child {
 struct Open {
     session: u64,
     device: IPortableDevice,
+    close_attempted: bool,
     content: IPortableDeviceContent,
     properties: IPortableDeviceProperties,
     keys: IPortableDeviceKeyCollection,
@@ -463,7 +478,10 @@ impl Open {
         unsafe { client.SetStringValue(&WPD_CLIENT_NAME, windows::core::w!("H-files")) }
             .map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread; id is NUL-terminated and outlives it.
-        unsafe { device.Open(PCWSTR(id.as_ptr()), &client) }.map_err(wpd_error)?;
+        trace_wpd("open", || unsafe {
+            device.Open(PCWSTR(id.as_ptr()), &client)
+        })
+        .map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread.
         let content = unsafe { device.Content() }.map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread.
@@ -492,6 +510,7 @@ impl Open {
         Ok(Self {
             session: NEXT_SESSION.fetch_add(1, Ordering::Relaxed),
             device,
+            close_attempted: false,
             content,
             properties,
             keys,
@@ -527,13 +546,22 @@ impl Open {
         let mut seen = std::collections::HashSet::new();
         let deadline = Instant::now() + STEP_TIMEOUT;
         // SAFETY: a COM call on the WPD thread; parent_w is NUL-terminated and outlives it.
-        let objects = unsafe { self.content.EnumObjects(0, PCWSTR(parent_w.as_ptr()), None) }
-            .map_err(wpd_error)?;
+        let objects = trace_wpd("enumerator", || unsafe {
+            self.content.EnumObjects(0, PCWSTR(parent_w.as_ptr()), None)
+        })
+        .map_err(wpd_error)?;
         loop {
             let mut batch = [PWSTR::null(); BATCH];
             let mut fetched = 0u32;
-            // SAFETY: a COM call on the WPD thread; batch has room for BATCH ids.
-            let hr = unsafe { objects.Next(&mut batch, &raw mut fetched) };
+            let mut next = || {
+                // SAFETY: a COM call on the WPD thread; batch has room for BATCH ids.
+                unsafe { objects.Next(&mut batch, &raw mut fetched) }
+            };
+            let hr = if seen.is_empty() {
+                trace_hresult("first batch", next)
+            } else {
+                next()
+            };
             let before = ids.len();
             for id in batch.iter().take(fetched as usize) {
                 if id.is_null() {
@@ -755,14 +783,14 @@ impl Open {
         // partial failure. Do not request an optional output collection from the driver.
         // SAFETY: both interfaces live for the synchronous call on the WPD thread.
         // The final pointer is documented as optional. NO_RECURSION protects new children.
-        let result = unsafe {
+        let result = trace_hresult("delete", || unsafe {
             (self.content.vtable().Delete)(
                 self.content.as_raw(),
                 PORTABLE_DEVICE_DELETE_NO_RECURSION.0.cast_unsigned(),
                 ids.as_raw(),
                 std::ptr::null_mut(),
             )
-        };
+        });
         delete_status(result)?;
         if let Some(parent) = parent.as_ref()
             && let Some(names) = self.listed.get_mut(parent)
@@ -960,12 +988,55 @@ impl Open {
     }
 }
 
+impl Open {
+    fn close(&mut self) -> RemoteResult<()> {
+        // A returned failure must not cause a second native Close during Drop.
+        self.close_attempted = true;
+        trace_hresult("close", || {
+            // SAFETY: the live interface is used on the COM thread that opened it.
+            unsafe { (self.device.vtable().Close)(self.device.as_raw()) }
+        })
+        .ok()
+        .map_err(wpd_error)
+    }
+}
+
 impl Drop for Open {
     fn drop(&mut self) {
-        // Ignored: the device is let go of either way, and nothing is left to do.
-        // SAFETY: closes the device this struct opened.
-        let _ = unsafe { self.device.Close() };
+        if !self.close_attempted {
+            let _ = self.close();
+        }
     }
+}
+
+fn trace_hresult(stage: &str, step: impl FnOnce() -> HRESULT) -> HRESULT {
+    let start = Instant::now();
+    eprintln!("WPD {stage} start");
+    let result = step();
+    eprintln!(
+        "WPD {stage} done 0x{:08x} {}ms",
+        result.0,
+        start.elapsed().as_millis()
+    );
+    result
+}
+
+fn trace_wpd<T>(
+    stage: &str,
+    step: impl FnOnce() -> windows::core::Result<T>,
+) -> windows::core::Result<T> {
+    let start = Instant::now();
+    eprintln!("WPD {stage} start");
+    let result = step();
+    let code = result
+        .as_ref()
+        .map_or_else(windows::core::Error::code, |_| S_OK);
+    eprintln!(
+        "WPD {stage} done 0x{:08x} {}ms",
+        code.0,
+        start.elapsed().as_millis()
+    );
+    result
 }
 
 /// A driver may accept fewer bytes than requested in one COM write. Honour that count.

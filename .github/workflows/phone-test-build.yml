@@ -168,9 +168,56 @@ jobs:
           "$sha  $name" | Set-Content -Encoding ascii "$testFile.sha256"
           "MTP fix source: ${{ github.sha }}" | Set-Content -Encoding ascii preview/SOURCE.txt
           Write-Host "Preview SHA-256: $sha"
+      - name: Prove portable GUI logging and stage-only export
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = (Resolve-Path -LiteralPath (Join-Path preview 'H-Files-1.0.5-MTP-close-diagnostic-x64.exe')).Path
+          New-Item -ItemType File -Path (Join-Path preview 'portable') | Out-Null
+          $log = Join-Path preview 'data/hay.log'
+          $p = Start-Process -FilePath $exe -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(20)
+            while ((Get-Date) -lt $deadline -and (-not (Test-Path -LiteralPath $log) -or (Get-Item -LiteralPath $log).Length -eq 0)) {
+              Start-Sleep -Milliseconds 200
+            }
+            if (-not (Test-Path -LiteralPath $log) -or (Get-Item -LiteralPath $log).Length -eq 0) { throw 'The packaged GUI did not write its portable log' }
+          } finally {
+            if (-not $p.HasExited) {
+              $null = $p.CloseMainWindow()
+              if (-not $p.WaitForExit(3000)) { $p.Kill(); $p.WaitForExit() }
+            }
+            $p.Dispose()
+          }
+          Remove-Item -LiteralPath (Join-Path preview 'data') -Recurse -Force
+          $fixture = Join-Path $env:RUNNER_TEMP ('H-Files trace fixture ' + [Guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path (Join-Path $fixture 'data') -Force | Out-Null
+          Copy-Item -LiteralPath 'tools/export-hfiles-usb-trace.cmd' -Destination (Join-Path $fixture 'Export USB trace.cmd')
+          $mocklog = Join-Path $fixture 'data/hay.log'
+          @(
+            '[INFO] User path C:\private\report.docx',
+            '[2026-12-12T15:00:00.000Z INFO  hay_remote::wpd_host] USB worker 2: WPD delete done 0x00000000 17ms',
+            '[2026-12-12T15:00:00.000Z INFO  hay_remote::wpd_host] USB worker 2: WPD close start',
+            '[2026-12-12T15:00:00.000Z INFO  hay_remote::wpd_host] USB worker 2: WPD close done 0x80070005 11ms',
+            '[2026-12-12T15:00:00.000Z INFO  hay_remote::wpd_host] USB worker 3: WPD enumerator start',
+            '[2026-12-12T15:00:00.000Z INFO  hay_remote::wpd_host] USB worker 3: WPD shutdown done private-name',
+            '[2026-12-12T15:00:00.000Z INFO  hay_remote::wpd_host] USB worker 3: WPD unexpected data'
+          ) | Set-Content -LiteralPath $mocklog -Encoding ascii
+          & (Join-Path $fixture 'Export USB trace.cmd') /quiet
+          if ($LASTEXITCODE -ne 0) { throw 'Trace export failed' }
+          $trace = Join-Path $fixture 'H-Files-USB-trace.txt'
+          $want = "2 delete done 0x00000000 17`n2 close start`n2 close done 0x80070005 11`n3 enumerator start"
+          if (((Get-Content -LiteralPath $trace) -join "`n") -cne $want) { throw 'Wrong stage-only export' }
+          Remove-Item -LiteralPath $trace
+          'No markers here' | Set-Content -LiteralPath $mocklog -Encoding ascii
+          & (Join-Path $fixture 'Export USB trace.cmd') /quiet
+          if ($LASTEXITCODE -ne 3 -or (Test-Path -LiteralPath $trace)) { throw 'No-marker case wrote unexpected data' }
+          $global:LASTEXITCODE = 0
+          Copy-Item -LiteralPath 'tools/export-hfiles-usb-trace.cmd' -Destination (Join-Path preview 'Export USB trace.cmd')
+          Copy-Item -LiteralPath 'tools/hfiles-usb-trace-readme.txt' -Destination preview
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: H-Files-phone-close-diagnostic-x64
+          name: H-Files-USB-diagnostic-kit-x64
           path: preview/
           if-no-files-found: error
           retention-days: 7

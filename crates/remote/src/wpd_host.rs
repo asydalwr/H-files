@@ -602,12 +602,12 @@ pub fn serve() -> ExitCode {
     // No more requests can arrive. Unlock the streams before dropping the WPD worker.
     drop(input);
     drop(out);
-    eprintln!("WPD shutdown start");
+    let _ = writeln!(io::stderr(), "WPD shutdown start");
     if wpd.shutdown() {
-        eprintln!("WPD shutdown done");
+        let _ = writeln!(io::stderr(), "WPD shutdown done");
         ExitCode::SUCCESS
     } else {
-        eprintln!("WPD shutdown failed");
+        let _ = writeln!(io::stderr(), "WPD shutdown failed");
         ExitCode::FAILURE
     }
 }

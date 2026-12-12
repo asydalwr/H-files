@@ -1011,9 +1011,10 @@ impl Drop for Open {
 
 fn trace_hresult(stage: &str, step: impl FnOnce() -> HRESULT) -> HRESULT {
     let start = Instant::now();
-    eprintln!("WPD {stage} start");
+    let _ = writeln!(std::io::stderr(), "WPD {stage} start");
     let result = step();
-    eprintln!(
+    let _ = writeln!(
+        std::io::stderr(),
         "WPD {stage} done 0x{:08x} {}ms",
         result.0,
         start.elapsed().as_millis()
@@ -1026,12 +1027,13 @@ fn trace_wpd<T>(
     step: impl FnOnce() -> windows::core::Result<T>,
 ) -> windows::core::Result<T> {
     let start = Instant::now();
-    eprintln!("WPD {stage} start");
+    let _ = writeln!(std::io::stderr(), "WPD {stage} start");
     let result = step();
     let code = result
         .as_ref()
         .map_or_else(windows::core::Error::code, |_| S_OK);
-    eprintln!(
+    let _ = writeln!(
+        std::io::stderr(),
         "WPD {stage} done 0x{:08x} {}ms",
         code.0,
         start.elapsed().as_millis()

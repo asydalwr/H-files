@@ -321,6 +321,10 @@ pub fn run() -> std::process::ExitCode {
     text_input::set_edit_labels(edit_label);
     let args = text_args();
     #[cfg(windows)]
+    if args.get(1).map(String::as_str) == Some(hay_remote::wpd_host::HOST_ARG) {
+        return hay_remote::wpd_host::serve();
+    }
+    #[cfg(windows)]
     if args.get(1).map(String::as_str) == Some(INDEXD_ARG) {
         return hay_indexd::cli::run(args[2..].to_vec(), Some(INDEXD_ARG));
     }

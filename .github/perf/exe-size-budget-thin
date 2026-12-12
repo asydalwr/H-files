@@ -4,4 +4,5 @@
 # that adds the weight, with a reason in the commit message.
 # Set from this build as CI makes it: 0.9.2 is 50,441,728 bytes, 0.10 52,287,488, 0.10.3
 # 53,026,304 and 0.11 55,000,064.
-55500000
+# Includes the isolated Windows USB worker and its streaming protocol.
+55650000

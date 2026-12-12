@@ -22,6 +22,7 @@ use crate::error::{RemoteError, RemoteResult};
 use crate::hub::TransferSink;
 
 /// A device connected now.
+#[cfg_attr(windows, derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Device {
     /// Its key: the host of its `mtp://` locations (see [`device_key`]).
@@ -31,6 +32,7 @@ pub struct Device {
 }
 
 /// One file or folder on a device.
+#[cfg_attr(windows, derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Object {
     /// File name (what the phone shows).
@@ -61,9 +63,12 @@ impl Object {
 }
 
 /// Identity and metadata of an item on an open portable device.
+#[cfg_attr(windows, derive(serde::Serialize, serde::Deserialize))]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Revision {
     pub(crate) session: u64,
+    #[cfg(windows)]
+    pub(crate) worker_generation: u64,
     pub(crate) id: String,
     pub(crate) object: Object,
 }
@@ -121,6 +126,9 @@ pub trait Portable: Send + Sync {
     fn remove(&self, _: &str, _: &str, _: Option<&Revision>) -> RemoteResult<()> {
         Err(RemoteError::ReadOnly)
     }
+
+    /// Discards the session once a whole removal operation has finished.
+    fn finish_removals(&self, _: &str) {}
 
     /// Creates a new directory inside an existing writable storage.
     fn mkdir(&self, _: &str, _: &str) -> RemoteResult<()> {

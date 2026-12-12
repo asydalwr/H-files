@@ -22,20 +22,18 @@ use windows::Win32::Devices::PortableDevices::{
     WPD_CONTENT_TYPE_FUNCTIONAL_OBJECT, WPD_CONTENT_TYPE_GENERIC_FILE, WPD_DEVICE_OBJECT_ID,
     WPD_FUNCTIONAL_CATEGORY_STORAGE, WPD_FUNCTIONAL_OBJECT_CATEGORY, WPD_OBJECT_CAN_DELETE,
     WPD_OBJECT_CONTENT_TYPE, WPD_OBJECT_DATE_MODIFIED, WPD_OBJECT_FORMAT,
-    WPD_OBJECT_FORMAT_PROPERTIES_ONLY, WPD_OBJECT_FORMAT_UNSPECIFIED, WPD_OBJECT_NAME,
-    WPD_OBJECT_ORIGINAL_FILE_NAME, WPD_OBJECT_PARENT_ID, WPD_OBJECT_SIZE, WPD_RESOURCE_DEFAULT,
-    WPD_STORAGE_ACCESS_CAPABILITY,
+    WPD_OBJECT_FORMAT_PROPERTIES_ONLY, WPD_OBJECT_FORMAT_UNSPECIFIED, WPD_OBJECT_ID,
+    WPD_OBJECT_NAME, WPD_OBJECT_ORIGINAL_FILE_NAME, WPD_OBJECT_PARENT_ID, WPD_OBJECT_SIZE,
+    WPD_RESOURCE_DEFAULT, WPD_STORAGE_ACCESS_CAPABILITY,
 };
-use windows::Win32::Foundation::{E_ACCESSDENIED, FILETIME, PROPERTYKEY, SYSTEMTIME};
-use windows::Win32::System::Com::StructuredStorage::{
-    PROPVARIANT, PROPVARIANT_0, PROPVARIANT_0_0, PROPVARIANT_0_0_0, PropVariantClear,
-};
+use windows::Win32::Foundation::{E_ACCESSDENIED, FILETIME, PROPERTYKEY, S_OK, SYSTEMTIME};
+use windows::Win32::System::Com::StructuredStorage::PropVariantClear;
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoTaskMemFree,
-    IStream, STGC_DEFAULT, STGM_READ,
+    CoUninitialize, IStream, STGC_DEFAULT, STGM_READ,
 };
-use windows::Win32::System::Variant::{VT_DATE, VT_ERROR, VT_LPWSTR};
-use windows::core::{GUID, HRESULT, PCWSTR, PWSTR};
+use windows::Win32::System::Variant::VT_DATE;
+use windows::core::{GUID, HRESULT, Interface as _, PCWSTR, PWSTR};
 
 use crate::error::{RemoteError, RemoteResult};
 use crate::hub::TransferSink;
@@ -91,6 +89,7 @@ fn send_upload(
 /// The WPD backend; cheap to share, the work happens on its thread.
 pub struct Wpd {
     jobs: flume::Sender<Job>,
+    thread: Option<std::thread::JoinHandle<()>>,
 }
 
 impl Wpd {
@@ -110,11 +109,33 @@ impl Wpd {
                 for job in rx {
                     job(&mut state);
                 }
+                drop(state);
+                // SAFETY: balances successful initialization on this same COM thread.
+                unsafe { CoUninitialize() };
             });
-        if let Err(err) = spawned {
-            log::warn!("portable devices: cannot start the thread: {err}");
-        }
-        Self { jobs }
+        let thread = match spawned {
+            Ok(thread) => Some(thread),
+            Err(err) => {
+                log::warn!("portable devices: cannot start the thread: {err}");
+                None
+            }
+        };
+        Self { jobs, thread }
+    }
+
+    /// Release the COM state before the helper exits; the parent enforces an exit deadline.
+    pub(crate) fn shutdown(self) -> bool {
+        drop(self.jobs);
+        self.thread.is_some_and(|thread| thread.join().is_ok())
+    }
+
+    /// Close the selected session before acknowledging; a queued close is not a completed one.
+    /// The parent bounds this call and can terminate the process if a driver blocks in Close.
+    pub(crate) fn close_after_removals(&self, device: String) -> RemoteResult<()> {
+        self.run(move |state| match state.open.remove(&device) {
+            Some(mut open) => open.close(),
+            None => Ok(()),
+        })
     }
 
     /// Runs `job` on the WPD thread and waits for it, [`STEP_TIMEOUT`] at most.
@@ -124,14 +145,19 @@ impl Wpd {
     ) -> RemoteResult<T> {
         let (tx, rx) = flume::bounded(1);
         let sent = self.jobs.send(Box::new(move |state| {
-            let _ = tx.send(job(state));
+            // If the caller timed out while queued, do not run a stale request.
+            if !tx.is_disconnected() {
+                let _ = tx.send(job(state));
+            }
         }));
         if sent.is_err() {
             // The WPD thread couldn't start.
             return Err(RemoteError::DeviceGone);
         }
-        rx.recv_timeout(STEP_TIMEOUT)
-            .unwrap_or(Err(RemoteError::Timeout))
+        rx.recv_timeout(STEP_TIMEOUT).map_err(|err| match err {
+            flume::RecvTimeoutError::Disconnected => RemoteError::DeviceGone,
+            flume::RecvTimeoutError::Timeout => RemoteError::Timeout,
+        })?
     }
 }
 
@@ -149,7 +175,7 @@ impl Portable for Wpd {
     fn list(&self, device: &str, path: &str) -> RemoteResult<Vec<Object>> {
         let (device, path) = (device.to_owned(), path.to_owned());
         self.run(move |state| {
-            state.on(&device, |open| {
+            let read = |open: &mut Open| {
                 let parent = open.resolve(&path)?;
                 let at_root = segments(&path).is_empty();
                 let children = open.children(&parent, &path)?;
@@ -159,7 +185,14 @@ impl Portable for Wpd {
                     .filter(|o| !at_root || o.storage)
                     .map(|o| o.object)
                     .collect())
-            })
+            };
+            let result = state.on(&device, read);
+            // Retry a read once on a dropped session. Never retry a deletion this way.
+            if matches!(result, Err(RemoteError::DeviceGone)) {
+                state.on(&device, read)
+            } else {
+                result
+            }
         })
     }
 
@@ -334,7 +367,10 @@ impl State {
         // SAFETY: `raw` has room for `count` ids; the out pointer is valid.
         unsafe { manager.GetDevices(raw.as_mut_ptr(), &raw mut count) }.map_err(wpd_error)?;
         for id in raw.into_iter().take(count as usize) {
-            // SAFETY: each id is a NUL-terminated string the call allocated.
+            if id.is_null() {
+                continue;
+            }
+            // SAFETY: each non-null id is a NUL-terminated string the call allocated.
             if let Ok(text) = unsafe { id.to_string() } {
                 ids.push(text);
             }
@@ -376,7 +412,7 @@ impl State {
         }
         let open = self.open.get_mut(key).ok_or(RemoteError::DeviceGone)?;
         let result = f(open);
-        if matches!(result, Err(RemoteError::DeviceGone)) {
+        if matches!(result, Err(RemoteError::DeviceGone | RemoteError::Timeout)) {
             self.open.remove(key);
         }
         result
@@ -416,6 +452,7 @@ struct Child {
 struct Open {
     session: u64,
     device: IPortableDevice,
+    close_attempted: bool,
     content: IPortableDeviceContent,
     properties: IPortableDeviceProperties,
     keys: IPortableDeviceKeyCollection,
@@ -441,7 +478,10 @@ impl Open {
         unsafe { client.SetStringValue(&WPD_CLIENT_NAME, windows::core::w!("H-files")) }
             .map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread; id is NUL-terminated and outlives it.
-        unsafe { device.Open(PCWSTR(id.as_ptr()), &client) }.map_err(wpd_error)?;
+        trace_wpd("open", || unsafe {
+            device.Open(PCWSTR(id.as_ptr()), &client)
+        })
+        .map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread.
         let content = unsafe { device.Content() }.map_err(wpd_error)?;
         // SAFETY: a COM call on the WPD thread.
@@ -470,6 +510,7 @@ impl Open {
         Ok(Self {
             session: NEXT_SESSION.fetch_add(1, Ordering::Relaxed),
             device,
+            close_attempted: false,
             content,
             properties,
             keys,
@@ -502,31 +543,60 @@ impl Open {
     fn children(&mut self, parent: &str, path: &str) -> RemoteResult<Vec<Child>> {
         let parent_w = wide(parent);
         let mut ids = Vec::new();
+        let mut seen = std::collections::HashSet::new();
+        let deadline = Instant::now() + STEP_TIMEOUT;
         // SAFETY: a COM call on the WPD thread; parent_w is NUL-terminated and outlives it.
-        let objects = unsafe { self.content.EnumObjects(0, PCWSTR(parent_w.as_ptr()), None) }
-            .map_err(wpd_error)?;
+        let objects = trace_wpd("enumerator", || unsafe {
+            self.content.EnumObjects(0, PCWSTR(parent_w.as_ptr()), None)
+        })
+        .map_err(wpd_error)?;
         loop {
             let mut batch = [PWSTR::null(); BATCH];
             let mut fetched = 0u32;
-            // SAFETY: a COM call on the WPD thread; batch has room for BATCH ids.
-            let hr = unsafe { objects.Next(&mut batch, &raw mut fetched) };
+            let mut next = || {
+                // SAFETY: a COM call on the WPD thread; batch has room for BATCH ids.
+                unsafe { objects.Next(&mut batch, &raw mut fetched) }
+            };
+            let hr = if seen.is_empty() {
+                trace_hresult("first batch", next)
+            } else {
+                next()
+            };
+            let before = ids.len();
             for id in batch.iter().take(fetched as usize) {
-                // SAFETY: each id is a NUL-terminated string the call allocated.
-                if let Ok(text) = unsafe { id.to_string() } {
-                    ids.push(text);
+                if id.is_null() {
+                    continue;
                 }
+                // SAFETY: each non-null id is a NUL-terminated string the call allocated.
+                let text = unsafe { id.to_string() };
                 // SAFETY: the id was allocated with CoTaskMemAlloc for this caller and is not
                 // used after this.
                 unsafe { CoTaskMemFree(Some(id.0.cast_const().cast())) };
+                if let Ok(text) = text
+                    && !text.is_empty()
+                    && seen.insert(text.clone())
+                {
+                    ids.push(text);
+                }
             }
             hr.ok().map_err(wpd_error)?;
-            if (fetched as usize) < BATCH {
+            if ids.len() - before != fetched as usize {
+                // Do not walk a corrupt or looping folder list for a destructive operation.
+                return Err(RemoteError::DeviceGone);
+            }
+            if hr != S_OK || (fetched as usize) < BATCH {
                 break;
+            }
+            if Instant::now() >= deadline {
+                return Err(RemoteError::Timeout);
             }
         }
         let mut out = Vec::with_capacity(ids.len());
         let mut names = HashMap::new();
         for id in ids {
+            if Instant::now() >= deadline {
+                return Err(RemoteError::Timeout);
+            }
             let Some(child) = self.child(&id)? else {
                 continue;
             };
@@ -556,6 +626,9 @@ impl Open {
         let text = |key: &PROPERTYKEY| -> Option<String> {
             // SAFETY: a COM call on the WPD thread.
             let raw = unsafe { values.GetStringValue(key) }.ok()?;
+            if raw.is_null() {
+                return None;
+            }
             // SAFETY: a NUL-terminated string the call allocated.
             let text = unsafe { raw.to_string() }.ok();
             // SAFETY: the string was allocated with CoTaskMemAlloc for this caller and is not
@@ -684,6 +757,7 @@ impl Open {
     fn revision_of(&self, child: Child) -> Revision {
         Revision {
             session: self.session,
+            worker_generation: 0,
             id: child.id,
             object: child.object,
         }
@@ -701,59 +775,23 @@ impl Open {
         if expected.is_some_and(|revision| !revision.matches(&current)) {
             return Err(RemoteError::PhoneChanged);
         }
-        // SAFETY: COM activation on the WPD thread.
-        let ids: IPortableDevicePropVariantCollection = unsafe {
-            CoCreateInstance(
-                &PortableDevicePropVariantCollection,
-                None,
-                CLSCTX_INPROC_SERVER,
-            )
-        }
-        .map_err(wpd_error)?;
-        let mut id = wide(&current.id);
-        // The collection copies the LPWSTR on Add; Rust owns this temporary backing buffer.
-        let value = PROPVARIANT {
-            Anonymous: PROPVARIANT_0 {
-                Anonymous: std::mem::ManuallyDrop::new(PROPVARIANT_0_0 {
-                    vt: VT_LPWSTR,
-                    wReserved1: 0,
-                    wReserved2: 0,
-                    wReserved3: 0,
-                    Anonymous: PROPVARIANT_0_0_0 {
-                        pwszVal: PWSTR(id.as_mut_ptr()),
-                    },
-                }),
-            },
-        };
-        // SAFETY: the stack PROPVARIANT and its NUL-terminated string outlive Add.
-        unsafe { ids.Add(&raw const value) }.map_err(wpd_error)?;
+        let ids = delete_ids(&current.id)?;
         if Instant::now() >= deadline {
             return Err(RemoteError::Timeout);
         }
-        let mut results: Option<IPortableDevicePropVariantCollection> = None;
-        // SAFETY: COM on the WPD thread with valid arguments. NO_RECURSION prevents a
-        // newly added or hidden file in a folder from being lost.
-        unsafe {
-            self.content.Delete(
+        // One object per call: the HRESULT alone distinguishes successful removal from
+        // partial failure. Do not request an optional output collection from the driver.
+        // SAFETY: both interfaces live for the synchronous call on the WPD thread.
+        // The final pointer is documented as optional. NO_RECURSION protects new children.
+        let result = trace_hresult("delete", || unsafe {
+            (self.content.vtable().Delete)(
+                self.content.as_raw(),
                 PORTABLE_DEVICE_DELETE_NO_RECURSION.0.cast_unsigned(),
-                &ids,
-                &raw mut results,
+                ids.as_raw(),
+                std::ptr::null_mut(),
             )
-        }
-        .map_err(wpd_error)?;
-        let results = results.ok_or(RemoteError::Denied)?;
-        let mut value = PROPVARIANT::default();
-        // SAFETY: COM fills the initialized output variant for the sole object requested.
-        unsafe { results.GetAt(0, &raw mut value) }.map_err(wpd_error)?;
-        // SAFETY: Delete returns a tagged PROPVARIANT.
-        let tagged = unsafe { &value.Anonymous.Anonymous };
-        let code = (tagged.vt == VT_ERROR).then(|| {
-            // SAFETY: VT_ERROR holds an HRESULT in scode.
-            HRESULT(unsafe { tagged.Anonymous.scode })
         });
-        // SAFETY: clear only the COM-owned output.
-        unsafe { PropVariantClear(&raw mut value) }.map_err(wpd_error)?;
-        code.ok_or(RemoteError::Denied)?.ok().map_err(wpd_error)?;
+        delete_status(result)?;
         if let Some(parent) = parent.as_ref()
             && let Some(names) = self.listed.get_mut(parent)
         {
@@ -950,12 +988,57 @@ impl Open {
     }
 }
 
+impl Open {
+    fn close(&mut self) -> RemoteResult<()> {
+        // A returned failure must not cause a second native Close during Drop.
+        self.close_attempted = true;
+        trace_hresult("close", || {
+            // SAFETY: the live interface is used on the COM thread that opened it.
+            unsafe { (self.device.vtable().Close)(self.device.as_raw()) }
+        })
+        .ok()
+        .map_err(wpd_error)
+    }
+}
+
 impl Drop for Open {
     fn drop(&mut self) {
-        // Ignored: the device is let go of either way, and nothing is left to do.
-        // SAFETY: closes the device this struct opened.
-        let _ = unsafe { self.device.Close() };
+        if !self.close_attempted {
+            let _ = self.close();
+        }
     }
+}
+
+fn trace_hresult(stage: &str, step: impl FnOnce() -> HRESULT) -> HRESULT {
+    let start = Instant::now();
+    let _ = writeln!(std::io::stderr(), "WPD {stage} start");
+    let result = step();
+    let _ = writeln!(
+        std::io::stderr(),
+        "WPD {stage} done 0x{:08x} {}ms",
+        result.0,
+        start.elapsed().as_millis()
+    );
+    result
+}
+
+fn trace_wpd<T>(
+    stage: &str,
+    step: impl FnOnce() -> windows::core::Result<T>,
+) -> windows::core::Result<T> {
+    let start = Instant::now();
+    let _ = writeln!(std::io::stderr(), "WPD {stage} start");
+    let result = step();
+    let code = result
+        .as_ref()
+        .map_or_else(windows::core::Error::code, |_| S_OK);
+    let _ = writeln!(
+        std::io::stderr(),
+        "WPD {stage} done 0x{:08x} {}ms",
+        code.0,
+        start.elapsed().as_millis()
+    );
+    result
 }
 
 /// A driver may accept fewer bytes than requested in one COM write. Honour that count.
@@ -981,6 +1064,45 @@ fn write_all(stream: &IStream, mut bytes: &[u8], optimal: u32) -> RemoteResult<(
 }
 
 /// A WPD failure as what the user should know.
+/// Builds the object-ID collection using COM-owned strings rather than raw union input.
+fn delete_ids(id: &str) -> RemoteResult<IPortableDevicePropVariantCollection> {
+    // SAFETY: the caller has initialized COM on this thread.
+    let ids: IPortableDevicePropVariantCollection = unsafe {
+        CoCreateInstance(
+            &PortableDevicePropVariantCollection,
+            None,
+            CLSCTX_INPROC_SERVER,
+        )
+    }
+    .map_err(wpd_error)?;
+    // SAFETY: activation in the caller's COM apartment.
+    let values: IPortableDeviceValues =
+        unsafe { CoCreateInstance(&PortableDeviceValues, None, CLSCTX_INPROC_SERVER) }
+            .map_err(wpd_error)?;
+    let wide_id = wide(id);
+    // SAFETY: the validated NUL-terminated buffer lives until COM copies it.
+    unsafe { values.SetStringValue(&WPD_OBJECT_ID, PCWSTR(wide_id.as_ptr())) }
+        .map_err(wpd_error)?;
+    // SAFETY: retrieves an independent COM-owned PROPVARIANT.
+    let mut value = unsafe { values.GetValue(&WPD_OBJECT_ID) }.map_err(wpd_error)?;
+    // SAFETY: Add copies the value before return, even though COM owns its string.
+    let added = unsafe { ids.Add(&raw const value) }.map_err(wpd_error);
+    // SAFETY: clear this output exactly once whether or not Add succeeded.
+    let cleared = unsafe { PropVariantClear(&raw mut value) }.map_err(wpd_error);
+    added.and(cleared)?;
+    Ok(ids)
+}
+
+fn delete_status(code: HRESULT) -> RemoteResult<()> {
+    if code == S_OK {
+        Ok(())
+    } else if code.is_ok() {
+        Err(RemoteError::Denied)
+    } else {
+        Err(wpd_error(windows::core::Error::from(code)))
+    }
+}
+
 fn wpd_error(err: windows::core::Error) -> RemoteError {
     let code = err.code();
     if code == E_ACCESSDENIED {
@@ -1069,6 +1191,54 @@ mod tests {
             wpd_error(windows::core::Error::from(E_WPD_DEVICE_NOT_OPEN)),
             RemoteError::DeviceGone
         ));
+    }
+
+    #[test]
+    fn single_delete_does_not_treat_partial_success_as_removed() {
+        assert!(delete_status(S_OK).is_ok());
+        assert!(matches!(
+            delete_status(windows::Win32::Foundation::S_FALSE),
+            Err(RemoteError::Denied)
+        ));
+        assert!(matches!(
+            delete_status(E_WPD_DEVICE_NOT_OPEN),
+            Err(RemoteError::DeviceGone)
+        ));
+    }
+
+    #[test]
+    fn delete_ids_round_trip_through_native_wpd_collection() {
+        let wpd = Wpd::new();
+        wpd.run(|_| {
+            let source = "عنصر-42";
+            let ids = delete_ids(source)?;
+            let mut count = 0;
+            // SAFETY: the WPD COM apartment is initialized and count is writable.
+            unsafe { ids.GetCount(&raw mut count) }.map_err(wpd_error)?;
+            assert_eq!(count, 1);
+            let mut out = windows::Win32::System::Com::StructuredStorage::PROPVARIANT::default();
+            // SAFETY: COM fills the initialized output for the one item.
+            unsafe { ids.GetAt(0, &raw mut out) }.map_err(wpd_error)?;
+            // SAFETY: GetAt initialized a tagged PROPVARIANT.
+            let tagged = unsafe { &out.Anonymous.Anonymous };
+            let text = if tagged.vt == windows::Win32::System::Variant::VT_LPWSTR {
+                // SAFETY: the string is live until the variant is cleared.
+                let raw = unsafe { tagged.Anonymous.pwszVal };
+                if raw.is_null() {
+                    None
+                } else {
+                    // SAFETY: a non-null COM-owned LPWSTR stays valid until cleared.
+                    unsafe { raw.to_string() }.ok()
+                }
+            } else {
+                None
+            };
+            // SAFETY: clear the independent result once.
+            unsafe { PropVariantClear(&raw mut out) }.map_err(wpd_error)?;
+            assert_eq!(text.as_deref(), Some(source));
+            Ok(())
+        })
+        .unwrap();
     }
 
     /// Lists whatever devices this PC has (none on CI); only checks the calls don't fail.
